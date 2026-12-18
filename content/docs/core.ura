@@ -1,0 +1,5 @@
+use "@/core"  // String, Array, io
+
+fn main() i32:
+    io::out("core is loaded\n")  // core writes stdout
+    return 0

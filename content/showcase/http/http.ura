@@ -1,0 +1,63 @@
+use "@/core"
+use "@/db"
+use "@/http"
+use "./api"
+use "./notes"
+use "./write"
+
+// no fn main: top-level code is the program, like Python.
+// ura adds main for you.
+
+api.db = Db::create(Driver::SQLITE)
+
+match api.db.connect(":memory:"):
+    case fail(e):
+        io::err(e.chars())
+    case pending():
+    case ok(_):
+
+query({
+    cmd: "create",
+    table: "notes",
+    body: "id integer primary key, title text, tag text"
+})
+
+api.docs.get("/", req &Request) Response:
+    return Response::status(200).html("<h1>notes api</h1>")
+api.docs.get("/docs", req &Request) Response:
+    text String = "GET /notes\n"
+                  "POST /notes\n"
+                  "PUT /notes\n"
+                  "DELETE /notes"
+    return Response::status(200).text(text)
+api.app.mount(api.docs)
+
+api.app.get("/health", health)
+api.app.get("/notes", list)
+api.app.post("/notes", add)
+api.app.put("/notes", edit)
+api.app.delete("/notes", drop)
+
+calls Array<Call> = [
+    ["GET", "/", ""],
+    ["GET", "/docs", ""],
+    ["GET", "/health", ""],
+    ["POST", "/notes", "Dune|sf"],
+    ["POST", "/notes", "Neuromancer|sf"],
+    ["POST", "/notes", "Kindred|lit"],
+    ["POST", "/notes", "Snow Crash|sf"],
+    ["POST", "/notes", "The Dispossessed|sf"],
+    ["GET", "/notes", ""],
+    ["PUT", "/notes", "Dune|classic"],
+    ["DELETE", "/notes", "Kindred"],
+    ["GET", "/notes", ""],
+    ["GET", "/missing", ""],
+    ["POST", "/health", ""]
+]
+
+for call in calls:
+    api.hit(call[0], call[1], call[2])
+
+api.db.shutdown()
+
+// live: api.app.listen(8080)

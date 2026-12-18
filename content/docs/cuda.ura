@@ -1,0 +1,11 @@
+use "@/core"
+use "@/cuda"
+
+fn main() i32:
+    match Cuda::open():  // needs the CUDA library
+        case ok(gpu):
+            io::out($"{gpu.name()}\n")
+        case fail(why):
+            io::err($"{why}\n")
+            return 1
+    return 0

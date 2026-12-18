@@ -1,0 +1,16 @@
+use "@/core"
+
+struct User:
+    name  String
+    score i32
+
+fn bump(u &User, add i32):  // &T can change the original
+    u.score += add
+
+fn main() i32:
+    u User
+    u.name = "ada"
+    u.score = 40
+    bump(&u, 2)
+    io::out($"{u.name}: {u.score}\n")
+    return 0

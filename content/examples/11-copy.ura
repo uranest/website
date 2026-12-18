@@ -1,0 +1,21 @@
+use "@/core"
+
+struct Point:
+    x i32
+    y i32
+    tag i32
+
+operator =(dst &Point, src &Point):  // runs on copy
+    dst.x = src.x
+    dst.y = src.y
+    dst.tag = 99
+
+fn main() i32:
+    a Point
+    a.x = 3
+    a.y = 4
+    a.tag = 1
+
+    b Point = a
+    io::out($"{b.x} {b.y} {b.tag}\n")
+    return 0

@@ -1,0 +1,10 @@
+use "@/core"
+
+fn main() i32:
+    n i32 = 3          // whole number
+    ok bool = True     // true or false
+    ch char = 'U'      // one character
+    x f32 = 1.5        // decimal
+    // {n} writes the value into the text
+    io::out($"{n} {ok} {ch} {x}\n")
+    return 0

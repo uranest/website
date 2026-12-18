@@ -1,0 +1,57 @@
+use "@/core"
+
+spec Grade:
+    low()
+    mid(n i32)
+    high()
+
+struct Item:
+    name  String
+    score i32
+
+    fn line():
+        io::out($"  {self.name}  {self.score}\n")
+
+operator =(dst &Item, src &Item):
+    dst.name = src.name
+    dst.score = src.score
+
+fn grade(item &Item) Grade:
+    if item.score >= 90:
+        return Grade::high()
+    if item.score >= 60:
+        return Grade::mid(item.score)
+    return Grade::low()
+
+fn stamp(g Grade):
+    match g:
+        case high():
+            io::out("    -> high\n")
+        case mid(n):
+            io::out($"    -> mid {n}\n")
+        case low():
+            io::out("    -> low\n")
+
+fn main() i32:
+    board Array<Item>
+
+    a Item
+    a.name = "ada"
+    a.score = 94
+    board.push(a)
+
+    b Item
+    b.name = "ken"
+    b.score = 71
+    board.push(b)
+
+    c Item
+    c.name = "linus"
+    c.score = 40
+    board.push(c)
+
+    io::out("board\n")
+    for item in board:  // structs + array + spec + match
+        item.line()
+        stamp(grade(&item))
+    return 0

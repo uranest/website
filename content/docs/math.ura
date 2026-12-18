@@ -1,0 +1,7 @@
+use "@/core"
+use "@/math"  // libm: sqrt, sin, cos
+
+fn main() i32:
+    root f64 = math::sqrt(9.0)  // square root
+    io::out($"{root}\n")
+    return 0

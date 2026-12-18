@@ -1,0 +1,9 @@
+use "@/core"
+
+fn main() i32:
+    // growable list, index from 0
+    scores Array<i32> = [10, 20, 30]
+    io::out($"first: {scores[0]}\n")
+    io::out($"last:  {scores[2]}\n")
+    io::out($"count: {scores.size()}\n")
+    return 0

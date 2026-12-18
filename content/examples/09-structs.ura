@@ -1,0 +1,12 @@
+use "@/core"
+
+struct User:  // named fields
+    name  String
+    score i32
+
+fn main() i32:
+    u User
+    u.name = "ada"
+    u.score = 42
+    io::out($"{u.name}: {u.score}\n")
+    return 0

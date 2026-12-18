@@ -1,0 +1,15 @@
+use "@/core"
+
+struct User:
+    name  String
+    score i32
+
+    fn line():  // method; self is the receiver
+        io::out($"{self.name}: {self.score}\n")
+
+fn main() i32:
+    u User
+    u.name = "grace"
+    u.score = 99
+    u.line()
+    return 0

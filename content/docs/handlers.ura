@@ -1,0 +1,20 @@
+use "@/core"
+
+struct Req:
+    path String
+
+struct Res:
+    data String
+    status i32
+
+struct App:
+    fn get(path String, h fn(&Req) Res):
+        r Req = {path: path}
+        out Res = h(&r)
+        io::out($"{out.status} {out.data}\n")
+
+fn main() i32:
+    app App
+    app.get("/hello", req &Req) Res:  // trailing block
+        return {data: "hello", status: 200}
+    return 0

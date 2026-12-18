@@ -1,0 +1,2 @@
+GET /        -> <h1>ura</h1>
+GET /health  -> ok

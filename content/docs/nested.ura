@@ -1,0 +1,7 @@
+use "@/core"
+
+fn main() i32:
+    fn twice(n i32) i32:  // lives inside main
+        return n * 2
+    io::out($"{twice(4)}\n")
+    return 0

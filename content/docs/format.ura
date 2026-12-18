@@ -1,0 +1,8 @@
+use "@/core"
+
+fn main() i32:
+    name String = "ada"
+    n i32 = 7
+    // $"..." writes a value into the text
+    io::out($"{name} {n}\n")
+    return 0

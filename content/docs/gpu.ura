@@ -1,0 +1,12 @@
+use "@/core"
+use "@/gpu"
+
+fn main() i32:
+    // tries Vulkan, then OpenCL, then CUDA
+    match Gpu::open():
+        case ok(gpu):
+            io::out($"{gpu.name()}\n")
+        case fail(why):
+            io::err($"{why}\n")
+            return 1
+    return 0

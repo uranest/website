@@ -1,0 +1,22 @@
+use "@/core"
+
+struct Box:
+    w i32
+    h i32
+
+    fn area() i32:
+        return self.w * self.h
+
+struct Label from Box:  // reuses fields and methods
+    title String
+
+    fn show():
+        io::out($"{self.title}: {self.area()}\n")
+
+fn main() i32:
+    b Label
+    b.w = 4
+    b.h = 5
+    b.title = "panel"
+    b.show()
+    return 0

@@ -1,0 +1,55 @@
+use "@/core"
+
+struct Tree:
+    value i32
+    left  &Tree  // missing child points at none
+    right &Tree
+
+struct Grove:
+    none  Tree
+    nodes Array<Tree>
+
+    fn plant(value i32) &Tree:
+        self.nodes.push({value: value, left: &self.none, right: &self.none})
+        last i32 = self.nodes.size() - 1
+
+        return &self.nodes[last]
+
+    fn grow(at &Tree, value i32):
+        if value < at.value:
+            if at.left == &self.none:
+                at.left = self.plant(value)
+            else:
+                self.grow(at.left, value)
+            return
+
+        if at.right == &self.none:
+            at.right = self.plant(value)
+        else:
+            self.grow(at.right, value)
+
+    fn depth(at &Tree) i32:
+        l i32 = 0
+        r i32 = 0
+
+        if at.left != &self.none:
+            l = self.depth(at.left)
+        if at.right != &self.none:
+            r = self.depth(at.right)
+
+        if l > r:
+            return l + 1
+        return r + 1
+
+    fn has(at &Tree, value i32) bool:
+        if at.value == value:
+            return True
+
+        if value < at.value:
+            if at.left == &self.none:
+                return False
+            return self.has(at.left, value)
+
+        if at.right == &self.none:
+            return False
+        return self.has(at.right, value)

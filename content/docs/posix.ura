@@ -1,0 +1,12 @@
+use "@/core"
+use "@/posix"  // files, net, process, time
+
+fn main() i32:
+    // mkdir returns Status
+    match mkdir("notes"):
+        case ok(_):
+            io::out("made notes\n")
+        case fail(why):
+            io::err(why.chars())
+            return 1
+    return 0

@@ -1,0 +1,12 @@
+use "@/core"
+
+fn main() i32:
+    n i32 = 2
+    match n:  // pick one case
+        case 1:
+            io::out("one\n")
+        case 2:
+            io::out("two\n")
+        default:  // when no case matches
+            io::out("other\n")
+    return 0

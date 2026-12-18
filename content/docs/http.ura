@@ -1,0 +1,14 @@
+use "@/core"
+use "@/http"
+
+fn main() i32:
+    app Http
+    // trailing block handles GET /
+    app.get("/", req &Request) Response:
+        return Response::status(200).text("hi")
+    match app.listen(8080):
+        case fail(why):
+            io::err(why.chars())
+            return 1
+        case ok(_):
+    return 0

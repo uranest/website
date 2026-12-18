@@ -1,0 +1,7 @@
+use "@/core"
+
+fn main() i32:
+    s String = String::create("Ura")  // owned text
+    io::out($"{s.upper()}\n")  // upper returns a String
+    io::out($"{s.size()}\n")
+    return 0

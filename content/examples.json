@@ -1,0 +1,162 @@
+[
+  {
+    "n": 1,
+    "slug": "hello",
+    "title": "Hello",
+    "file": "01-hello",
+    "idea": "A program is a file with fn main() i32. io::out writes text. return 0 means success.",
+    "skipRun": false
+  },
+  {
+    "n": 2,
+    "slug": "integers",
+    "title": "Integers",
+    "file": "02-integers",
+    "idea": "Values have types. i32 is a 32-bit integer. $\"...\" interpolates a value into a string.",
+    "skipRun": false
+  },
+  {
+    "n": 3,
+    "slug": "branches",
+    "title": "Branches",
+    "file": "03-branches",
+    "idea": "if / else choose a path. The condition is a bool: True or False.",
+    "skipRun": false
+  },
+  {
+    "n": 4,
+    "slug": "strings",
+    "title": "Strings",
+    "file": "04-strings",
+    "idea": "String is text with a size field. + concatenates. String::create builds one from a literal.",
+    "skipRun": false
+  },
+  {
+    "n": 5,
+    "slug": "loops",
+    "title": "Loops",
+    "file": "05-loops",
+    "idea": "while repeats a block while the condition stays true.",
+    "skipRun": false
+  },
+  {
+    "n": 6,
+    "slug": "ranges",
+    "title": "Ranges",
+    "file": "06-ranges",
+    "idea": "for i in Range::create(a, b) walks a inclusive to b exclusive.",
+    "skipRun": false
+  },
+  {
+    "n": 7,
+    "slug": "arrays",
+    "title": "Arrays",
+    "file": "07-arrays",
+    "idea": "Array<T> is a growable list. Index from 0. size() is the length.",
+    "skipRun": false
+  },
+  {
+    "n": 8,
+    "slug": "iteration",
+    "title": "Iteration",
+    "file": "08-iteration",
+    "idea": "for name in names visits each element. Methods like upper() belong to the value.",
+    "skipRun": false
+  },
+  {
+    "n": 9,
+    "slug": "structs",
+    "title": "Structs",
+    "file": "09-structs",
+    "idea": "A struct groups fields. Declare a value, then assign each field.",
+    "skipRun": false
+  },
+  {
+    "n": 10,
+    "slug": "methods",
+    "title": "Methods",
+    "file": "10-methods",
+    "idea": "A function inside a struct is a method. self is the receiver.",
+    "skipRun": false
+  },
+  {
+    "n": 11,
+    "slug": "copy",
+    "title": "Copy",
+    "file": "11-copy",
+    "idea": "operator = runs when one struct is copied into another.",
+    "skipRun": false
+  },
+  {
+    "n": 12,
+    "slug": "nesting",
+    "title": "Nesting",
+    "file": "12-nesting",
+    "idea": "A struct field can be another struct. Reach it with a second dot.",
+    "skipRun": false
+  },
+  {
+    "n": 13,
+    "slug": "results",
+    "title": "Results",
+    "file": "13-results",
+    "idea": "spec is a tagged result. match handles every case.",
+    "skipRun": false
+  },
+  {
+    "n": 14,
+    "slug": "maps",
+    "title": "Maps",
+    "file": "14-maps",
+    "idea": "Map<K, V> stores keys. get returns a Maybe: some or none.",
+    "skipRun": false
+  },
+  {
+    "n": 15,
+    "slug": "sets",
+    "title": "Sets",
+    "file": "15-sets",
+    "idea": "Set<T> keeps unique values. add of a duplicate does nothing.",
+    "skipRun": false
+  },
+  {
+    "n": 16,
+    "slug": "inheritance",
+    "title": "From",
+    "file": "16-inheritance",
+    "idea": "struct Child from Parent reuses fields and methods.",
+    "skipRun": false
+  },
+  {
+    "n": 17,
+    "slug": "references",
+    "title": "References",
+    "file": "17-references",
+    "idea": "&T is a reference. Pass &u so the function can change the original.",
+    "skipRun": false
+  },
+  {
+    "n": 18,
+    "slug": "platforms",
+    "title": "Platforms",
+    "file": "18-platforms",
+    "idea": "@if os == \"linux\" keeps only the matching branch at compile time.",
+    "skipRun": false
+  },
+  {
+    "n": 19,
+    "slug": "http",
+    "title": "Http",
+    "file": "19-http",
+    "idea": "Http routes a path to a handler. listen starts the server.",
+    "skipRun": true
+  },
+  {
+    "n": 20,
+    "slug": "board",
+    "title": "Board",
+    "file": "20-board",
+    "idea": "Structs, arrays, spec, and match in one program.",
+    "skipRun": false
+  }
+]

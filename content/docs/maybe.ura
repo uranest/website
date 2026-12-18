@@ -1,0 +1,11 @@
+use "@/core"
+
+fn main() i32:
+    // some(value) or none()
+    a Maybe<i32> = Maybe<i32>::some(5)
+    match a:
+        case some(n):
+            io::out($"{n}\n")
+        case none():
+            io::out("none\n")
+    return 0

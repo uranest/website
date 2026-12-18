@@ -1,0 +1,6 @@
+use "@/core"
+
+fn main() i32:
+    // cyan and reset are color codes
+    io::out($"{io::cyan}ura{io::reset}\n")
+    return 0

@@ -1,0 +1,131 @@
+use "@/core"
+use "@/db"
+use "@/http"
+
+fn open() Db:
+    db Db = Db::create(Driver::SQLITE)
+
+    match db.connect("notes.db"):
+        case fail(e):
+            io::err(e.chars())
+        case pending():
+        case ok(_):
+
+    return db
+
+fn boot():
+    db Db = open()
+
+    match db.exec("drop table if exists notes"):
+        case fail(e):
+            io::err(e.chars())
+        case pending():
+        case ok(_):
+
+    match db.execute({
+        cmd: "create",
+        table: "notes",
+        body: "id integer primary key, title text, tag text"
+    }):
+        case fail(e):
+            io::err(e.chars())
+        case pending():
+        case ok(_):
+
+    db.shutdown()
+
+fn list(req &Request) Response:
+    db Db = open()
+    body String
+
+    match db.execute({
+        cmd: "select",
+        table: "notes",
+        cols: "id, title, tag",
+        order: "id"
+    }):
+        case fail(e):
+            db.shutdown()
+            return Response::status(500).text(e)
+        case pending():
+            db.shutdown()
+            return Response::status(500).text("pending\n")
+        case ok(rows):
+            body += $"notes {rows.size()}\n"
+            for row in rows:
+                body += $"{row[0]}  {row[1]}  [{row[2]}]\n"
+
+    db.shutdown()
+    return Response::status(200).text(body)
+
+fn add(req &Request) Response:
+    db Db = open()
+    cut i32 = req.body.find("|")
+    title String = req.body
+    tag String = String::create("misc")
+
+    if cut >= 0:
+        title = req.body.substr(0, cut)
+        tag = req.body.substr(cut + 1, req.body.size - cut - 1)
+
+    sql String = $"insert into notes(title, tag) values ('{title}', '{tag}')"
+
+    match db.exec(sql):
+        case fail(e):
+            db.shutdown()
+            return Response::status(500).text(e)
+        case pending():
+            db.shutdown()
+            return Response::status(500).text("pending\n")
+        case ok(_):
+
+    db.shutdown()
+    return Response::status(201).text($"saved {title}\n")
+
+fn health(req &Request) Response:
+    return Response::status(200).json("{\"ok\":true}\n")
+
+fn miss() Response:
+    return Response::status(404).text("no route\n")
+
+fn hit(app &Http, method String, path String, body String):
+    sock Socket
+    raw String = $"{method} {path} HTTP/1.1\r\nHost: notes\r\n\r\n{body}"
+
+    match Request::parse(raw, sock):
+        case fail(e):
+            io::err(e.chars())
+            return
+        case pending():
+            return
+        case ok(req):
+            at i32 = app.find(req.method, req.path)
+            res Response = miss()
+
+            if at >= 0:
+                h Handler = app.routes[at].h
+                res = h(&req)
+
+            io::out($"{req.method} {req.path} -> {res.status}\n")
+            io::out(res.data.chars())
+            io::out("\n")
+
+fn main() i32:
+    boot()
+
+    app Http
+    app.get("/health", health)
+    app.get("/notes", list)
+    app.post("/notes", add)
+
+    hit(&app, "GET", "/health", "")
+    hit(&app, "POST", "/notes", "Dune|sf")
+    hit(&app, "POST", "/notes", "Neuromancer|sf")
+    hit(&app, "POST", "/notes", "Kindred|lit")
+    hit(&app, "POST", "/notes", "Snow Crash|sf")
+    hit(&app, "POST", "/notes", "The Dispossessed|sf")
+
+    hit(&app, "GET", "/notes", "")
+    hit(&app, "GET", "/missing", "")
+    hit(&app, "GET", "/health", "")
+    return 0

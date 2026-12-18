@@ -1,0 +1,7 @@
+{
+  "typescript": "disable",
+  "dirRouting": "enable",
+  "defaultRoute": "home",
+  "styling": "CSS",
+  "port": 4321
+}

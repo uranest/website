@@ -1,0 +1,11 @@
+use "@/core"
+use "@/graphics"  // SDL2 window
+
+fn main() i32:
+    match Window::create("ura", 320, 200):
+        case ok(window):
+            io::out("window\n")  // the window opened
+        case fail(why):
+            io::err($"{why}\n")
+            return 1
+    return 0

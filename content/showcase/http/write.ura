@@ -1,0 +1,39 @@
+use "@/db"
+use "@/http"
+
+fn add(req &Request) Response:
+    title String = title_of(req.body)
+    tag String = tag_of(req.body)
+
+    query({
+        cmd: "insert",
+        table: "notes",
+        cols: "title, tag",
+        values: $"('{title}', '{tag}')"
+    })
+
+    return Response::status(201).text($"saved {title}\n")
+
+fn edit(req &Request) Response:
+    title String = title_of(req.body)
+    tag String = tag_of(req.body)
+
+    query({
+        cmd: "update",
+        table: "notes",
+        set: $"tag = '{tag}'",
+        where: $"title = '{title}'"
+    })
+
+    return Response::status(200).text($"tagged {title} {tag}\n")
+
+fn drop(req &Request) Response:
+    title String = title_of(req.body)
+
+    query({
+        cmd: "delete",
+        table: "notes",
+        where: $"title = '{title}'"
+    })
+
+    return Response::status(200).text($"dropped {title}\n")

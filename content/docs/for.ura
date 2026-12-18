@@ -1,0 +1,7 @@
+use "@/core"
+
+fn main() i32:
+    // 1 inclusive, 4 exclusive
+    for n in Range::create(1, 4):
+        io::out($"{n}\n")
+    return 0

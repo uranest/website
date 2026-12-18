@@ -1,0 +1,35 @@
+use "@/core"
+use "./grove"
+use "./print"
+
+fn main() i32:
+    g Grove
+    g.nodes.reserve(16)  // refs stay valid while the tree grows
+
+    g.plant(50)
+    keys Array<i32> = [30, 70, 20, 40, 60, 80, 10, 25, 35, 45, 65]
+    for k in keys:
+        g.grow(&g.nodes[0], k)
+
+    io::out($"{g.nodes[0].value}\n")
+    root String
+    left bool = g.nodes[0].left != &g.none
+    right bool = g.nodes[0].right != &g.none
+
+    if left:
+        dump(&g, g.nodes[0].left, root, not right)
+    if right:
+        dump(&g, g.nodes[0].right, root, True)
+
+    io::out("inorder ")
+    walk(&g, &g.nodes[0])
+    io::out($"\ndepth {g.depth(&g.nodes[0])}\n")
+    io::out($"nodes {g.nodes.size()}\n")
+
+    look Array<i32> = [25, 99, 50, 12]
+    for n in look:
+        if g.has(&g.nodes[0], n):
+            io::out($"find {n} yes\n")
+        else:
+            io::out($"find {n} no\n")
+    return 0

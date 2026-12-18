@@ -1,0 +1,11 @@
+use "@/core"
+use "@/vulkan"
+
+fn main() i32:
+    match Vulkan::open():  // first Vulkan device
+        case ok(gpu):
+            io::out($"{gpu.name()}\n")
+        case fail(why):
+            io::err($"{why}\n")
+            return 1
+    return 0

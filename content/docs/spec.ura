@@ -1,0 +1,21 @@
+use "@/core"
+
+spec Age:  // tagged result
+    ok(years i32)
+    too_old()
+    none()
+
+fn report(a Age):
+    match a:  // every case
+        case ok(years):
+            io::out($"age {years}\n")
+        case too_old():
+            io::out("rejected\n")
+        case none():
+            io::out("missing\n")
+
+fn main() i32:
+    report(Age::ok(21))
+    report(Age::too_old())
+    report(Age::none())
+    return 0

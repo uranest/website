@@ -1,0 +1,10 @@
+use "@/core"
+
+fn main() i32:
+    a Heap = Heap::arena()
+    @heap a:  // Array below uses this Heap
+    xs Array<i32>
+    xs.push(7)
+    io::out($"{xs.size()}\n")
+    @end
+    return 0

@@ -1,0 +1,45 @@
+use "@/db"
+use "@/http"
+
+fn query(q Query) Rows:
+    empty Rows
+
+    match api.db.execute(q):
+        case fail(e):
+            io::err(e.chars())
+            return empty
+        case pending():
+            return empty
+        case ok(rows):
+            return rows
+
+fn title_of(body String) String:
+    cut i32 = body.find("|")
+
+    if cut < 0:
+        return body
+    return body.substr(0, cut)
+
+fn tag_of(body String) String:
+    cut i32 = body.find("|")
+
+    if cut < 0:
+        return String::create("misc")
+    return body.substr(cut + 1, body.size - cut - 1)
+
+fn health(req &Request) Response:
+    return Response::status(200).json("{\"ok\":true}")
+
+fn list(req &Request) Response:
+    rows Rows = query({
+        cmd: "select",
+        table: "notes",
+        cols: "id, title, tag",
+        order: "id"
+    })
+    body String = $"notes {rows.size()}\n"
+
+    for row in rows:
+        body += $"{row[0]}  {row[1]}  [{row[2]}]\n"
+
+    return Response::status(200).text(body)

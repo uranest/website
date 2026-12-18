@@ -1,0 +1,16 @@
+{
+  "name": "ura-website",
+  "version": "0.0.1",
+  "private": true,
+  "description": "Official website for the Ura programming language",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/gen-data.mjs && node ./scripts/commands/dev.ts",
+    "dev": "node scripts/gen-data.mjs && node ./scripts/commands/dev.ts",
+    "build": "node scripts/gen-data.mjs && node ./scripts/commands/build.ts",
+    "check:examples": "node legacy/scripts/check-examples.mjs"
+  },
+  "dependencies": {
+    "typescript": "^5.6.3"
+  }
+}

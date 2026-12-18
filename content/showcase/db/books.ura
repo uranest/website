@@ -1,0 +1,64 @@
+use "@/core"
+use "@/db"
+
+fn pad(text String, width i32) String:
+    out String = text
+
+    while out.size < width:
+        out.push(' ')
+
+    return out
+
+fn show(tag String, rows Rows):
+    io::out($"{tag}\n")
+
+    idh String = pad("id", 4)
+    titleh String = pad("title", 28)
+    dash String = pad("--", 4)
+    tdash String = pad("-----", 28)
+    io::out($"{idh}{titleh}copies\n")
+    io::out($"{dash}{tdash}------\n")
+
+    for row in rows:
+        id String = pad(row[0], 4)
+        title String = pad(row[1], 28)
+        io::out($"{id}{title}{row[2]}\n")
+
+    io::out($"rows {rows.size()}\n\n")
+
+fn run(db Db, q Query) Rows:
+    empty Rows
+
+    match db.execute(q):
+        case fail(e):
+            io::err(e.chars())
+            return empty
+        case pending():
+            return empty
+        case ok(rows):
+            return rows
+
+fn add(db Db, title String, copies i32):
+    run(db, {
+        cmd: "insert",
+        table: "books",
+        cols: "title, copies",
+        values: $"('{title}', {copies})"
+    })
+
+fn list(db Db, where String, order String) Rows:
+    return run(db, {
+        cmd: "select",
+        table: "books",
+        cols: "id, title, copies",
+        where: where,
+        order: order
+    })
+
+fn patch(db Db, set String, where String):
+    run(db, {
+        cmd: "update",
+        table: "books",
+        set: set,
+        where: where
+    })

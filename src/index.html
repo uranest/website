@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ura — a compiled language</title>
+  <meta name="description" content="Ura is a compiled, statically typed language. Indentation instead of braces. Machine code through LLVM 12." />
+  <meta name="robots" content="index,follow" />
+  <meta name="author" content="uranest" />
+  <meta name="theme-color" content="#0e1116" />
+  <meta name="application-name" content="Ura" />
+  <link rel="canonical" href="/" />
+  <link rel="icon" href="/assets/logo.png" />
+  <link rel="apple-touch-icon" href="/assets/logo.png" />
+  <meta property="og:site_name" content="Ura" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Ura — a compiled language" />
+  <meta property="og:description" content="Ura is a compiled, statically typed language. Indentation instead of braces. Machine code through LLVM 12." />
+  <meta property="og:image" content="/assets/logo.png" />
+  <meta property="og:locale" content="en_US" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Ura — a compiled language" />
+  <meta name="twitter:description" content="Ura is a compiled, statically typed language. Indentation instead of braces. Machine code through LLVM 12." />
+  <meta name="twitter:image" content="/assets/logo.png" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Ura",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Linux, macOS, Windows",
+      "description": "Ura is a compiled, statically typed language. Indentation instead of braces. Machine code through LLVM 12.",
+      "softwareVersion": "0.0.1",
+      "license": "https://opensource.org/licenses/MIT",
+      "codeRepository": "https://github.com/uranest/ura",
+      "author": { "@type": "Organization", "name": "uranest", "url": "https://github.com/uranest" }
+    }
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/site.css" />
+  <script>
+    (function () {
+      try {
+        var m = localStorage.getItem("ura-mode");
+        if (m !== "light" && m !== "dark") m = "dark";
+        document.documentElement.setAttribute("data-mode", m);
+      } catch (e) {
+        document.documentElement.setAttribute("data-mode", "dark");
+      }
+      var hash = location.hash || "";
+      if (hash.indexOf("#/") === 0) {
+        history.replaceState({}, "", hash.slice(1) + location.search);
+      } else if (hash === "#install") {
+        history.replaceState({}, "", "/#install");
+      } else if (location.pathname === "/install") {
+        history.replaceState({}, "", "/#install");
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div id="root"></div>
+  <noscript>
+    <h1>Ura</h1>
+    <p>Ura is a compiled, statically typed language. Indentation instead of braces. Machine code through LLVM 12.</p>
+    <p><a href="https://github.com/uranest/ura">Source on GitHub</a></p>
+  </noscript>
+  <script type="importmap">
+    {
+      "imports": {
+        "ura": "/ura/code.js",
+        "src/ura/code": "/ura/code.js"
+      }
+    }
+  </script>
+  <script>
+    window.mode = "dev";
+  </script>
+  <script type="module" src="/.ura/main.js"></script>
+</body>
+</html>

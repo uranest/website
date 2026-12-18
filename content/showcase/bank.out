@@ -1,0 +1,11 @@
+ada opens
+  deposit 100  -> 100
+  deposit 40  -> 140
+paying bills
+  bill 30  paid      balance 110
+  bill 50  paid      balance 60
+  bill 40  paid      balance 20
+  bill 10  paid      balance 10
+  bill 25  declined  balance 10
+  bill 15  declined  balance 10
+ada: balance 10, ops 6, failed 2

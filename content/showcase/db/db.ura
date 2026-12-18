@@ -1,0 +1,57 @@
+use "@/core"
+use "@/db"
+use "./books"
+
+fn main() i32:
+    db Db = Db::create(Driver::SQLITE)
+
+    match db.connect(":memory:"):
+        case fail(e):
+            io::err(e.chars())
+            return 1
+        case pending():
+            return 2
+        case ok(_):
+
+    run(db, {
+        cmd: "create",
+        table: "books",
+        body: "id integer primary key, title text, copies integer"
+    })
+
+    titles Array<i8[]> = [
+        "Dune",
+        "Neuromancer",
+        "The Left Hand of Darkness",
+        "Snow Crash",
+        "Hyperion",
+        "Foundation",
+        "Kindred",
+        "Blindsight"
+    ]
+    copies Array<i32> = [3, 1, 2, 5, 2, 4, 1, 3]
+
+    i i32 = 0
+    while i < titles.size():
+        add(db, titles[i], copies[i])
+        i += 1
+
+    show("catalog", list(db, "", "id"))
+
+    patch(db, "copies = copies + 2", "title = 'Dune'")
+    patch(db, "copies = 0", "title = 'Kindred'")
+
+    run(db, {
+        cmd: "delete",
+        table: "books",
+        where: "copies = 0"
+    })
+
+    add(db, "Ancillary Justice", 2)
+    add(db, "The Dispossessed", 6)
+
+    show("after stock edits", list(db, "", "title"))
+    show("low stock", list(db, "copies < 3", "copies"))
+
+    db.shutdown()
+    return 0

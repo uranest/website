@@ -1,0 +1,17 @@
+use "@/core"
+
+enum Color:  // named variants
+    red
+    green
+    blue
+
+fn main() i32:
+    c Color = Color::green
+    match c:
+        case Color::red:
+            io::out("red\n")
+        case Color::green:
+            io::out("green\n")
+        case Color::blue:
+            io::out("blue\n")
+    return 0

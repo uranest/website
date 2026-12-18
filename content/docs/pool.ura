@@ -1,0 +1,7 @@
+use "@/core"
+
+fn main() i32:
+    a Pool = Pool::async(4)  // 4 workers
+    s Pool = Pool::sync(2)   // waits for jobs
+    io::out($"a={a.size()} s={s.size()}\n")
+    return 0

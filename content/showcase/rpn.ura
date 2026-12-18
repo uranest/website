@@ -1,0 +1,23 @@
+use "@/core"
+
+struct Stack:
+    items Array<i32>
+
+    fn push(v i32):
+        self.items.push(v)
+
+    fn pop() i32:
+        last i32 = self.items.size() - 1
+        v i32 = self.items[last]
+        self.items.pop()
+        return v
+
+fn main() i32:
+    s Stack
+    s.push(3)
+    s.push(4)
+    s.push(s.pop() + s.pop())  // 3 4 +
+    s.push(2)
+    s.push(s.pop() * s.pop())  // 7 2 *
+    io::out($"{s.pop()}\n")
+    return 0

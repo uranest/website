@@ -1,0 +1,6 @@
+use "@/core"  // String, Array, io
+
+fn main() i32:  // entry, 0 means success
+    // write text
+    io::out("hello, ura\n")
+    return 0

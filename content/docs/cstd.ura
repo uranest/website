@@ -1,0 +1,6 @@
+use "@/cstd"  // C calls live in mod cstd
+
+fn main() i32:
+    // fd 1 is stdout
+    cstd::dprintf(1, "hello from cstd\n")
+    return 0

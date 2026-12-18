@@ -1,0 +1,46 @@
+use "@/core"
+
+struct Account:
+    owner   String
+    balance i32
+    ops     i32
+
+    fn deposit(n i32):
+        self.balance += n
+        self.ops += 1
+
+        io::out($"  deposit {n}  -> {self.balance}\n")
+
+    fn withdraw(n i32) bool:
+        if n > self.balance:
+            io::out($"  bill {n}  declined  balance {self.balance}\n")
+            return False
+
+        self.balance -= n
+        self.ops += 1
+        io::out($"  bill {n}  paid      balance {self.balance}\n")
+        return True
+
+fn pay_all(acc &Account, bills Array<i32>) i32:
+    failed i32 = 0
+
+    for bill in bills:
+        if not acc.withdraw(bill):
+            failed += 1
+
+    return failed
+
+fn main() i32:
+    a Account
+    a.owner = String::create("ada")
+
+    io::out($"{a.owner} opens\n")
+    a.deposit(100)
+    a.deposit(40)
+
+    bills Array<i32> = [30, 50, 40, 10, 25, 15]
+    io::out("paying bills\n")
+    failed i32 = pay_all(&a, bills)
+
+    io::out($"{a.owner}: balance {a.balance}, ops {a.ops}, failed {failed}\n")
+    return 0

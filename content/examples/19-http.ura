@@ -1,0 +1,15 @@
+use "@/core"
+use "@/http"
+
+fn main() i32:
+    app Http
+    app.get("/", req &Request) Response:  // path -> handler
+        return Response::status(200).html("<h1>ura</h1>")
+    app.get("/health", req &Request) Response:
+        return Response::status(200).text("ok")
+    match app.listen(8080):  // start the server
+        case fail(e):
+            io::err(e.chars())
+            return 1
+        case ok(_):
+    return 0

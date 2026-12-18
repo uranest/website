@@ -1,0 +1,50 @@
+use "@/http"
+
+type Call = Array<i8[]>
+
+struct Api:
+    app  Http
+    docs Http
+    db   Db
+
+    fn miss() Response:
+        return Response::status(404).json("{\"error\":\"no route\"}")
+
+    fn hit(method String, path String, body String):
+        sock Socket
+        raw String = $"{method} {path} HTTP/1.1\r\nHost: notes\r\n\r\n{body}"
+
+        match Request::parse(raw, sock):
+            case fail(e):
+                io::err(e.chars())
+                return
+            case pending():
+                return
+            case ok(req):
+                at i32 = self.app.find(req.method, req.path)
+                res Response = self.miss()
+
+                if at >= 0:
+                    h Handler = self.app.routes[at].h
+                    res = h(&req)
+
+                io::out($"{req.method} {req.path}\n")
+                io::out($"  {res.status} {res.mime}\n")
+
+                line String
+                i i32 = 0
+                rawb String = res.data
+
+                while i < rawb.size:
+                    if rawb.data[i] == '\n':
+                        io::out($"  {line}\n")
+                        line = String::create("")
+                    else:
+                        line.push(rawb.data[i])
+                    i += 1
+
+                if line.size > 0:
+                    io::out($"  {line}\n")
+                io::out("\n")
+
+api Api

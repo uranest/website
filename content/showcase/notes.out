@@ -1,0 +1,32 @@
+GET /health -> 200
+{"ok":true}
+
+POST /notes -> 201
+saved Dune
+
+POST /notes -> 201
+saved Neuromancer
+
+POST /notes -> 201
+saved Kindred
+
+POST /notes -> 201
+saved Snow Crash
+
+POST /notes -> 201
+saved The Dispossessed
+
+GET /notes -> 200
+notes 5
+1  Dune  [sf]
+2  Neuromancer  [sf]
+3  Kindred  [lit]
+4  Snow Crash  [sf]
+5  The Dispossessed  [sf]
+
+GET /missing -> 404
+no route
+
+GET /health -> 200
+{"ok":true}
+

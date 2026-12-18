@@ -1,0 +1,10 @@
+node_modules/
+out/
+.ura/main.js
+.tmp-examples/
+.tmp-play/
+.DS_Store
+*.log
+.codegraph/
+.vscode/
+.cavemanrc
