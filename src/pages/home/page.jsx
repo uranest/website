@@ -1,4 +1,4 @@
-import Ura, { State } from "ura";
+import Ura, { State, withBase } from "ura";
 import CodePane from "../../components/CodePane.jsx";
 import InstallBox from "../../components/InstallBox.jsx";
 import PipeGraph from "../../components/PipeGraph.jsx";
@@ -35,12 +35,12 @@ function Home() {
           <a className="pane eco-card" href="https://github.com/uranest/raytracer">
             <strong>raytracer</strong>
             <p>Graphics stack demo.</p>
-            <video src="/assets/raytracer.mp4" autoplay muted loop playsinline></video>
+            <video src={withBase("/assets/raytracer.mp4")} autoplay muted loop playsinline></video>
           </a>
           <a className="pane eco-card" href="https://github.com/uranest/pacman">
             <strong>pacman</strong>
             <p>Maze chase in Ura.</p>
-            <video src="/assets/pacman.mp4" autoplay muted loop playsinline></video>
+            <video src={withBase("/assets/pacman.mp4")} autoplay muted loop playsinline></video>
           </a>
         </div>
       </section>

@@ -957,7 +957,14 @@ img { max-width: 100%; height: auto; }
 .eco-card { padding: 1rem; text-decoration: none; color: inherit; }
 .eco-card p { color: var(--muted); margin: 0.4rem 0 0; }
 .eco-card img,
-.eco-card video { margin-top: 0.7rem; border-radius: 8px; width: 100%; display: block; }
+.eco-card img,
+.eco-card video {
+  margin-top: 0.7rem;
+  border-radius: 8px;
+  width: 100%;
+  height: auto;
+  display: block;
+}
 .install-pane { padding: 1.2rem; }
 .install-note { color: var(--muted); font-size: 0.9rem; margin: 0.9rem 0 0; }
 .cmd { margin-top: 1rem; border: 1px solid var(--line); border-radius: 10px; background: var(--code-bg); overflow: hidden; }
