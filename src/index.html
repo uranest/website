@@ -46,6 +46,8 @@
         var m = localStorage.getItem("ura-mode");
         if (m !== "light" && m !== "dark") m = "dark";
         document.documentElement.setAttribute("data-mode", m);
+        var theme = document.querySelector('meta[name="theme-color"]');
+        if (theme) theme.setAttribute("content", m === "light" ? "#e6ebf1" : "#0e1116");
       } catch (e) {
         document.documentElement.setAttribute("data-mode", "dark");
       }

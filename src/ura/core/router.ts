@@ -13,7 +13,7 @@ import {
 } from "./render.js";
 
 function ErrorPage(props: any) {
-  const brand = "#007acc";
+  const brand = "var(--accent)";
   return e(
     "div",
     {
@@ -26,11 +26,9 @@ function ErrorPage(props: any) {
         gap: "18px",
         padding: "24px",
         textAlign: "center",
-        background:
-          "radial-gradient(900px 500px at 50% -10%, #16243a 0%, #0f0e17 60%)",
-        color: "#e6e4f0",
-        fontFamily:
-          "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+        background: "var(--bg)",
+        color: "var(--ink)",
+        fontFamily: '"IBM Plex Sans", system-ui, sans-serif',
       },
     },
     e(
@@ -42,7 +40,6 @@ function ErrorPage(props: any) {
           lineHeight: "1",
           letterSpacing: "-4px",
           color: brand,
-          textShadow: `0 8px 40px ${brand}55`,
         },
       },
       "404",
@@ -59,7 +56,7 @@ function ErrorPage(props: any) {
           margin: "0",
           maxWidth: "440px",
           lineHeight: "1.6",
-          color: "#9b97b3",
+          color: "var(--muted)",
         },
       },
       "No route matches ",
@@ -67,11 +64,11 @@ function ErrorPage(props: any) {
         "code",
         {
           style: {
-            background: "#1a1825",
-            border: "1px solid #2e2b3d",
+            background: "var(--raised)",
+            border: "1px solid var(--line)",
             borderRadius: "6px",
             padding: "2px 8px",
-            color: brand,
+            color: "var(--accent-hi)",
             fontFamily: "ui-monospace, Menlo, monospace",
           },
         },
@@ -86,11 +83,10 @@ function ErrorPage(props: any) {
           marginTop: "6px",
           cursor: "pointer",
           background: brand,
-          color: "#fff",
+          color: "var(--on-accent)",
           padding: "11px 22px",
           borderRadius: "10px",
           fontWeight: "600",
-          boxShadow: `0 8px 24px ${brand}40`,
         },
       },
       "Back home",

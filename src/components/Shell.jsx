@@ -38,6 +38,8 @@ export default function Shell(props, children) {
     const next = mode() === "dark" ? "light" : "dark";
     document.documentElement.setAttribute("data-mode", next);
     localStorage.setItem("ura-mode", next);
+    const theme = document.querySelector('meta[name="theme-color"]');
+    if (theme) theme.setAttribute("content", next === "light" ? "#e6ebf1" : "#0e1116");
     setMode(next);
   };
 
