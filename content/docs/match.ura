@@ -1,6 +1,6 @@
 use "@/core"
 
-fn main() i32:
+fn main():
     n i32 = 2
     match n:  // pick one case
         case 1:
@@ -9,4 +9,9 @@ fn main() i32:
             io::out("two\n")
         default:  // when no case matches
             io::out("other\n")
-    return 0
+
+    port Maybe<i32> = Maybe<i32>::some(8080)
+    listen i32 = match port:  // a match in this place gives a value
+                 case some(v): v
+                 case none(): 0
+    io::out($"{listen}\n")

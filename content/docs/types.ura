@@ -1,10 +1,22 @@
 use "@/core"
 
-fn main() i32:
+fn main():
     n i32 = 3          // whole number
     ok bool = True     // true or false
     ch char = 'U'      // one character
     x f32 = 1.5        // decimal
+    y f64 = 1.5
+    half f16 = 1.5f16
+    widef f80 = 1.5
+    ext f128 = 1.5
+    wide i128 = 170141183460469231731687303715884105727
+    huge i256 = 57896044618658097711785492504343953926634992332820282019728792003956564819967
+    byte u8 = 255
+    short u16 = 65535
+    word u32 = 4294967295
+    big u64 = 18446744073709551615
+    wideu u128 = 340282366920938463463374607431768211455u
+    hugue u256 = 115792089237316195423570985008687907853269984665640564039457584007913129639935u
+    wave unic = '🌊'
     // {n} writes the value into the text
-    io::out($"{n} {ok} {ch} {x}\n")
-    return 0
+    io::out($"{n} {ok} {ch} {x} {y} {half} {widef} {ext as f64} {wide} {huge} {byte} {short} {word} {big} {wideu as u256} {hugue} {wave}\n")

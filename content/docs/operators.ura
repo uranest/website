@@ -7,9 +7,8 @@ struct Vec:
 operator + (a &Vec, b &Vec) Vec:  // a + b calls this
     return {x: a.x + b.x, y: a.y + b.y}
 
-fn main() i32:
+fn main():
     a Vec = {x: 1, y: 2}
     b Vec = {x: 3, y: 4}
     c Vec = a + b
     io::out($"{c.x} {c.y}\n")
-    return 0

@@ -1,6 +1,5 @@
 use "@/core"
 
-fn main() i32:
+fn main():
     // argc is how many arguments
     io::out($"{os::argc}\n")
-    return 0

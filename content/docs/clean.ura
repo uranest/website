@@ -6,7 +6,5 @@ struct Note:
 operator clean (note &Note):  // runs when note leaves
     io::out($"clean {note.n}\n")
 
-fn main() i32:
-    a Note
-    a.n = 3
-    return 0
+fn main():
+    a Note = { n: 3 }

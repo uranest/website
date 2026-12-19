@@ -1,6 +1,6 @@
 use "@/core"
 
-fn main() i32:
+fn main():
     seen Set<String> = Set::create()  // unique values
     seen.add("core")
     seen.add("http")
@@ -9,4 +9,3 @@ fn main() i32:
     io::out($"unique: {seen.size()}\n")
     has_http bool = seen.contains("http")
     io::out($"http? {has_http}\n")
-    return 0

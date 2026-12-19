@@ -1,8 +1,8 @@
 use "@/core"
 
-fn main() i32:
-    name String = "ada"
-    n i32 = 7
-    // $"..." writes a value into the text
-    io::out($"{name} {n}\n")
-    return 0
+fn main():
+    user String = "ada"
+    code i32 = 200
+    ms i32 = 12
+    // one string, values in braces. no printf maze.
+    io::out($"{user} {code} {ms}ms\n")

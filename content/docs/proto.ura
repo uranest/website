@@ -1,5 +1,4 @@
 proto puts(text i8[]) i32  // C function, no body
 
-fn main() i32:
+fn main():
     puts("from C\n")
-    return 0

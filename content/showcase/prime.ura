@@ -20,7 +20,7 @@ fn pad(n i32, width i32) String:
 
     return out
 
-fn main() i32:
+fn main():
     count i32 = 0
     n i32 = 1
     prev i32 = 0
@@ -41,4 +41,3 @@ fn main() i32:
         prev = n
 
     io::out($"25th prime: {prev}\n")
-    return 0

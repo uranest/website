@@ -1,12 +1,10 @@
 use "@/core"
 use "@/db"  // query facade, SQLite today
 
-fn main() i32:
+fn main():
     db Db = Db::create(Driver::SQLITE)
     match db.connect(":memory:"):
         case fail(why):
-            io::err(why.chars())
-            return 1
+            io::fatal(why.chars())
         case ok(_):
     db.shutdown()
-    return 0

@@ -1,0 +1,8 @@
+use "@/core"
+
+fn main():
+    seen Set<String> = Set<String>::create()
+    seen.add("ada")
+    seen.add("ada")
+    seen.add("grace")
+    io::out($"{seen.size()} {seen.contains("ada")}\n")

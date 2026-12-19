@@ -1,9 +1,22 @@
 use "@/core"
 
-mod mathx:  // names live under mathx::
-    fn twice(n i32) i32:
-        return n * 2
+mod ui:
+    WIDTH i32 = 80
+    enum Color:
+        red
+        green
+        blue
+    struct Point:
+        x i32
+        y i32
+    fn paint(c Color):
+        match c:
+            case Color::green:
+                io::out("green\n")
+            default:
+                io::out("other\n")
 
-fn main() i32:
-    io::out($"{mathx::twice(6)}\n")
-    return 0
+fn main():
+    p ui::Point = { x: 2, y: 7 }
+    io::out($"{ui::WIDTH} {p.x},{p.y}\n")
+    ui::paint(ui::Color::green)

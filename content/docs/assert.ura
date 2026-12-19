@@ -1,0 +1,10 @@
+use "@/core"
+
+fn withdraw(balance i32, amount i32) i32:
+    assert(amount > 0, "amount must be positive")
+    assert(amount <= balance, "not enough funds")
+    return balance - amount
+
+fn main():
+    left i32 = withdraw(80, 25)
+    io::out($"{left}\n")

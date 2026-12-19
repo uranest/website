@@ -7,9 +7,8 @@ struct Patient:
     name String
     hand Pulse  // a field can be another struct
 
-fn main() i32:
+fn main():
     p Patient
     p.name = "ken"
     p.hand.bpm = 72  // second dot reaches the inner field
     io::out($"{p.name}: {p.hand.bpm} bpm\n")
-    return 0

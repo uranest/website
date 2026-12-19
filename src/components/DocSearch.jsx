@@ -6,7 +6,7 @@ export default function DocSearch() {
   const hits = () => {
     const text = q().trim().toLowerCase();
     if (!text) return [];
-    return DOC_NAV.filter((d) => `${d.title} ${d.group} ${d.slug}`.toLowerCase().includes(text)).slice(0, 12);
+    return DOC_NAV.filter((d) => `${d.title} ${d.group} ${d.slug}`.toLowerCase().includes(text)).slice(0, 8);
   };
 
   return (

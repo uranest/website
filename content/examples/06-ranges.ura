@@ -1,6 +1,5 @@
 use "@/core"
 
-fn main() i32:
+fn main():
     for i in Range::create(1, 5):  // 1 inclusive, 5 exclusive
         io::out($"slot {i}\n")
-    return 0

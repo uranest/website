@@ -1,14 +1,15 @@
 import Ura, { refresh, withBase } from "ura";
-import DocsSide from "../../../../components/DocsSide.jsx";
+import DocsShell from "../../../../components/DocsShell.jsx";
 import CodePane from "../../../../components/CodePane.jsx";
 import InstallBox from "../../../../components/InstallBox.jsx";
 import Link from "../../../../components/Link.jsx";
 import { PAGES } from "../../../../services/site-data.js";
-import { LIBS, canonSlug, groupOf, neighbors, partOf } from "../../../../services/docs-nav.js";
+import { LIBS, canonSlug, groupOf, partOf, sectionNeighbors } from "../../../../services/docs-nav.js";
 
 function sample(item) {
   return (
     <CodePane
+      files={item.files}
       code={item.code}
       label={item.label}
       lang={item.lang}
@@ -23,7 +24,7 @@ function Combined(props) {
       {(part) => {
         const item = PAGES.find((page) => page.slug === part.slug);
         return (
-          <section className="lib-block" id={part.id}>
+          <section className="lib-block" id={part.id} data-part={part.id}>
             <h2>{item.title}</h2>
             <p>{item.text}</p>
             <ura-if cond={!!item.code}>{sample(item)}</ura-if>
@@ -34,7 +35,11 @@ function Combined(props) {
   );
 }
 
-function scrollHash() {
+function pageItem(slug) {
+  return PAGES.find((page) => page.slug === slug);
+}
+
+function showHash() {
   const id = location.hash.slice(1);
   if (!id) return;
   let n = 0;
@@ -63,61 +68,78 @@ function jumpTo(href) {
 
 function DocPage(props) {
   const slug = `${props.section}/${props.page}`;
-  const group = groupOf(slug);
-  const item = PAGES.find((page) => page.slug === slug);
-  const near = neighbors(canonSlug(slug));
-  const prev = near.prev;
-  const next = near.next;
+  const item = pageItem(slug);
+  const canon = canonSlug(slug);
+  const page = pageItem(canon) || item;
+  const group = groupOf(canon);
+  const near = sectionNeighbors(canon);
 
   if (slug === "library/libraries") {
     const name = location.hash.slice(1);
     return jumpTo(LIBS.includes(name) ? `/docs/library/${name}` : "/docs/library/cstd");
   }
 
+  if (slug === "start/hello") return jumpTo("/docs/start/intro");
+
   const hit = partOf(slug);
   if (hit && hit.group.slug !== slug) return jumpTo(`/docs/${hit.group.slug}#${hit.part.id}`);
 
-  if (!item) {
+  if (!page) {
     return (
-      <div className="wrap docs-shell">
-        <DocsSide slug={slug} />
-        <article className="docs-article page-in" key={slug}>
+      <DocsShell slug={slug}>
+        <article className="docs-article" key={slug}>
           <h1>Missing page</h1>
           <p>No docs page matches this path.</p>
-          <Link href="/docs/start/intro">Introduction</Link>
+          <Link href="/docs">Docs</Link>
         </article>
-      </div>
+      </DocsShell>
     );
   }
 
   return (
-    <div className="wrap docs-shell">
-      <DocsSide slug={canonSlug(slug)} />
-      <div className="docs-main">
-        <nav className="docs-nav docs-nav-top">
-          {prev ? <Link className="pager-link" href={prev.href}>← {prev.title}</Link> : <span></span>}
-          {next ? <Link className="pager-link pager-next" href={next.href}>{next.title} →</Link> : null}
+    <DocsShell slug={canon}>
+      <article className="docs-article page-in" key={canon}>
+        <p className="kicker">{page.kicker}</p>
+        <h1>{page.title}</h1>
+        <p>{page.text}</p>
+        <ura-if cond={!!page.github}>
+          <p className="repo-link">
+            <a href={page.github}>{(page.github || "").replace("https://", "")}</a>
+          </p>
+        </ura-if>
+        <ura-if cond={canon === "start/install"}>
+          <InstallBox />
+        </ura-if>
+        <ura-if cond={!!group}>
+          <Combined parts={group ? group.parts : []} />
+        </ura-if>
+        <ura-if cond={!group && !!page.code}>{sample(page)}</ura-if>
+        <ura-if cond={!group && !!page.more}>
+          <ura-loop on={page.more}>
+            {(item) => sample(item)}
+          </ura-loop>
+        </ura-if>
+        <nav className="docs-pager">
+          {near.prev ? (
+            <Link className="pane docs-pager-card" href={near.prev.href}>
+              <span>Previous</span>
+              <strong>{near.prev.title}</strong>
+            </Link>
+          ) : (
+            <span></span>
+          )}
+          {near.next ? (
+            <Link className="pane docs-pager-card docs-pager-next" href={near.next.href}>
+              <span>Next</span>
+              <strong>{near.next.title}</strong>
+            </Link>
+          ) : (
+            <span></span>
+          )}
         </nav>
-        <article className="docs-article page-in" key={slug}>
-          <p className="kicker">{item.kicker}</p>
-          <h1>{item.title}</h1>
-          <p>{item.text}</p>
-          <ura-if cond={!!item.github}>
-            <p className="repo-link">
-              <a href={item.github}>{(item.github || "").replace("https://", "")}</a>
-            </p>
-          </ura-if>
-          <ura-if cond={slug === "start/install"}>
-            <InstallBox />
-          </ura-if>
-          <ura-elif cond={!!group}>
-            <Combined parts={group ? group.parts : []} />
-            <exec call={() => scrollHash()} />
-          </ura-elif>
-          <ura-elif cond={!!item.code}>{sample(item)}</ura-elif>
-        </article>
-      </div>
-    </div>
+        <exec call={() => showHash()} />
+      </article>
+    </DocsShell>
   );
 }
 
@@ -125,7 +147,7 @@ export default {
   page: DocPage,
   title: (props) => {
     const slug = canonSlug(`${props.section}/${props.page}`);
-    const item = PAGES.find((page) => page.slug === slug);
-    return item ? `${item.title} — Ura` : "Docs — Ura";
+    const item = pageItem(slug);
+    return item ? item.title : "Docs";
   },
 };

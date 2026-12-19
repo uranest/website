@@ -1,11 +1,15 @@
 use "@/core"
 
-fn main() i32:
-    // some(value) or none()
-    a Maybe<i32> = Maybe<i32>::some(5)
-    match a:
-        case some(n):
-            io::out($"{n}\n")
-        case none():
-            io::out("none\n")
-    return 0
+fn main():
+    raw String = "9090"
+    given Maybe<String> = Maybe<String>::some(raw)
+    port i32 = match given:
+               case some(text): text.to_int()
+               case none(): 8080
+    io::out($"{port}\n")
+
+    missing Maybe<String> = Maybe<String>::none()
+    fallback i32 = match missing:
+                   case some(text): text.to_int()
+                   case none(): 8080
+    io::out($"{fallback}\n")

@@ -4,57 +4,189 @@ export const DOC_TREE = [
     children: [
       { slug: "start/intro", title: "Introduction" },
       { slug: "start/install", title: "Installation" },
-      { slug: "start/hello", title: "Hello" },
       { slug: "start/projects", title: "Projects" },
     ],
   },
   {
     title: "Language",
     children: [
-      { slug: "language/values", title: "Values" },
-      { slug: "language/control", title: "Control" },
-      { slug: "language/functions", title: "Functions" },
-      { slug: "language/structs", title: "Structs" },
-      { slug: "language/specs", title: "Specs" },
-      { slug: "language/templates", title: "Templates" },
-      { slug: "language/modules", title: "Modules" },
-      { slug: "language/memory", title: "Memory" },
+      {
+        title: "Values",
+        slug: "language/values",
+        children: [
+          { slug: "language/types", title: "Types" },
+          { slug: "language/variables", title: "Variables" },
+          { slug: "language/casts", title: "Casts" },
+          { slug: "language/format", title: "Format $" },
+          { slug: "language/dollar", title: "operator $" },
+          { slug: "language/raw", title: "Raw arrays" },
+        ],
+      },
+      {
+        title: "Control",
+        slug: "language/control",
+        children: [
+          { slug: "language/if", title: "if" },
+          { slug: "language/while", title: "while" },
+          { slug: "language/for", title: "for" },
+          { slug: "language/match", title: "match" },
+          { slug: "language/assert", title: "assert" },
+        ],
+      },
+      {
+        title: "Functions",
+        slug: "language/functions",
+        children: [
+          { slug: "language/fn", title: "fn" },
+          { slug: "language/nested", title: "Nested fn" },
+          { slug: "language/fn-values", title: "Fn values" },
+          { slug: "language/handlers", title: "Trailing handlers" },
+          { slug: "language/pack", title: "Pack" },
+        ],
+      },
+      {
+        title: "Structs",
+        slug: "language/structs",
+        children: [
+          { slug: "language/fields", title: "Fields" },
+          { slug: "language/literals", title: "Struct literal" },
+          { slug: "language/methods", title: "Methods" },
+          { slug: "language/static", title: "Static" },
+          { slug: "language/from", title: "from" },
+        ],
+      },
+    ],
+  },
+  {
+    title: "Types",
+    children: [
+      {
+        title: "Specs",
+        slug: "language/specs",
+        children: [
+          { slug: "language/spec", title: "spec" },
+          { slug: "language/maybe", title: "Maybe" },
+          { slug: "language/promise", title: "Promise" },
+        ],
+      },
+      {
+        title: "Templates",
+        slug: "language/templates",
+        children: [
+          { slug: "language/template", title: "template" },
+          { slug: "language/alias", title: "Type alias" },
+        ],
+      },
       { slug: "language/operators", title: "Operators" },
       { slug: "language/enums", title: "Enums" },
-      { slug: "language/macros", title: "Macros" },
-      { slug: "language/c", title: "C" },
     ],
+  },
+  {
+    title: "Runtime",
+    children: [
+      {
+        title: "Memory",
+        slug: "language/memory",
+        children: [
+          { slug: "language/refs", title: "References" },
+          { slug: "language/copy", title: "Copy" },
+          { slug: "language/clean", title: "clean" },
+        ],
+      },
+      {
+        title: "Arena",
+        slug: "language/arena",
+        children: [
+          { slug: "language/heap", title: "Heap" },
+          { slug: "language/heap-macro", title: "@heap" },
+        ],
+      },
+      {
+        title: "Jobs",
+        slug: "language/jobs",
+        children: [
+          { slug: "language/pool", title: "Pool" },
+          { slug: "language/run", title: "@run join" },
+          { slug: "language/run-async", title: "@run" },
+          { slug: "language/run-process", title: "@run process" },
+        ],
+      },
+    ],
+  },
+  {
+    title: "Modules",
+    children: [
+      { slug: "language/mod", title: "mod" },
+      { slug: "language/if-macro", title: "@if" },
+      { slug: "language/proto", title: "proto" },
+    ],
+  },
+  {
+    title: "Packages",
+    slug: "language/packages",
   },
   {
     title: "Library",
     children: [
+      { slug: "library/core", title: "core" },
       {
-        title: "core",
+        title: "Collections",
         children: [
-          { slug: "library/core", title: "Overview" },
           { slug: "library/string", title: "String" },
           { slug: "library/array", title: "Array" },
+          { slug: "library/map", title: "Map" },
+          { slug: "library/set", title: "Set" },
           { slug: "library/range", title: "Range" },
+        ],
+      },
+      {
+        title: "Services",
+        children: [
           { slug: "library/io", title: "io" },
           { slug: "library/heap", title: "Heap" },
           { slug: "library/pool", title: "Pool" },
           { slug: "library/os", title: "os" },
         ],
       },
-      { slug: "library/cstd", title: "cstd" },
-      { slug: "library/math", title: "math" },
-      { slug: "library/posix", title: "posix" },
-      { slug: "library/graphics", title: "graphics" },
-      { slug: "library/http", title: "http" },
-      { slug: "library/db", title: "db" },
-      { slug: "library/sqlite", title: "sqlite" },
-      { slug: "library/vulkan", title: "vulkan" },
-      { slug: "library/opencl", title: "opencl" },
-      { slug: "library/cuda", title: "cuda" },
-      { slug: "library/gpu", title: "gpu" },
+      {
+        title: "System",
+        children: [
+          { slug: "library/cstd", title: "cstd" },
+          { slug: "library/math", title: "math" },
+          { slug: "library/posix", title: "posix" },
+        ],
+      },
+      {
+        title: "Data",
+        children: [
+          { slug: "library/http", title: "http" },
+          { slug: "library/db", title: "db" },
+          { slug: "library/sqlite", title: "sqlite" },
+        ],
+      },
+      {
+        title: "GPU",
+        children: [
+          { slug: "library/graphics", title: "graphics" },
+          { slug: "library/vulkan", title: "vulkan" },
+          { slug: "library/opencl", title: "opencl" },
+          { slug: "library/cuda", title: "cuda" },
+          { slug: "library/gpu", title: "gpu" },
+        ],
+      },
     ],
   },
-  { slug: "compiler/compiler", title: "Compiler" },
+  {
+    title: "Compiler",
+    slug: "compiler/compiler",
+    children: [
+      { slug: "tooling/cli", title: "CLI" },
+      { slug: "tooling/flags", title: "Flags" },
+      { slug: "tooling/dumps", title: "Dumps" },
+      { slug: "compiler/pipeline", title: "Pipeline" },
+      { slug: "compiler/llvm", title: "LLVM" },
+    ],
+  },
 ];
 
 export const GROUPS = [
@@ -66,6 +198,8 @@ export const GROUPS = [
       { slug: "language/variables", id: "variables", title: "Variables" },
       { slug: "language/casts", id: "casts", title: "Casts" },
       { slug: "language/format", id: "format", title: "Format strings" },
+      { slug: "language/dollar", id: "dollar", title: "operator $" },
+      { slug: "language/raw", id: "raw", title: "Raw arrays" },
     ],
   },
   {
@@ -76,6 +210,7 @@ export const GROUPS = [
       { slug: "language/while", id: "while", title: "while" },
       { slug: "language/for", id: "for", title: "for" },
       { slug: "language/match", id: "match", title: "match" },
+      { slug: "language/assert", id: "assert", title: "assert" },
     ],
   },
   {
@@ -86,6 +221,7 @@ export const GROUPS = [
       { slug: "language/nested", id: "nested", title: "Nested fn" },
       { slug: "language/fn-values", id: "fn-values", title: "Fn values" },
       { slug: "language/handlers", id: "handlers", title: "Trailing handlers" },
+      { slug: "language/pack", id: "pack", title: "Pack" },
     ],
   },
   {
@@ -93,6 +229,7 @@ export const GROUPS = [
     title: "Structs",
     parts: [
       { slug: "language/fields", id: "fields", title: "Fields" },
+      { slug: "language/literals", id: "literals", title: "Struct literal" },
       { slug: "language/methods", id: "methods", title: "Methods" },
       { slug: "language/static", id: "static", title: "Static" },
       { slug: "language/from", id: "from", title: "from" },
@@ -116,38 +253,49 @@ export const GROUPS = [
     ],
   },
   {
-    slug: "language/modules",
-    title: "Modules",
-    parts: [
-      { slug: "language/mod", id: "mod", title: "mod" },
-      { slug: "language/packages", id: "packages", title: "Packages" },
-    ],
-  },
-  {
     slug: "language/memory",
     title: "Memory",
     parts: [
       { slug: "language/refs", id: "refs", title: "References" },
       { slug: "language/copy", id: "copy", title: "Copy" },
       { slug: "language/clean", id: "clean", title: "clean" },
+    ],
+  },
+  {
+    slug: "language/arena",
+    title: "Arena",
+    parts: [
       { slug: "language/heap", id: "heap", title: "Heap" },
+      { slug: "language/heap-macro", id: "heap-macro", title: "@heap" },
+    ],
+  },
+  {
+    slug: "language/jobs",
+    title: "Jobs",
+    parts: [
+      { slug: "language/pool", id: "pool", title: "Pool" },
+      { slug: "language/run", id: "run", title: "@run join" },
+      { slug: "language/run-async", id: "run-async", title: "@run" },
+      { slug: "language/run-process", id: "run-process", title: "@run process" },
+    ],
+  },
+  {
+    slug: "language/modules",
+    title: "Modules",
+    parts: [
+      { slug: "language/mod", id: "mod", title: "mod" },
     ],
   },
   {
     slug: "language/macros",
     title: "Macros",
-    parts: [
-      { slug: "language/if-macro", id: "if-macro", title: "@if" },
-      { slug: "language/heap-macro", id: "heap-macro", title: "@heap" },
-      { slug: "language/run", id: "run", title: "@run" },
-    ],
+    parts: [{ slug: "language/if-macro", id: "if-macro", title: "@if" }],
   },
   {
     slug: "language/c",
     title: "C",
     parts: [
       { slug: "language/proto", id: "proto", title: "proto" },
-      { slug: "language/raw", id: "raw", title: "Raw arrays" },
     ],
   },
   {
@@ -180,15 +328,25 @@ export const LIBS = [
 export function leaves(nodes = DOC_TREE, trail = []) {
   const out = [];
   for (const node of nodes) {
-    if (node.slug) {
+    if (node.slug && !(node.children && node.children.length)) {
       out.push({
         slug: node.slug,
         title: node.title,
         group: trail.join(" / "),
         href: `/docs/${node.slug}`,
       });
-    } else if (node.children) {
-      out.push(...leaves(node.children, trail.concat(node.title)));
+    }
+    if (node.children) {
+      const next = node.slug ? trail.concat(node.title) : trail.concat(node.title);
+      if (node.slug && node.children.length) {
+        out.push({
+          slug: node.slug,
+          title: node.title,
+          group: trail.join(" / "),
+          href: `/docs/${node.slug}`,
+        });
+      }
+      out.push(...leaves(node.children, next));
     }
   }
   return out;
@@ -220,7 +378,11 @@ export function partOf(slug) {
 }
 
 export function canonSlug(slug) {
+  if (slug === "start/hello") return "start/intro";
   if (slug === "library/libraries") return "library/cstd";
+  if (slug === "language/threads") return "language/jobs";
+  if (slug === "language/process") return "language/jobs";
+  if (slug === "language/fork") return "language/jobs";
   const hit = partOf(slug);
   if (hit) return hit.group.slug;
   return slug;
@@ -232,4 +394,114 @@ export function neighbors(slug) {
     prev: i > 0 ? PAGES_NAV[i - 1] : null,
     next: i >= 0 && i < PAGES_NAV.length - 1 ? PAGES_NAV[i + 1] : null,
   };
+}
+
+function sectionPages(nodes = DOC_TREE, out = []) {
+  for (const node of nodes) {
+    if (node.slug) {
+      const slug = canonSlug(node.slug);
+      if (!out.some((item) => item.slug === slug)) {
+        const group = groupOf(slug);
+        out.push({
+          slug,
+          title: group ? group.title : node.title,
+          href: `/docs/${slug}`,
+        });
+      }
+    }
+    if (node.children) sectionPages(node.children, out);
+  }
+  return out;
+}
+
+const SECTION_NAV = sectionPages();
+
+export function sectionIndex(slug) {
+  return SECTION_NAV.findIndex((item) => item.slug === canonSlug(slug));
+}
+
+export function sectionNeighbors(slug) {
+  const i = sectionIndex(slug);
+  return {
+    prev: i > 0 ? SECTION_NAV[i - 1] : null,
+    next: i >= 0 && i < SECTION_NAV.length - 1 ? SECTION_NAV[i + 1] : null,
+  };
+}
+
+function findTrail(nodes, slug, trail) {
+  for (const node of nodes) {
+    if (node.slug === slug) return trail.concat({ label: node.title, href: `/docs/${node.slug}` });
+    if (!node.children) continue;
+    const hit = findTrail(node.children, slug, trail.concat({ label: node.title }));
+    if (hit) return hit;
+  }
+  return null;
+}
+
+export function crumbsOf(slug) {
+  const root = [{ label: "Docs", href: "/docs/start/intro" }];
+  if (!slug) return root;
+  const canon = canonSlug(slug);
+  return findTrail(DOC_TREE, canon, root) || findTrail(DOC_TREE, slug, root) || root;
+}
+
+function sideItems(nodes) {
+  const out = [];
+  for (const node of nodes || []) {
+    if (node.children && node.children.length && !node.slug) {
+      out.push(...sideItems(node.children));
+      continue;
+    }
+    if (node.slug) {
+      const canon = canonSlug(node.slug);
+      if (!out.some((item) => item.slug === canon)) {
+        const group = groupOf(canon);
+        out.push({
+          slug: canon,
+          title: group ? group.title : node.title,
+          href: `/docs/${canon}`,
+        });
+      }
+    }
+  }
+  return out;
+}
+
+export function sideNav() {
+  return DOC_TREE.map((group) => ({
+    title: group.title,
+    items: sideItems(group.slug ? [{ slug: group.slug, title: group.title, children: group.children }] : group.children),
+  }));
+}
+
+export function tocOf(slug) {
+  const group = groupOf(canonSlug(slug));
+  return group ? group.parts.map((part) => ({ id: part.id, title: part.title })) : [];
+}
+
+export function indexGroups() {
+  const out = [];
+  for (const node of DOC_TREE) {
+    const items = [];
+    const push = (slug, title) => {
+      const canon = canonSlug(slug);
+      if (items.some((item) => item.slug === canon)) return;
+      const group = groupOf(canon);
+      items.push({
+        slug: canon,
+        title: group ? group.title : title,
+        href: `/docs/${canon}`,
+      });
+    };
+    const walk = (nodes) => {
+      for (const child of nodes || []) {
+        if (child.slug) push(child.slug, child.title);
+        if (child.children) walk(child.children);
+      }
+    };
+    if (node.slug) push(node.slug, node.title);
+    walk(node.children);
+    out.push({ title: node.title, items });
+  }
+  return out;
 }

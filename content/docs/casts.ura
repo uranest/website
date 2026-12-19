@@ -1,7 +1,6 @@
 use "@/core"
 
-fn main() i32:
+fn main():
     n i32 = 7
     x f64 = n as f64  // as converts the type
     io::out($"{x}\n")
-    return 0

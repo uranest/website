@@ -110,7 +110,7 @@ fn hit(app &Http, method String, path String, body String):
             io::out(res.data.chars())
             io::out("\n")
 
-fn main() i32:
+fn main():
     boot()
 
     app Http
@@ -128,4 +128,3 @@ fn main() i32:
     hit(&app, "GET", "/notes", "")
     hit(&app, "GET", "/missing", "")
     hit(&app, "GET", "/health", "")
-    return 0

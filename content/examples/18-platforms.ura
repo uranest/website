@@ -1,6 +1,6 @@
 use "@/core"
 
-fn main() i32:
+fn main():
     @if os == "linux":  // kept only when this matches at compile time
         io::out("linux\n")
     @elif os == "macos":
@@ -10,4 +10,3 @@ fn main() i32:
     @else:
         io::out("other\n")
     @end
-    return 0

@@ -1,15 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>http://127.0.0.1:4321/</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/start/intro</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/start/install</loc></url>
-  <url><loc>http://127.0.0.1:4321/docs/start/hello</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/start/projects</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/packages</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/language/operators</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/language/enums</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/core</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/string</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/array</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/library/map</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/library/set</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/range</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/io</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/heap</loc></url>
@@ -34,6 +37,8 @@
   <url><loc>http://127.0.0.1:4321/docs/language/templates</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/language/modules</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/language/memory</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/arena</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/jobs</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/language/macros</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/language/c</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/compiler/compiler</loc></url>

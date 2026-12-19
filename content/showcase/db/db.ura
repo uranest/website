@@ -2,15 +2,14 @@ use "@/core"
 use "@/db"
 use "./books"
 
-fn main() i32:
+fn main():
     db Db = Db::create(Driver::SQLITE)
 
     match db.connect(":memory:"):
         case fail(e):
-            io::err(e.chars())
-            return 1
+            io::fatal(e.chars())
         case pending():
-            return 2
+            io::fatal("pending", 2)
         case ok(_):
 
     run(db, {
@@ -54,4 +53,3 @@ fn main() i32:
     show("low stock", list(db, "copies < 3", "copies"))
 
     db.shutdown()
-    return 0

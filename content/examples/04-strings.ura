@@ -1,8 +1,7 @@
 use "@/core"
 
-fn main() i32:
+fn main():
     city String = "Osaka"
     line String = String::create("next: ") + city  // + concatenates
     io::out($"{line}\n")
     io::out($"chars: {line.size}\n")  // size is the length
-    return 0

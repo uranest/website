@@ -1,6 +1,7 @@
 use "@/core"
 
-fn main() i32:
-    // cyan and reset are color codes
-    io::out($"{io::cyan}ura{io::reset}\n")
-    return 0
+fn main():
+    io::info("listening on 8080")
+    io::warn("config missing, using default")
+    io::error("bind failed, retrying")
+    io::out($"{io::CYAN}ready{io::RESET}\n")

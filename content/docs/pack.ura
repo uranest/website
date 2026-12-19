@@ -1,0 +1,25 @@
+use "@/core"
+
+fn join(...args) String:  // mixed extras become Array<Any>
+    text String
+    gap bool = False
+    for arg in args:
+        if gap:
+            text.push(' ')
+        gap = True
+        if arg.type == typeof(String):
+            text = text + (arg as String)
+        elif arg.type == typeof(i8[]):
+            text = text + String::create(arg as i8[])
+        elif arg.type == typeof(i32):
+            n i32 = arg as i32
+            text = text + String::create(n)
+        else:
+            text = text + $"{arg.type}"
+    return text
+
+fn main():
+    user String = "ada"
+    io::info(join("login", user, 200))
+    io::warn(join("cache", "miss"))
+    io::error(join("db", "timeout"))

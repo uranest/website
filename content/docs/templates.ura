@@ -4,8 +4,7 @@ template<T>:  // one Box per type
     struct Box:
         value T
 
-fn main() i32:
+fn main():
     b Box<i32>
     b.value = 7
     io::out($"{b.value}\n")
-    return 0

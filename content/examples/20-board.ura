@@ -32,7 +32,7 @@ fn stamp(g Grade):
         case low():
             io::out("    -> low\n")
 
-fn main() i32:
+fn main():
     board Array<Item>
 
     a Item
@@ -54,4 +54,3 @@ fn main() i32:
     for item in board:  // structs + array + spec + match
         item.line()
         stamp(grade(&item))
-    return 0

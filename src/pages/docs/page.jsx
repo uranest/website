@@ -13,5 +13,5 @@ function Docs() {
 
 export default {
   page: Docs,
-  title: "Docs — Ura",
+  title: "Introduction",
 };

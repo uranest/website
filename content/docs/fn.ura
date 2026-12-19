@@ -3,6 +3,5 @@ use "@/core"
 fn add(a i32, b i32) i32:  // params, then return type
     return a + b
 
-fn main() i32:
+fn main():
     io::out($"{add(2, 3)}\n")
-    return 0

@@ -5,7 +5,7 @@ enum Color:  // named variants
     green
     blue
 
-fn main() i32:
+fn main():
     c Color = Color::green
     match c:
         case Color::red:
@@ -14,4 +14,3 @@ fn main() i32:
             io::out("green\n")
         case Color::blue:
             io::out("blue\n")
-    return 0

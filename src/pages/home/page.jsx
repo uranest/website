@@ -26,39 +26,49 @@ function Home() {
           <button type="button" className="btn copy-btn" onclick={copyHttp}>{copied() ? "Copied" : "Copy"}</button>
         </div>
         <p className="lede eco-lede">Pac-Man, snake, and tetris are some of the demos.</p>
-        <div className="grid-3">
+        <div className="eco-grid">
           <a className="pane eco-card" href="https://github.com/uranest/donut">
             <strong>donut</strong>
             <p>Spinning torus in Ura.</p>
-            <img src="https://raw.githubusercontent.com/uranest/donut/main/assets/ura-donut.gif" alt="donut" />
+            <div className="eco-media">
+              <img src="https://raw.githubusercontent.com/uranest/donut/main/assets/ura-donut.gif" alt="donut" />
+            </div>
           </a>
           <a className="pane eco-card" href="https://github.com/uranest/raytracer">
             <strong>raytracer</strong>
             <p>Graphics stack demo.</p>
-            <video src={withBase("/assets/raytracer.mp4")} autoplay muted loop playsinline></video>
-          </a>
-          <a className="pane eco-card" href="https://github.com/uranest/pacman">
-            <strong>pacman</strong>
-            <p>Maze chase in Ura.</p>
-            <video src={withBase("/assets/pacman.mp4")} autoplay muted loop playsinline></video>
-          </a>
-          <a className="pane eco-card" href="https://github.com/uranest/snake">
-            <strong>snake</strong>
-            <p>Grid snake in Ura.</p>
-            <video src={withBase("/assets/snake.mp4")} autoplay muted loop playsinline></video>
+            <div className="eco-media">
+              <video src={withBase("/assets/raytracer.mp4")} autoplay muted loop playsinline></video>
+            </div>
           </a>
           <a className="pane eco-card" href="https://github.com/uranest/tetris">
             <strong>tetris</strong>
             <p>Falling blocks in Ura.</p>
-            <video src={withBase("/assets/tetris.mp4")} autoplay muted loop playsinline></video>
+            <div className="eco-media">
+              <video src={withBase("/assets/tetris.mp4")} autoplay muted loop playsinline></video>
+            </div>
+          </a>
+          <a className="pane eco-card" href="https://github.com/uranest/pacman">
+            <strong>pacman</strong>
+            <p>Maze chase in Ura.</p>
+            <div className="eco-media">
+              <video src={withBase("/assets/pacman.mp4")} autoplay muted loop playsinline></video>
+            </div>
+          </a>
+          <a className="pane eco-card" href="https://github.com/uranest/snake">
+            <strong>snake</strong>
+            <p>Grid snake in Ura.</p>
+            <div className="eco-media">
+              <video src={withBase("/assets/snake.mp4")} autoplay muted loop playsinline></video>
+            </div>
           </a>
         </div>
       </section>
 
       <section className="wrap section" id="install">
-        <p className="kicker">ura 0.0.1</p>
+        <p className="kicker">ura 0.0.1 · Mohammed Hrima</p>
         <h1 className="display">Ura</h1>
-        <p className="lede">A compiled, statically typed language. Indentation instead of braces. Machine code through LLVM.</p>
+        <p className="lede">A compiled, statically typed language. Indentation instead of braces. Machine code through LLVM. This site is built with UraJS.</p>
         <PipeGraph />
         <InstallBox />
       </section>
@@ -96,5 +106,5 @@ function Home() {
 
 export default {
   page: Home,
-  title: "Ura — a compiled language",
+  title: "Ura",
 };

@@ -14,5 +14,5 @@ function Missing() {
 
 export default {
   page: Missing,
-  title: "Not found — Ura",
+  title: "Not found",
 };

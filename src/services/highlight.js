@@ -1,15 +1,18 @@
-const KEYWORDS = new Set([
+export const KEYWORDS = new Set([
   "fn", "return", "if", "elif", "else", "while", "for", "in", "struct", "spec", "match",
   "case", "default", "use", "from", "operator", "pub", "mod",
-  "break", "continue", "enum", "template", "proto", "as",
+  "break", "continue", "enum", "template", "proto", "as", "assert",
   "and", "or", "not", "is", "xor",
 ]);
-const MACROS = new Set([
+export const MACROS = new Set([
   "True", "False", "@if", "@elif", "@else", "@end", "@heap", "@run",
 ]);
-const TYPES = new Set([
-  "i8", "i16", "i32", "i64", "u8", "u16", "u32", "u64", "f32", "f64",
-  "bool", "void", "String", "Array", "Map", "Set", "Maybe", "Range",
+export const TYPES = new Set([
+  "i1", "i8", "i16", "i32", "i64", "i128", "i256",
+  "u8", "u16", "u32", "u64", "u128", "u256",
+  "f16", "f32", "f64", "f80", "f128",
+  "bool", "char", "unic", "void",
+  "String", "Array", "Map", "Set", "Maybe", "Range", "Any",
   "Http", "Request", "Response", "Handler", "Socket",
   "Db", "Driver", "Query", "Rows", "Sqlite",
 ]);
@@ -58,7 +61,14 @@ function scanQuoted(src, i, fmt, push) {
 export function highlightUra(src) {
   const out = [];
   let i = 0;
-  const push = (cls, text) => out.push({ cls, text });
+  let col = 0;
+  let sawEnum = false;
+  let inEnum = false;
+  let afterColons = false;
+  const push = (cls, text) => {
+    out.push({ cls, text });
+    for (const ch of text) col = ch === "\n" ? 0 : col + 1;
+  };
 
   while (i < src.length) {
     const c = src[i];
@@ -84,38 +94,55 @@ export function highlightUra(src) {
       while (j < src.length && /[0-9.]/.test(src[j])) j++;
       push("tok-num", src.slice(i, j));
       i = j;
+      afterColons = false;
       continue;
     }
     if (/[A-Za-z_@]/.test(c)) {
       let j = i + 1;
       while (j < src.length && /[A-Za-z0-9_]/.test(src[j])) j++;
       const word = src.slice(i, j);
-      if (KEYWORDS.has(word) || word === "type") push("tok-kw", word);
-      else if (MACROS.has(word)) push("tok-mac", word);
+      if (inEnum && col === 0 && word !== "enum") inEnum = false;
+      const call = src[j] === "(";
+      if (KEYWORDS.has(word) || word === "type") {
+        push("tok-kw", word);
+        if (word === "enum") sawEnum = true;
+      } else if (MACROS.has(word)) push("tok-mac", word);
       else if (TYPES.has(word) || /^[A-Z]/.test(word)) push("tok-ty", word);
+      else if (word === "clean") push("tok-kw", word);
+      else if (inEnum && col > 0) push("tok-enum", word);
+      else if (afterColons && !call) push("tok-enum", word);
       else if (src[j] === ":" && src[j + 1] === ":") push("tok-ns", word);
-      else if (src[j] === "(") push("tok-fn", word);
+      else if (call) push("tok-fn", word);
       else push("tok-id", word);
+      afterColons = false;
       i = j;
       continue;
     }
     if (c === ":" && src[i + 1] === ":") {
       push("tok-punct", "::");
       i += 2;
+      afterColons = true;
       continue;
     }
     if ("=+-*/<>!&|%".includes(c)) {
       push("tok-op", c);
       i++;
+      afterColons = false;
       continue;
     }
     if ("()[]{},.:;".includes(c)) {
       push("tok-punct", c);
+      if (c === ":" && sawEnum) {
+        inEnum = true;
+        sawEnum = false;
+      }
       i++;
+      afterColons = false;
       continue;
     }
     push("tok-id", c);
     i++;
+    if (c !== " " && c !== "\t") afterColons = false;
   }
   return out;
 }

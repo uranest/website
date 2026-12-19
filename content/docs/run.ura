@@ -1,9 +1,7 @@
 use "@/core"
 
-fn main() i32:
-    pool Pool = Pool::sync(2)
-    @run pool:  // the block runs on pool
+fn main():
+    @run Pool::thread(2).wait():
     io::out("one\n")
     @end
     io::out("two\n")
-    return 0

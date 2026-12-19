@@ -26,12 +26,12 @@ function setLink(rel, href) {
 
 function pageInfo(path) {
   if (path === "/" || path === "/home") {
-    return { title: "Ura — a compiled language", desc: HOME, robots: "index,follow" };
+    return { title: "Ura", desc: HOME, robots: "index,follow" };
   }
   if (path === "/docs" || path === "/docs/start/intro") {
     const item = PAGES.find((page) => page.slug === "start/intro");
     return {
-      title: "Introduction — Ura",
+      title: "Introduction",
       desc: item ? item.text : HOME,
       robots: "index,follow",
     };
@@ -41,14 +41,14 @@ function pageInfo(path) {
     const item = PAGES.find((page) => page.slug === slug);
     if (item) {
       return {
-        title: `${item.title} — Ura`,
+        title: item.title,
         desc: `${item.title}. ${item.text}`,
         robots: "index,follow",
       };
     }
   }
   return {
-    title: "Not found — Ura",
+    title: "Not found",
     desc: "This path is not on the Ura site.",
     robots: "noindex,follow",
   };

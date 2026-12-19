@@ -30,7 +30,7 @@ fn pay_all(acc &Account, bills Array<i32>) i32:
 
     return failed
 
-fn main() i32:
+fn main():
     a Account
     a.owner = String::create("ada")
 
@@ -43,4 +43,3 @@ fn main() i32:
     failed i32 = pay_all(&a, bills)
 
     io::out($"{a.owner}: balance {a.balance}, ops {a.ops}, failed {failed}\n")
-    return 0

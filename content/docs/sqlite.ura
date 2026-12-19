@@ -1,11 +1,9 @@
 use "@/core"
 use "@/sqlite"  // libsqlite3 driver
 
-fn main() i32:
+fn main():
     match Sqlite::open(":memory:"):
         case fail(why):
-            io::err(why.chars())
-            return 1
+            io::fatal(why.chars())
         case ok(db):
             io::out("sqlite open\n")
-    return 0

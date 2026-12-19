@@ -5,12 +5,19 @@
   "description": "Official website for the Ura programming language",
   "type": "module",
   "scripts": {
-    "start": "node scripts/gen-data.mjs && node ./scripts/commands/dev.ts",
-    "dev": "node scripts/gen-data.mjs && node ./scripts/commands/dev.ts",
-    "build": "node scripts/gen-data.mjs && node ./scripts/commands/build.ts",
+    "vendor": "node scripts/vendor-cm.mjs",
+    "start": "node scripts/vendor-cm.mjs && node scripts/gen-data.mjs && node ./scripts/commands/dev.ts",
+    "dev": "node scripts/vendor-cm.mjs && node scripts/gen-data.mjs && node ./scripts/commands/dev.ts",
+    "build": "node scripts/vendor-cm.mjs && node scripts/gen-data.mjs && node ./scripts/commands/build.ts",
     "check:examples": "node legacy/scripts/check-examples.mjs"
   },
   "dependencies": {
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.3",
+    "codemirror": "^6.0.2",
+    "esbuild": "^0.28.2",
     "typescript": "^5.6.3"
   }
 }

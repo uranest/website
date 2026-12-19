@@ -45,7 +45,7 @@ export default function Shell(props, children) {
 
   const path = getCurrentRoute();
   return (
-    <div className="site-frame">
+    <div className={path.startsWith("/docs") ? "site-frame is-docs" : "site-frame"}>
       <a className="skip" href="#content">Skip to content</a>
       <header className="site-header">
         <div className="wrap bar">
@@ -80,7 +80,7 @@ export default function Shell(props, children) {
       <main id="content">{children}</main>
       <footer className="site-footer">
         <div className="wrap">
-          <span>© 2026 uranest · Ura 0.0.1</span>
+          <span>© 2026 Mohammed Hrima · uranest · Ura 0.0.1 · built with UraJS</span>
         </div>
       </footer>
     </div>

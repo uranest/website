@@ -6,8 +6,7 @@ fn square(x i32) i32:
 fn apply(f fn(i32) i32, x i32) i32:  // f is a function
     return f(x)
 
-fn main() i32:
+fn main():
     g fn(i32) i32 = square  // store the function
     io::out($"{apply(square, 3)}\n")
     io::out($"{g(4)}\n")
-    return 0

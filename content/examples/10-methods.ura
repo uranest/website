@@ -7,9 +7,8 @@ struct User:
     fn line():  // method; self is the receiver
         io::out($"{self.name}: {self.score}\n")
 
-fn main() i32:
+fn main():
     u User
     u.name = "grace"
     u.score = 99
     u.line()
-    return 0

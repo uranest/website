@@ -8,6 +8,8 @@ export default function Link(props, children) {
       href={href}
       className={props.className}
       aria-current={props.current}
+      aria-label={props.label}
+      title={props.label}
       onclick={(event) => {
         if (external || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         event.preventDefault();

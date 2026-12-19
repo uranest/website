@@ -1,6 +1,6 @@
 use "@/core"
 
-fn main() i32:
+fn main():
     // pending, ok(value), or fail(text)
     p Promise<i32> = Promise<i32>::ok(7)
     match p:
@@ -10,4 +10,3 @@ fn main() i32:
             io::out(text.chars())
         case pending():
             io::out("wait\n")
-    return 0

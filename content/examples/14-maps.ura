@@ -1,6 +1,6 @@
 use "@/core"
 
-fn main() i32:
+fn main():
     ports Map<String, i32> = Map::create()  // keys -> values
     ports.put("http", 80)
     ports.put("https", 443)
@@ -12,4 +12,3 @@ fn main() i32:
             io::out("unknown\n")
 
     io::out($"entries: {ports.size()}\n")
-    return 0

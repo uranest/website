@@ -2,7 +2,7 @@ use "@/core"
 use "./grove"
 use "./print"
 
-fn main() i32:
+fn main():
     g Grove
     g.nodes.reserve(16)  // refs stay valid while the tree grows
 
@@ -32,4 +32,3 @@ fn main() i32:
             io::out($"find {n} yes\n")
         else:
             io::out($"find {n} no\n")
-    return 0

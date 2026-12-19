@@ -51,25 +51,38 @@ function readBody(req: http.IncomingMessage) {
   });
 }
 
-function runUra(args: string[], cwd: string) {
-  return new Promise<{ status: number | null; stdout: string; stderr: string; timedOut: boolean }>((resolve) => {
+function runUra(args: string[], cwd: string, onChunk?: (chunk: string) => void) {
+  return new Promise<{ status: number | null; stdout: string; stderr: string; output: string; timedOut: boolean }>((resolve) => {
     const child = spawn(ura, args, { cwd, stdio: ["ignore", "pipe", "pipe"] });
     let stdout = "";
     let stderr = "";
+    let output = "";
     let timedOut = false;
     const timer = setTimeout(() => {
       timedOut = true;
       child.kill("SIGKILL");
     }, timeoutMs);
-    child.stdout.on("data", (d) => { stdout += d; });
-    child.stderr.on("data", (d) => { stderr += d; });
+    child.stdout.on("data", (d) => {
+      const chunk = String(d);
+      stdout += chunk;
+      output += chunk;
+      onChunk?.(chunk);
+    });
+    child.stderr.on("data", (d) => {
+      const chunk = String(d);
+      stderr += chunk;
+      output += chunk;
+      onChunk?.(chunk);
+    });
     child.on("close", (status) => {
       clearTimeout(timer);
-      resolve({ status, stdout, stderr, timedOut });
+      resolve({ status, stdout, stderr, output, timedOut });
     });
     child.on("error", (err) => {
       clearTimeout(timer);
-      resolve({ status: 1, stdout: "", stderr: String(err.message || err), timedOut: false });
+      const message = String(err.message || err);
+      onChunk?.(message);
+      resolve({ status: 1, stdout: "", stderr: message, output: message, timedOut: false });
     });
   });
 }
@@ -139,29 +152,20 @@ export async function handleRun(req: http.IncomingMessage, res: http.ServerRespo
   }
 
   const serverish = /\.listen\s*\(/.test(code);
+  res.writeHead(200, {
+    "content-type": "text/plain; charset=utf-8",
+    "cache-control": "no-store",
+    "x-accel-buffering": "no",
+  });
   try {
     const result = serverish
-      ? await runUra([runFile], work)
-      : await runUra(["run", runFile], work);
-    if (result.timedOut) {
-      send(res, 200, {
-        ok: false,
-        stdout: result.stdout,
-        stderr: result.stderr || "Timed out.",
-        note: "Stopped after 8 seconds.",
-      });
-      return;
-    }
-    send(res, 200, {
-      ok: result.status === 0,
-      stdout: result.stdout,
-      stderr: result.stderr,
-      note: serverish
-        ? "Compiled only. The playground does not keep servers running."
-        : result.status === 0
-          ? "Ran with local ura."
-          : "Compiler or program error.",
-    });
+      ? await runUra([runFile], work, (chunk) => res.write(chunk))
+      : await runUra(["run", runFile], work, (chunk) => res.write(chunk));
+    if (result.timedOut) res.write("\nStopped after 8 seconds.\n");
+    res.end();
+  } catch (err) {
+    res.write(String((err as Error).message || err));
+    res.end();
   } finally {
     fs.rmSync(work, { recursive: true, force: true });
   }

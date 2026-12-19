@@ -13,8 +13,7 @@ struct App:
         out Res = h(&r)
         io::out($"{out.status} {out.data}\n")
 
-fn main() i32:
+fn main():
     app App
     app.get("/hello", req &Req) Res:  // trailing block
         return {data: "hello", status: 200}
-    return 0

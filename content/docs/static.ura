@@ -7,7 +7,6 @@ struct Point:
     pub fn create(x i32, y i32) Point:  // no self
         return {x: x, y: y}
 
-fn main() i32:
+fn main():
     p Point = Point::create(2, 3)
     io::out($"{p.x} {p.y}\n")
-    return 0

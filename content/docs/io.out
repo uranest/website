@@ -1,1 +1,4 @@
-[36mura[0m
+[36m[info][0m listening on 8080
+[33m[warn][0m config missing, using default
+[31m[error][0m bind failed, retrying
+[36mready[0m

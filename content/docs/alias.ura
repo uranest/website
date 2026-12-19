@@ -2,10 +2,9 @@ use "@/core"
 
 type Opt = Maybe<i32>  // a new name for a type
 
-fn main() i32:
+fn main():
     a Opt = Opt::some(5)
     match a:
         case some(n):
             io::out($"{n}\n")
         case none():
-    return 0

@@ -13,5 +13,5 @@ function Packages() {
 
 export default {
   page: Packages,
-  title: "core — Ura",
+  title: "core",
 };

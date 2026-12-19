@@ -1,5 +1,3 @@
 use "@/core"  // io, String, Array
 
-fn main() i32:  // entry; 0 means success
-    io::out("hello, ura\n")  // write text
-    return 0
+io::out("hello, ura\n")  // write text

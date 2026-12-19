@@ -13,10 +13,9 @@ struct Label from Box:  // reuses fields and methods
     fn show():
         io::out($"{self.title}: {self.area()}\n")
 
-fn main() i32:
+fn main():
     b Label
     b.w = 4
     b.h = 5
     b.title = "panel"
     b.show()
-    return 0

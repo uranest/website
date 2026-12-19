@@ -1,9 +1,8 @@
 use "@/core"
 
-fn main() i32:
+fn main():
     ready bool = True  // True or False
     if ready:          // if / else pick a path
         io::out("open\n")
     else:
         io::out("closed\n")
-    return 0

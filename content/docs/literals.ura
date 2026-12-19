@@ -1,0 +1,17 @@
+use "@/core"
+
+struct Point:
+    x i32
+    y i32
+
+fn dist2(p Point) i32:
+    return p.x * p.x + p.y * p.y
+
+fn main():
+    // the type on the left names the struct. no C/C++ cast.
+    p Point = { x: 3, y: 4 }
+    q Point = { x: 5, y: 12 }
+    io::out($"{dist2(p)}\n")
+    io::out($"{dist2(q)}\n")
+    n i32 = dist2({ x: 8, y: 15 })
+    io::out($"{n}\n")

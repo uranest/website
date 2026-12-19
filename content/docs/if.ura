@@ -1,9 +1,7 @@
 use "@/core"
 
-fn main() i32:
-    ready bool = True  // True or False
-    if ready:          // if / else pick a path
-        io::out("open\n")
-    else:
-        io::out("closed\n")
-    return 0
+fn main():
+    port i32 = 0
+    // if as a value: pick a port without a temp dance
+    listen i32 = if port == 0: 8080 else: port
+    io::out($"{listen}\n")

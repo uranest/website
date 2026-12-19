@@ -1,10 +1,9 @@
 use "@/core"
 
-fn main() i32:
+fn main():
     names Array<String>
     names.push(String::create("ada"))
     names.push(String::create("grace"))
     names.push(String::create("linus"))
     for name in names:  // each element
         io::out($"{name.upper()}\n")  // methods live on the value
-    return 0

@@ -1,11 +1,9 @@
 use "@/core"
 use "@/opencl"
 
-fn main() i32:
+fn main():
     match OpenCL::open():  // needs an OpenCL platform
         case ok(gpu):
             io::out($"{gpu.name()}\n")
         case fail(why):
-            io::err($"{why}\n")
-            return 1
-    return 0
+            io::fatal($"{why}\n")

@@ -1,0 +1,11 @@
+use "@/core"
+
+fn main():
+    ages Map<String, i32> = Map<String, i32>::create()
+    ages.put("ada", 36)
+    ages.put("grace", 45)
+    got Maybe<i32> = ages.get("ada")
+    n i32 = match got:
+            case some(v): v
+            case none(): 0
+    io::out($"{n} {ages.size()}\n")

@@ -28,9 +28,8 @@ struct List:
             i += 1
         io::out("\n")
 
-fn main() i32:
+fn main():
     l List
     l.items = [5, 3, 9, 1, 4]
     l.sort()
     l.show()
-    return 0

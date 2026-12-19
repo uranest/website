@@ -14,8 +14,7 @@ fn report(a Age):
         case none():
             io::out("missing\n")
 
-fn main() i32:
+fn main():
     report(Age::ok(21))
     report(Age::too_old())
     report(Age::none())
-    return 0

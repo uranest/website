@@ -3,8 +3,8 @@ export const PAGES = [
     "slug": "start/intro",
     "kicker": "start",
     "title": "Introduction",
-    "text": "Ura is compiled and statically typed. Indentation replaces braces. The compiler is C and emits machine code through LLVM 12.",
-    "code": "use \"@/core\"  // String, Array, io\n\nfn main() i32:  // entry, 0 means success\n    // write text\n    io::out(\"hello, ura\\n\")\n    return 0\n",
+    "text": "Ura is compiled and statically typed. Indentation replaces braces. The compiler is C and emits machine code through LLVM 12. Made by Mohammed Hrima. This website is built with UraJS.",
+    "code": "use \"@/core\"  // String, Array, io\n\nfn main():\n    // write text\n    io::out(\"hello, ura\\n\")\n",
     "output": "hello, ura",
     "label": "hello.ura",
     "lang": "ura"
@@ -19,16 +19,6 @@ export const PAGES = [
     "lang": "bash"
   },
   {
-    "slug": "start/hello",
-    "kicker": "start",
-    "title": "Hello",
-    "text": "A program is a file with fn main() i32. io::out writes text. return 0 means success.",
-    "code": "use \"@/core\"  // String, Array, io\n\nfn main() i32:  // entry, 0 means success\n    // write text\n    io::out(\"hello, ura\\n\")\n    return 0\n",
-    "output": "hello, ura",
-    "label": "hello.ura",
-    "lang": "ura"
-  },
-  {
     "slug": "start/projects",
     "kicker": "start",
     "title": "Projects",
@@ -41,9 +31,9 @@ export const PAGES = [
     "slug": "language/types",
     "kicker": "values",
     "title": "Types",
-    "text": "Values have types. i32, bool, char, and f32 are built in. String comes from core.",
-    "code": "use \"@/core\"\n\nfn main() i32:\n    n i32 = 3          // whole number\n    ok bool = True     // true or false\n    ch char = 'U'      // one character\n    x f32 = 1.5        // decimal\n    // {n} writes the value into the text\n    io::out($\"{n} {ok} {ch} {x}\\n\")\n    return 0\n",
-    "output": "3 True U 1.500000",
+    "text": "Built in: i1–i256. Unsigned: u8, u16, u32, u64, u128, u256. Floats: f16, f32, f64, f80, f128. bool, char, unic, void. String, Array, Map, Set, Maybe, Range come from core.",
+    "code": "use \"@/core\"\n\nfn main():\n    n i32 = 3          // whole number\n    ok bool = True     // true or false\n    ch char = 'U'      // one character\n    x f32 = 1.5        // decimal\n    y f64 = 1.5\n    half f16 = 1.5f16\n    widef f80 = 1.5\n    ext f128 = 1.5\n    wide i128 = 170141183460469231731687303715884105727\n    huge i256 = 57896044618658097711785492504343953926634992332820282019728792003956564819967\n    byte u8 = 255\n    short u16 = 65535\n    word u32 = 4294967295\n    big u64 = 18446744073709551615\n    wideu u128 = 340282366920938463463374607431768211455u\n    hugue u256 = 115792089237316195423570985008687907853269984665640564039457584007913129639935u\n    wave unic = '🌊'\n    // {n} writes the value into the text\n    io::out($\"{n} {ok} {ch} {x} {y} {half} {widef} {ext as f64} {wide} {huge} {byte} {short} {word} {big} {wideu as u256} {hugue} {wave}\\n\")\n",
+    "output": "3 True U 1.500000 1.500000 1.500000 1.500000 1.500000 170141183460469231731687303715884105727 57896044618658097711785492504343953926634992332820282019728792003956564819967 255 65535 4294967295 18446744073709551615 340282366920938463463374607431768211455 115792089237316195423570985008687907853269984665640564039457584007913129639935 🌊",
     "label": "types.ura",
     "lang": "ura"
   },
@@ -52,7 +42,7 @@ export const PAGES = [
     "kicker": "values",
     "title": "Variables",
     "text": "Declare with a type, then a name. += updates a number in place.",
-    "code": "use \"@/core\"\n\nfn main() i32:\n    workers i32 = 10   // i32 is a 32-bit integer\n    wage i32 = 100\n    total i32 = workers * wage\n    total += 50\n    // $\"...\" interpolates a value\n    io::out($\"payroll: {total}\\n\")\n    return 0\n",
+    "code": "use \"@/core\"\n\nfn main():\n    workers i32 = 10   // i32 is a 32-bit integer\n    wage i32 = 100\n    total i32 = workers * wage\n    total += 50\n    // $\"...\" interpolates a value\n    io::out($\"payroll: {total}\\n\")\n",
     "output": "payroll: 1050",
     "label": "variables.ura",
     "lang": "ura"
@@ -62,7 +52,7 @@ export const PAGES = [
     "kicker": "values",
     "title": "Casts",
     "text": "as converts a value. Only lossless integer widening is implicit.",
-    "code": "use \"@/core\"\n\nfn main() i32:\n    n i32 = 7\n    x f64 = n as f64  // as converts the type\n    io::out($\"{x}\\n\")\n    return 0\n",
+    "code": "use \"@/core\"\n\nfn main():\n    n i32 = 7\n    x f64 = n as f64  // as converts the type\n    io::out($\"{x}\\n\")\n",
     "output": "7.000000",
     "label": "casts.ura",
     "lang": "ura"
@@ -71,19 +61,29 @@ export const PAGES = [
     "slug": "language/format",
     "kicker": "values",
     "title": "Format strings",
-    "text": "$\"...\" writes values into text. {name} reads a variable.",
-    "code": "use \"@/core\"\n\nfn main() i32:\n    name String = \"ada\"\n    n i32 = 7\n    // $\"...\" writes a value into the text\n    io::out($\"{name} {n}\\n\")\n    return 0\n",
-    "output": "ada 7",
+    "text": "$\"...\" drops values into text. Use it for logs, scores, and one-line reports. {name} reads a variable.",
+    "code": "use \"@/core\"\n\nfn main():\n    user String = \"ada\"\n    code i32 = 200\n    ms i32 = 12\n    // one string, values in braces. no printf maze.\n    io::out($\"{user} {code} {ms}ms\\n\")\n",
+    "output": "ada 200 12ms",
     "label": "format.ura",
+    "lang": "ura"
+  },
+  {
+    "slug": "language/dollar",
+    "kicker": "values",
+    "title": "operator $",
+    "text": "operator $ lets a struct print itself inside {p}. The format string stays short.",
+    "code": "use \"@/core\"\n\nstruct Point:\n    x i32\n    y i32\n\noperator $(p &Point) String:\n    return $\"({p.x}, {p.y})\"\n\nfn main():\n    p Point = { x: 2, y: 7 }\n    io::out($\"hit {p}\\n\")\n",
+    "output": "hit (2, 7)",
+    "label": "dollar.ura",
     "lang": "ura"
   },
   {
     "slug": "language/if",
     "kicker": "control",
     "title": "if",
-    "text": "if and else pick a path. The condition is a bool.",
-    "code": "use \"@/core\"\n\nfn main() i32:\n    ready bool = True  // True or False\n    if ready:          // if / else pick a path\n        io::out(\"open\\n\")\n    else:\n        io::out(\"closed\\n\")\n    return 0\n",
-    "output": "open",
+    "text": "if and else pick a path. Mid-line, if gives a value: listen = if port == 0: 8080 else: port.",
+    "code": "use \"@/core\"\n\nfn main():\n    port i32 = 0\n    // if as a value: pick a port without a temp dance\n    listen i32 = if port == 0: 8080 else: port\n    io::out($\"{listen}\\n\")\n",
+    "output": "8080",
     "label": "if.ura",
     "lang": "ura"
   },
@@ -92,7 +92,7 @@ export const PAGES = [
     "kicker": "control",
     "title": "while",
     "text": "while repeats a block while the condition stays true.",
-    "code": "use \"@/core\"\n\nfn main() i32:\n    n i32 = 0\n    while n < 3:  // repeat while true\n        io::out($\"{n}\\n\")\n        n += 1\n    return 0\n",
+    "code": "use \"@/core\"\n\nfn main():\n    n i32 = 0\n    while n < 3:  // repeat while true\n        io::out($\"{n}\\n\")\n        n += 1\n",
     "output": "0\n1\n2",
     "label": "while.ura",
     "lang": "ura"
@@ -102,7 +102,7 @@ export const PAGES = [
     "kicker": "control",
     "title": "for",
     "text": "for walks a Range, an Array, or a struct with operator in.",
-    "code": "use \"@/core\"\n\nfn main() i32:\n    // 1 inclusive, 4 exclusive\n    for n in Range::create(1, 4):\n        io::out($\"{n}\\n\")\n    return 0\n",
+    "code": "use \"@/core\"\n\nfn main():\n    // 1 inclusive, 4 exclusive\n    for n in Range::create(1, 4):\n        io::out($\"{n}\\n\")\n",
     "output": "1\n2\n3",
     "label": "for.ura",
     "lang": "ura"
@@ -111,10 +111,20 @@ export const PAGES = [
     "slug": "language/match",
     "kicker": "control",
     "title": "match",
-    "text": "match picks a case. default runs when nothing else matches.",
-    "code": "use \"@/core\"\n\nfn main() i32:\n    n i32 = 2\n    match n:  // pick one case\n        case 1:\n            io::out(\"one\\n\")\n        case 2:\n            io::out(\"two\\n\")\n        default:  // when no case matches\n            io::out(\"other\\n\")\n    return 0\n",
-    "output": "two",
+    "text": "match picks a case. default runs when nothing else matches. Mid-line, match gives a value.",
+    "code": "use \"@/core\"\n\nfn main():\n    n i32 = 2\n    match n:  // pick one case\n        case 1:\n            io::out(\"one\\n\")\n        case 2:\n            io::out(\"two\\n\")\n        default:  // when no case matches\n            io::out(\"other\\n\")\n\n    port Maybe<i32> = Maybe<i32>::some(8080)\n    listen i32 = match port:  // a match in this place gives a value\n                 case some(v): v\n                 case none(): 0\n    io::out($\"{listen}\\n\")\n",
+    "output": "two\n8080",
     "label": "match.ura",
+    "lang": "ura"
+  },
+  {
+    "slug": "language/assert",
+    "kicker": "control",
+    "title": "assert",
+    "text": "assert(cond) stops the program when cond is false. Add a message: assert(cond, \"why\").",
+    "code": "use \"@/core\"\n\nfn withdraw(balance i32, amount i32) i32:\n    assert(amount > 0, \"amount must be positive\")\n    assert(amount <= balance, \"not enough funds\")\n    return balance - amount\n\nfn main():\n    left i32 = withdraw(80, 25)\n    io::out($\"{left}\\n\")\n",
+    "output": "55",
+    "label": "assert.ura",
     "lang": "ura"
   },
   {
@@ -122,7 +132,7 @@ export const PAGES = [
     "kicker": "functions",
     "title": "fn",
     "text": "A function names its parameters and return type. Call it by name.",
-    "code": "use \"@/core\"\n\nfn add(a i32, b i32) i32:  // params, then return type\n    return a + b\n\nfn main() i32:\n    io::out($\"{add(2, 3)}\\n\")\n    return 0\n",
+    "code": "use \"@/core\"\n\nfn add(a i32, b i32) i32:  // params, then return type\n    return a + b\n\nfn main():\n    io::out($\"{add(2, 3)}\\n\")\n",
     "output": "5",
     "label": "fn.ura",
     "lang": "ura"
@@ -132,7 +142,7 @@ export const PAGES = [
     "kicker": "functions",
     "title": "Nested fn",
     "text": "A function can sit inside another function.",
-    "code": "use \"@/core\"\n\nfn main() i32:\n    fn twice(n i32) i32:  // lives inside main\n        return n * 2\n    io::out($\"{twice(4)}\\n\")\n    return 0\n",
+    "code": "use \"@/core\"\n\nfn main():\n    fn twice(n i32) i32:  // lives inside main\n        return n * 2\n    io::out($\"{twice(4)}\\n\")\n",
     "output": "8",
     "label": "nested.ura",
     "lang": "ura"
@@ -142,7 +152,7 @@ export const PAGES = [
     "kicker": "functions",
     "title": "Fn values",
     "text": "fn(i32) i32 is a function type. Pass a function and call it.",
-    "code": "use \"@/core\"\n\nfn square(x i32) i32:\n    return x * x\n\nfn apply(f fn(i32) i32, x i32) i32:  // f is a function\n    return f(x)\n\nfn main() i32:\n    g fn(i32) i32 = square  // store the function\n    io::out($\"{apply(square, 3)}\\n\")\n    io::out($\"{g(4)}\\n\")\n    return 0\n",
+    "code": "use \"@/core\"\n\nfn square(x i32) i32:\n    return x * x\n\nfn apply(f fn(i32) i32, x i32) i32:  // f is a function\n    return f(x)\n\nfn main():\n    g fn(i32) i32 = square  // store the function\n    io::out($\"{apply(square, 3)}\\n\")\n    io::out($\"{g(4)}\\n\")\n",
     "output": "9\n16",
     "label": "fn-values.ura",
     "lang": "ura"
@@ -152,9 +162,19 @@ export const PAGES = [
     "kicker": "functions",
     "title": "Trailing handlers",
     "text": "A call can take a trailing block. The block is the last argument.",
-    "code": "use \"@/core\"\n\nstruct Req:\n    path String\n\nstruct Res:\n    data String\n    status i32\n\nstruct App:\n    fn get(path String, h fn(&Req) Res):\n        r Req = {path: path}\n        out Res = h(&r)\n        io::out($\"{out.status} {out.data}\\n\")\n\nfn main() i32:\n    app App\n    app.get(\"/hello\", req &Req) Res:  // trailing block\n        return {data: \"hello\", status: 200}\n    return 0\n",
+    "code": "use \"@/core\"\n\nstruct Req:\n    path String\n\nstruct Res:\n    data String\n    status i32\n\nstruct App:\n    fn get(path String, h fn(&Req) Res):\n        r Req = {path: path}\n        out Res = h(&r)\n        io::out($\"{out.status} {out.data}\\n\")\n\nfn main():\n    app App\n    app.get(\"/hello\", req &Req) Res:  // trailing block\n        return {data: \"hello\", status: 200}\n",
     "output": "200 hello",
     "label": "handlers.ura",
+    "lang": "ura"
+  },
+  {
+    "slug": "language/pack",
+    "kicker": "functions",
+    "title": "Pack",
+    "text": "fn join(...args) packs mixed extras as Array<Any>. Read arg.type, then cast with arg as T. io::info, io::warn, and io::error print the line.",
+    "code": "use \"@/core\"\n\nfn join(...args) String:  // mixed extras become Array<Any>\n    text String\n    gap bool = False\n    for arg in args:\n        if gap:\n            text.push(' ')\n        gap = True\n        if arg.type == typeof(String):\n            text = text + (arg as String)\n        elif arg.type == typeof(i8[]):\n            text = text + String::create(arg as i8[])\n        elif arg.type == typeof(i32):\n            n i32 = arg as i32\n            text = text + String::create(n)\n        else:\n            text = text + $\"{arg.type}\"\n    return text\n\nfn main():\n    user String = \"ada\"\n    io::info(join(\"login\", user, 200))\n    io::warn(join(\"cache\", \"miss\"))\n    io::error(join(\"db\", \"timeout\"))\n",
+    "output": "[info] login ada 200\n[warn] cache miss\n[error] db timeout",
+    "label": "pack.ura",
     "lang": "ura"
   },
   {
@@ -162,9 +182,19 @@ export const PAGES = [
     "kicker": "structs",
     "title": "Fields",
     "text": "A struct holds named fields. Nested fields use a second dot.",
-    "code": "use \"@/core\"\n\nstruct User:  // named fields\n    name  String\n    score i32\n\nfn main() i32:\n    u User\n    u.name = \"ada\"\n    u.score = 42\n    io::out($\"{u.name}: {u.score}\\n\")\n    return 0\n",
+    "code": "use \"@/core\"\n\nstruct User:  // named fields\n    name  String\n    score i32\n\nfn main():\n    u User\n    u.name = \"ada\"\n    u.score = 42\n    io::out($\"{u.name}: {u.score}\\n\")\n",
     "output": "ada: 42",
     "label": "fields.ura",
+    "lang": "ura"
+  },
+  {
+    "slug": "language/literals",
+    "kicker": "structs",
+    "title": "Struct literal",
+    "text": "{ x: 3, y: 4 } builds a struct. Assign it to Point. Pass it to a fn. No C or C++ cast.",
+    "code": "use \"@/core\"\n\nstruct Point:\n    x i32\n    y i32\n\nfn dist2(p Point) i32:\n    return p.x * p.x + p.y * p.y\n\nfn main():\n    // the type on the left names the struct. no C/C++ cast.\n    p Point = { x: 3, y: 4 }\n    q Point = { x: 5, y: 12 }\n    io::out($\"{dist2(p)}\\n\")\n    io::out($\"{dist2(q)}\\n\")\n    n i32 = dist2({ x: 8, y: 15 })\n    io::out($\"{n}\\n\")\n",
+    "output": "25\n169\n289",
+    "label": "literals.ura",
     "lang": "ura"
   },
   {
@@ -172,7 +202,7 @@ export const PAGES = [
     "kicker": "structs",
     "title": "Methods",
     "text": "A method lives on the struct. self is the receiver.",
-    "code": "use \"@/core\"\n\nstruct User:\n    name  String\n    score i32\n\n    fn line():  // method; self is the receiver\n        io::out($\"{self.name}: {self.score}\\n\")\n\nfn main() i32:\n    u User\n    u.name = \"grace\"\n    u.score = 99\n    u.line()\n    return 0\n",
+    "code": "use \"@/core\"\n\nstruct User:\n    name  String\n    score i32\n\n    fn line():  // method; self is the receiver\n        io::out($\"{self.name}: {self.score}\\n\")\n\nfn main():\n    u User\n    u.name = \"grace\"\n    u.score = 99\n    u.line()\n",
     "output": "grace: 99",
     "label": "methods.ura",
     "lang": "ura"
@@ -182,7 +212,7 @@ export const PAGES = [
     "kicker": "structs",
     "title": "Static",
     "text": "pub fn has no self. Call it with Type::name.",
-    "code": "use \"@/core\"\n\nstruct Point:\n    x i32\n    y i32\n\n    pub fn create(x i32, y i32) Point:  // no self\n        return {x: x, y: y}\n\nfn main() i32:\n    p Point = Point::create(2, 3)\n    io::out($\"{p.x} {p.y}\\n\")\n    return 0\n",
+    "code": "use \"@/core\"\n\nstruct Point:\n    x i32\n    y i32\n\n    pub fn create(x i32, y i32) Point:  // no self\n        return {x: x, y: y}\n\nfn main():\n    p Point = Point::create(2, 3)\n    io::out($\"{p.x} {p.y}\\n\")\n",
     "output": "2 3",
     "label": "static.ura",
     "lang": "ura"
@@ -192,7 +222,7 @@ export const PAGES = [
     "kicker": "structs",
     "title": "from",
     "text": "from copies fields and methods from another struct.",
-    "code": "use \"@/core\"\n\nstruct Box:\n    w i32\n    h i32\n\n    fn area() i32:\n        return self.w * self.h\n\nstruct Label from Box:  // reuses fields and methods\n    title String\n\n    fn show():\n        io::out($\"{self.title}: {self.area()}\\n\")\n\nfn main() i32:\n    b Label\n    b.w = 4\n    b.h = 5\n    b.title = \"panel\"\n    b.show()\n    return 0\n",
+    "code": "use \"@/core\"\n\nstruct Box:\n    w i32\n    h i32\n\n    fn area() i32:\n        return self.w * self.h\n\nstruct Label from Box:  // reuses fields and methods\n    title String\n\n    fn show():\n        io::out($\"{self.title}: {self.area()}\\n\")\n\nfn main():\n    b Label\n    b.w = 4\n    b.h = 5\n    b.title = \"panel\"\n    b.show()\n",
     "output": "panel: 20",
     "label": "from.ura",
     "lang": "ura"
@@ -202,7 +232,7 @@ export const PAGES = [
     "kicker": "specs",
     "title": "spec",
     "text": "A spec is a tagged value. match reads the case.",
-    "code": "use \"@/core\"\n\nspec Age:  // tagged result\n    ok(years i32)\n    too_old()\n    none()\n\nfn report(a Age):\n    match a:  // every case\n        case ok(years):\n            io::out($\"age {years}\\n\")\n        case too_old():\n            io::out(\"rejected\\n\")\n        case none():\n            io::out(\"missing\\n\")\n\nfn main() i32:\n    report(Age::ok(21))\n    report(Age::too_old())\n    report(Age::none())\n    return 0\n",
+    "code": "use \"@/core\"\n\nspec Age:  // tagged result\n    ok(years i32)\n    too_old()\n    none()\n\nfn report(a Age):\n    match a:  // every case\n        case ok(years):\n            io::out($\"age {years}\\n\")\n        case too_old():\n            io::out(\"rejected\\n\")\n        case none():\n            io::out(\"missing\\n\")\n\nfn main():\n    report(Age::ok(21))\n    report(Age::too_old())\n    report(Age::none())\n",
     "output": "age 21\nrejected\nmissing",
     "label": "spec.ura",
     "lang": "ura"
@@ -211,9 +241,9 @@ export const PAGES = [
     "slug": "language/maybe",
     "kicker": "specs",
     "title": "Maybe",
-    "text": "Maybe<T> is some(value) or none().",
-    "code": "use \"@/core\"\n\nfn main() i32:\n    // some(value) or none()\n    a Maybe<i32> = Maybe<i32>::some(5)\n    match a:\n        case some(n):\n            io::out($\"{n}\\n\")\n        case none():\n            io::out(\"none\\n\")\n    return 0\n",
-    "output": "5",
+    "text": "Maybe<T> is some(value) or none(). match as a value unwraps it.",
+    "code": "use \"@/core\"\n\nfn main():\n    raw String = \"9090\"\n    given Maybe<String> = Maybe<String>::some(raw)\n    port i32 = match given:\n               case some(text): text.to_int()\n               case none(): 8080\n    io::out($\"{port}\\n\")\n\n    missing Maybe<String> = Maybe<String>::none()\n    fallback i32 = match missing:\n                   case some(text): text.to_int()\n                   case none(): 8080\n    io::out($\"{fallback}\\n\")\n",
+    "output": "9090\n8080",
     "label": "maybe.ura",
     "lang": "ura"
   },
@@ -222,7 +252,7 @@ export const PAGES = [
     "kicker": "specs",
     "title": "Promise",
     "text": "Promise<T> is pending, ok(value), or fail(text).",
-    "code": "use \"@/core\"\n\nfn main() i32:\n    // pending, ok(value), or fail(text)\n    p Promise<i32> = Promise<i32>::ok(7)\n    match p:\n        case ok(n):\n            io::out($\"{n}\\n\")\n        case fail(text):\n            io::out(text.chars())\n        case pending():\n            io::out(\"wait\\n\")\n    return 0\n",
+    "code": "use \"@/core\"\n\nfn main():\n    // pending, ok(value), or fail(text)\n    p Promise<i32> = Promise<i32>::ok(7)\n    match p:\n        case ok(n):\n            io::out($\"{n}\\n\")\n        case fail(text):\n            io::out(text.chars())\n        case pending():\n            io::out(\"wait\\n\")\n",
     "output": "7",
     "label": "promise.ura",
     "lang": "ura"
@@ -232,7 +262,7 @@ export const PAGES = [
     "kicker": "templates",
     "title": "template",
     "text": "template<T> builds a struct or function for each type.",
-    "code": "use \"@/core\"\n\ntemplate<T>:  // one Box per type\n    struct Box:\n        value T\n\nfn main() i32:\n    b Box<i32>\n    b.value = 7\n    io::out($\"{b.value}\\n\")\n    return 0\n",
+    "code": "use \"@/core\"\n\ntemplate<T>:  // one Box per type\n    struct Box:\n        value T\n\nfn main():\n    b Box<i32>\n    b.value = 7\n    io::out($\"{b.value}\\n\")\n",
     "output": "7",
     "label": "templates.ura",
     "lang": "ura"
@@ -242,7 +272,7 @@ export const PAGES = [
     "kicker": "templates",
     "title": "Type alias",
     "text": "type Opt = Maybe<i32> names an existing type.",
-    "code": "use \"@/core\"\n\ntype Opt = Maybe<i32>  // a new name for a type\n\nfn main() i32:\n    a Opt = Opt::some(5)\n    match a:\n        case some(n):\n            io::out($\"{n}\\n\")\n        case none():\n    return 0\n",
+    "code": "use \"@/core\"\n\ntype Opt = Maybe<i32>  // a new name for a type\n\nfn main():\n    a Opt = Opt::some(5)\n    match a:\n        case some(n):\n            io::out($\"{n}\\n\")\n        case none():\n",
     "output": "5",
     "label": "alias.ura",
     "lang": "ura"
@@ -251,27 +281,40 @@ export const PAGES = [
     "slug": "language/mod",
     "kicker": "modules",
     "title": "mod",
-    "text": "A mod groups names. Call them with mod::name.",
-    "code": "use \"@/core\"\n\nmod mathx:  // names live under mathx::\n    fn twice(n i32) i32:\n        return n * 2\n\nfn main() i32:\n    io::out($\"{mathx::twice(6)}\\n\")\n    return 0\n",
-    "output": "12",
+    "text": "A mod groups names: constants, enums, structs, and functions. Call them with mod::name.",
+    "code": "use \"@/core\"\n\nmod ui:\n    WIDTH i32 = 80\n    enum Color:\n        red\n        green\n        blue\n    struct Point:\n        x i32\n        y i32\n    fn paint(c Color):\n        match c:\n            case Color::green:\n                io::out(\"green\\n\")\n            default:\n                io::out(\"other\\n\")\n\nfn main():\n    p ui::Point = { x: 2, y: 7 }\n    io::out($\"{ui::WIDTH} {p.x},{p.y}\\n\")\n    ui::paint(ui::Color::green)\n",
+    "output": "80 2,7\ngreen",
     "label": "mod.ura",
     "lang": "ura"
   },
   {
     "slug": "language/packages",
-    "kicker": "modules",
+    "kicker": "packages",
     "title": "Packages",
-    "text": "use \"@/core\" loads a package from ~/.ura/deps. ura install fetches one.",
-    "code": "ura install http",
-    "label": "packages",
-    "lang": "bash"
+    "text": "A package is a repo. ura install fetches it into ~/.ura/deps. use \"@/core\" loads core.",
+    "code": "ura install core",
+    "label": "install",
+    "lang": "bash",
+    "more": [
+      {
+        "code": "dep core 0.0.1 https://github.com/uranest/core\n",
+        "label": "ura.lock",
+        "lang": "text"
+      },
+      {
+        "code": "use \"@/core\"  // String, Array, io\n\nfn main():\n    io::out(\"core is loaded\\n\")  // core writes stdout\n",
+        "output": "core is loaded",
+        "label": "core.ura",
+        "lang": "ura"
+      }
+    ]
   },
   {
     "slug": "language/refs",
     "kicker": "memory",
     "title": "References",
     "text": "&T points at a value. One & only.",
-    "code": "use \"@/core\"\n\nstruct User:\n    name  String\n    score i32\n\nfn bump(u &User, add i32):  // &T can change the original\n    u.score += add\n\nfn main() i32:\n    u User\n    u.name = \"ada\"\n    u.score = 40\n    bump(&u, 2)\n    io::out($\"{u.name}: {u.score}\\n\")\n    return 0\n",
+    "code": "use \"@/core\"\n\nstruct User:\n    name  String\n    score i32\n\nfn bump(u &User, add i32):  // &T can change the original\n    u.score += add\n\nfn main():\n    u User = {\n        name: \"ada\",\n        score: 40,\n    }\n    bump(&u, 2)\n    io::out($\"{u.name}: {u.score}\\n\")\n",
     "output": "ada: 42",
     "label": "refs.ura",
     "lang": "ura"
@@ -281,7 +324,7 @@ export const PAGES = [
     "kicker": "memory",
     "title": "Copy",
     "text": "operator = builds a copy. A plain struct copies field by field.",
-    "code": "use \"@/core\"\n\nstruct Point:\n    x i32\n    y i32\n    tag i32\n\noperator =(dst &Point, src &Point):  // runs on copy\n    dst.x = src.x\n    dst.y = src.y\n    dst.tag = 99\n\nfn main() i32:\n    a Point\n    a.x = 3\n    a.y = 4\n    a.tag = 1\n\n    b Point = a\n    io::out($\"{b.x} {b.y} {b.tag}\\n\")\n    return 0\n",
+    "code": "use \"@/core\"\n\nstruct Point:\n    x i32\n    y i32\n    tag i32\n\noperator =(dst &Point, src &Point):  // runs on copy\n    dst = {\n        x: src.x,\n        y: src.y,\n        tag: 99,\n    }\n\nfn main():\n    a Point = {\n        x: 3,\n        y: 4,\n        tag: 1,\n    }\n    b Point = a\n    io::out($\"{b.x} {b.y} {b.tag}\\n\")\n",
     "output": "3 4 99",
     "label": "copy.ura",
     "lang": "ura"
@@ -291,17 +334,17 @@ export const PAGES = [
     "kicker": "memory",
     "title": "clean",
     "text": "operator clean runs when a value leaves its scope.",
-    "code": "use \"@/core\"\n\nstruct Note:\n    n i32\n\noperator clean (note &Note):  // runs when note leaves\n    io::out($\"clean {note.n}\\n\")\n\nfn main() i32:\n    a Note\n    a.n = 3\n    return 0\n",
+    "code": "use \"@/core\"\n\nstruct Note:\n    n i32\n\noperator clean (note &Note):  // runs when note leaves\n    io::out($\"clean {note.n}\\n\")\n\nfn main():\n    a Note = { n: 3 }\n",
     "output": "clean 3",
     "label": "clean.ura",
     "lang": "ura"
   },
   {
     "slug": "language/heap",
-    "kicker": "memory",
+    "kicker": "arena",
     "title": "Heap",
-    "text": "Heap::arena gives a bump allocator.",
-    "code": "use \"@/core\"\n\nfn main() i32:\n    a Heap = Heap::arena(64)  // bump allocator\n    p i8[] = a.alloc(3)       // 3 bytes from a\n    p[0] = ('A' as i8)\n    p[1] = ('B' as i8)\n    p[2] = 0 as i8\n    io::out($\"{p}\\n\")\n    return 0\n",
+    "text": "Heap::arena is a bump allocator. Use it for a batch of short-lived bytes.",
+    "code": "use \"@/core\"\n\nfn main():\n    a Heap = Heap::arena(64)  // bump allocator\n    p i8[] = a.alloc(3)       // 3 bytes from a\n    p[0] = ('A' as i8)\n    p[1] = ('B' as i8)\n    p[2] = 0 as i8\n    io::out($\"{p}\\n\")\n",
     "output": "AB",
     "label": "heap.ura",
     "lang": "ura"
@@ -311,7 +354,7 @@ export const PAGES = [
     "kicker": "language",
     "title": "Operators",
     "text": "A struct can define +, ==, [], and other operators.",
-    "code": "use \"@/core\"\n\nstruct Vec:\n    x i32\n    y i32\n\noperator + (a &Vec, b &Vec) Vec:  // a + b calls this\n    return {x: a.x + b.x, y: a.y + b.y}\n\nfn main() i32:\n    a Vec = {x: 1, y: 2}\n    b Vec = {x: 3, y: 4}\n    c Vec = a + b\n    io::out($\"{c.x} {c.y}\\n\")\n    return 0\n",
+    "code": "use \"@/core\"\n\nstruct Vec:\n    x i32\n    y i32\n\noperator + (a &Vec, b &Vec) Vec:  // a + b calls this\n    return {x: a.x + b.x, y: a.y + b.y}\n\nfn main():\n    a Vec = {x: 1, y: 2}\n    b Vec = {x: 3, y: 4}\n    c Vec = a + b\n    io::out($\"{c.x} {c.y}\\n\")\n",
     "output": "4 6",
     "label": "operators.ura",
     "lang": "ura"
@@ -321,7 +364,7 @@ export const PAGES = [
     "kicker": "language",
     "title": "Enums",
     "text": "An enum is a named set of variants. Match with Enum::variant.",
-    "code": "use \"@/core\"\n\nenum Color:  // named variants\n    red\n    green\n    blue\n\nfn main() i32:\n    c Color = Color::green\n    match c:\n        case Color::red:\n            io::out(\"red\\n\")\n        case Color::green:\n            io::out(\"green\\n\")\n        case Color::blue:\n            io::out(\"blue\\n\")\n    return 0\n",
+    "code": "use \"@/core\"\n\nenum Color:  // named variants\n    red\n    green\n    blue\n\nfn main():\n    c Color = Color::green\n    match c:\n        case Color::red:\n            io::out(\"red\\n\")\n        case Color::green:\n            io::out(\"green\\n\")\n        case Color::blue:\n            io::out(\"blue\\n\")\n",
     "output": "green",
     "label": "enums.ura",
     "lang": "ura"
@@ -331,29 +374,59 @@ export const PAGES = [
     "kicker": "macros",
     "title": "@if",
     "text": "@if keeps a branch at compile time. @end closes it.",
-    "code": "use \"@/core\"\n\nfn main() i32:\n    // kept only when this matches at compile time\n    @if os == \"linux\":\n        io::out(\"linux\\n\")\n    @elif os == \"macos\":\n        io::out(\"macos\\n\")\n    @elif os == \"windows\":\n        io::out(\"windows\\n\")\n    @else:\n        io::out(\"other\\n\")\n    @end\n    return 0\n",
+    "code": "use \"@/core\"\n\nfn main():\n    // kept only when this matches at compile time\n    @if os == \"linux\":\n        io::out(\"linux\\n\")\n    @elif os == \"macos\":\n        io::out(\"macos\\n\")\n    @elif os == \"windows\":\n        io::out(\"windows\\n\")\n    @else:\n        io::out(\"other\\n\")\n    @end\n",
     "output": "linux",
     "label": "if-macro.ura",
     "lang": "ura"
   },
   {
     "slug": "language/heap-macro",
-    "kicker": "macros",
+    "kicker": "arena",
     "title": "@heap",
-    "text": "@heap region uses that Heap until @end.",
-    "code": "use \"@/core\"\n\nfn main() i32:\n    a Heap = Heap::arena()\n    @heap a:  // Array below uses this Heap\n    xs Array<i32>\n    xs.push(7)\n    io::out($\"{xs.size()}\\n\")\n    @end\n    return 0\n",
+    "text": "@heap region sends Array and String growth to that Heap until @end.",
+    "code": "use \"@/core\"\n\nfn main():\n    a Heap = Heap::arena()\n    @heap a:  // Array below uses this Heap\n    xs Array<i32>\n    xs.push(7)\n    io::out($\"{xs.size()}\\n\")\n    @end\n",
     "output": "1",
     "label": "heap-macro.ura",
     "lang": "ura"
   },
   {
+    "slug": "language/pool",
+    "kicker": "jobs",
+    "title": "Pool",
+    "text": "Pool::thread holds thread workers. Pool::process holds process workers. Empty () starts one worker.",
+    "code": "use \"@/core\"\n\nfn main():\n    t Pool = Pool::thread(4)\n    p Pool = Pool::process(3)\n    io::out($\"t={t.size()} p={p.size()}\\n\")\n",
+    "output": "t=4 p=3",
+    "label": "pool.ura",
+    "lang": "ura"
+  },
+  {
     "slug": "language/run",
-    "kicker": "macros",
-    "title": "@run",
-    "text": "@run pool runs the block as a job on that Pool.",
-    "code": "use \"@/core\"\n\nfn main() i32:\n    pool Pool = Pool::sync(2)\n    @run pool:  // the block runs on pool\n    io::out(\"one\\n\")\n    @end\n    io::out(\"two\\n\")\n    return 0\n",
+    "kicker": "jobs",
+    "title": "@run join",
+    "text": "@run Pool::thread().wait() runs the block as a job. The temp Pool dies at @end and joins.",
+    "code": "use \"@/core\"\n\nfn main():\n    @run Pool::thread(2).wait():\n    io::out(\"one\\n\")\n    @end\n    io::out(\"two\\n\")\n",
     "output": "one\ntwo",
     "label": "run.ura",
+    "lang": "ura"
+  },
+  {
+    "slug": "language/run-async",
+    "kicker": "jobs",
+    "title": "@run",
+    "text": "@run on a named Pool starts the job. pool.wait() joins it.",
+    "code": "use \"@/core\"\n\nfn main():\n    pool Pool = Pool::thread(2)\n    @run pool:\n    io::out(\"job\\n\")\n    @end\n    pool.wait()\n    io::out(\"done\\n\")\n",
+    "output": "job\ndone",
+    "label": "run-async.ura",
+    "lang": "ura"
+  },
+  {
+    "slug": "language/run-process",
+    "kicker": "jobs",
+    "title": "@run process",
+    "text": "Pool::process uses the same @run block as threads. .wait() joins the children.",
+    "code": "use \"@/core\"\n\nfn main():\n    @run Pool::process(2).wait():\n    io::out(\"job\\n\")\n    @end\n    empty Pool = Pool::process()\n    io::out($\"workers={empty.size()}\\n\")\n",
+    "output": "job\nworkers=1",
+    "label": "run-process.ura",
     "lang": "ura"
   },
   {
@@ -361,17 +434,17 @@ export const PAGES = [
     "kicker": "c",
     "title": "proto",
     "text": "proto declares a C function. Call it from Ura.",
-    "code": "proto puts(text i8[]) i32  // C function, no body\n\nfn main() i32:\n    puts(\"from C\\n\")\n    return 0\n",
+    "code": "proto puts(text i8[]) i32  // C function, no body\n\nfn main():\n    puts(\"from C\\n\")\n",
     "output": "from C\n",
     "label": "proto.ura",
     "lang": "ura"
   },
   {
     "slug": "language/raw",
-    "kicker": "c",
+    "kicker": "values",
     "title": "Raw arrays",
     "text": "T[] is a raw C array. Prefer Array<T> in new code.",
-    "code": "use \"@/core\"\n\nfn main() i32:\n    xs i32[] = [4, 5, 6]  // raw C array\n    io::out($\"{xs[1]}\\n\")\n    return 0\n",
+    "code": "use \"@/core\"\n\nfn main():\n    xs i32[] = [4, 5, 6]  // raw C array\n    io::out($\"{xs[1]}\\n\")\n",
     "output": "5",
     "label": "raw.ura",
     "lang": "ura"
@@ -380,8 +453,8 @@ export const PAGES = [
     "slug": "library/core",
     "kicker": "library",
     "title": "core",
-    "text": "use \"@/core\" loads String, Array, Range, Maybe, Promise, Heap, Pool, io, and os. ura install core fetches it.",
-    "code": "use \"@/core\"  // String, Array, io\n\nfn main() i32:\n    io::out(\"core is loaded\\n\")  // core writes stdout\n    return 0\n",
+    "text": "use \"@/core\" loads String, Array, Map, Set, Range, Maybe, Promise, Heap, Pool, io, and os. ura install core fetches it.",
+    "code": "use \"@/core\"  // String, Array, io\n\nfn main():\n    io::out(\"core is loaded\\n\")  // core writes stdout\n",
     "output": "core is loaded",
     "label": "core.ura",
     "lang": "ura",
@@ -392,8 +465,8 @@ export const PAGES = [
     "kicker": "core",
     "title": "String",
     "text": "String is text with a size. upper, find, trim, and + live on it.",
-    "code": "use \"@/core\"\n\nfn main() i32:\n    s String = String::create(\"Ura\")  // owned text\n    io::out($\"{s.upper()}\\n\")  // upper returns a String\n    io::out($\"{s.size()}\\n\")\n    return 0\n",
-    "output": "URA\n3",
+    "code": "use \"@/core\"\n\nfn main():\n    raw String = \"  Ada Lovelace  \"\n    name String = raw.trim()\n    io::out($\"{name}\\n\")\n    io::out($\"{name.upper()}\\n\")\n    if name.contains(\"Love\"):\n        io::out(\"found\\n\")\n",
+    "output": "Ada Lovelace\nADA LOVELACE\nfound",
     "label": "string.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/core"
@@ -403,9 +476,31 @@ export const PAGES = [
     "kicker": "core",
     "title": "Array",
     "text": "Array<T> grows. Index from 0. size() is the length.",
-    "code": "use \"@/core\"\n\nfn main() i32:\n    // growable list, index from 0\n    scores Array<i32> = [10, 20, 30]\n    io::out($\"first: {scores[0]}\\n\")\n    io::out($\"last:  {scores[2]}\\n\")\n    io::out($\"count: {scores.size()}\\n\")\n    return 0\n",
-    "output": "first: 10\nlast:  30\ncount: 3",
+    "code": "use \"@/core\"\n\nfn main():\n    scores Array<i32> = [10, 20]\n    scores.push(30)\n    sum i32 = 0\n    for n in scores:\n        sum += n\n    io::out($\"{scores.size()} {sum}\\n\")\n",
+    "output": "3 60",
     "label": "array.ura",
+    "lang": "ura",
+    "github": "https://github.com/uranest/core"
+  },
+  {
+    "slug": "library/map",
+    "kicker": "core",
+    "title": "Map",
+    "text": "Map<K, V> stores keys. get returns Maybe<V>.",
+    "code": "use \"@/core\"\n\nfn main():\n    ages Map<String, i32> = Map<String, i32>::create()\n    ages.put(\"ada\", 36)\n    ages.put(\"grace\", 45)\n    got Maybe<i32> = ages.get(\"ada\")\n    n i32 = match got:\n            case some(v): v\n            case none(): 0\n    io::out($\"{n} {ages.size()}\\n\")\n",
+    "output": "36 2",
+    "label": "map.ura",
+    "lang": "ura",
+    "github": "https://github.com/uranest/core"
+  },
+  {
+    "slug": "library/set",
+    "kicker": "core",
+    "title": "Set",
+    "text": "Set<T> keeps unique values. add twice still counts once.",
+    "code": "use \"@/core\"\n\nfn main():\n    seen Set<String> = Set<String>::create()\n    seen.add(\"ada\")\n    seen.add(\"ada\")\n    seen.add(\"grace\")\n    io::out($\"{seen.size()} {seen.contains(\"ada\")}\\n\")\n",
+    "output": "2 True",
+    "label": "set.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/core"
   },
@@ -414,7 +509,7 @@ export const PAGES = [
     "kicker": "core",
     "title": "Range",
     "text": "Range::create(start, stop) walks start up to stop.",
-    "code": "use \"@/core\"\n\nfn main() i32:\n    // 1 inclusive, 5 exclusive\n    for i in Range::create(1, 5):\n        io::out($\"slot {i}\\n\")\n    return 0\n",
+    "code": "use \"@/core\"\n\nfn main():\n    // 1 inclusive, 5 exclusive\n    for i in Range::create(1, 5):\n        io::out($\"slot {i}\\n\")\n",
     "output": "slot 1\nslot 2\nslot 3\nslot 4",
     "label": "range.ura",
     "lang": "ura",
@@ -424,9 +519,9 @@ export const PAGES = [
     "slug": "library/io",
     "kicker": "core",
     "title": "io",
-    "text": "io::out writes stdout. io::cyan and friends color a terminal.",
-    "code": "use \"@/core\"\n\nfn main() i32:\n    // cyan and reset are color codes\n    io::out($\"{io::cyan}ura{io::reset}\\n\")\n    return 0\n",
-    "output": "\u001b[36mura\u001b[0m",
+    "text": "io::out writes stdout. io::info, warn, error tag stderr. io::fatal prints and exits.",
+    "code": "use \"@/core\"\n\nfn main():\n    io::info(\"listening on 8080\")\n    io::warn(\"config missing, using default\")\n    io::error(\"bind failed, retrying\")\n    io::out($\"{io::CYAN}ready{io::RESET}\\n\")\n",
+    "output": "\u001b[36m[info]\u001b[0m listening on 8080\n\u001b[33m[warn]\u001b[0m config missing, using default\n\u001b[31m[error]\u001b[0m bind failed, retrying\n\u001b[36mready\u001b[0m",
     "label": "io.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/core"
@@ -436,7 +531,7 @@ export const PAGES = [
     "kicker": "core",
     "title": "Heap",
     "text": "Heap::arena allocates. Array can reserve from a Heap.",
-    "code": "use \"@/core\"\n\nfn main() i32:\n    a Heap = Heap::arena(64)  // bump allocator\n    p i8[] = a.alloc(3)       // 3 bytes from a\n    p[0] = ('A' as i8)\n    p[1] = ('B' as i8)\n    p[2] = 0 as i8\n    io::out($\"{p}\\n\")\n    return 0\n",
+    "code": "use \"@/core\"\n\nfn main():\n    a Heap = Heap::arena(64)  // bump allocator\n    p i8[] = a.alloc(3)       // 3 bytes from a\n    p[0] = ('A' as i8)\n    p[1] = ('B' as i8)\n    p[2] = 0 as i8\n    io::out($\"{p}\\n\")\n",
     "output": "AB",
     "label": "heap.ura",
     "lang": "ura",
@@ -446,9 +541,9 @@ export const PAGES = [
     "slug": "library/pool",
     "kicker": "core",
     "title": "Pool",
-    "text": "Pool::async and Pool::sync hold worker threads for @run.",
-    "code": "use \"@/core\"\n\nfn main() i32:\n    a Pool = Pool::async(4)  // 4 workers\n    s Pool = Pool::sync(2)   // waits for jobs\n    io::out($\"a={a.size()} s={s.size()}\\n\")\n    return 0\n",
-    "output": "a=4 s=2",
+    "text": "Pool::thread and Pool::process hold workers for @run.",
+    "code": "use \"@/core\"\n\nfn main():\n    t Pool = Pool::thread(4)\n    p Pool = Pool::process(3)\n    io::out($\"t={t.size()} p={p.size()}\\n\")\n",
+    "output": "t=4 p=3",
     "label": "pool.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/core"
@@ -458,7 +553,7 @@ export const PAGES = [
     "kicker": "core",
     "title": "os",
     "text": "os::argc is the argument count. os::argv holds the arguments.",
-    "code": "use \"@/core\"\n\nfn main() i32:\n    // argc is how many arguments\n    io::out($\"{os::argc}\\n\")\n    return 0\n",
+    "code": "use \"@/core\"\n\nfn main():\n    // argc is how many arguments\n    io::out($\"{os::argc}\\n\")\n",
     "output": "1",
     "label": "os.ura",
     "lang": "ura",
@@ -469,7 +564,7 @@ export const PAGES = [
     "kicker": "library",
     "title": "cstd",
     "text": "ura install cstd. C calls live in mod cstd. dprintf writes to a file descriptor. 1 is stdout.",
-    "code": "use \"@/cstd\"  // C calls live in mod cstd\n\nfn main() i32:\n    // fd 1 is stdout\n    cstd::dprintf(1, \"hello from cstd\\n\")\n    return 0\n",
+    "code": "use \"@/cstd\"  // C calls live in mod cstd\n\nfn main():\n    // fd 1 is stdout\n    cstd::dprintf(1, \"hello from cstd\\n\")\n",
     "output": "hello from cstd",
     "label": "cstd.ura",
     "lang": "ura",
@@ -479,8 +574,8 @@ export const PAGES = [
     "slug": "library/math",
     "kicker": "library",
     "title": "math",
-    "text": "ura install math. libm calls: sqrt, sin, cos, log. This package does not compile: PI and E are declared as PI f64.",
-    "code": "use \"@/core\"\nuse \"@/math\"  // libm: sqrt, sin, cos\n\nfn main() i32:\n    root f64 = math::sqrt(9.0)  // square root\n    io::out($\"{root}\\n\")\n    return 0\n",
+    "text": "ura install math. libm calls: sqrt, sin, cos, log.",
+    "code": "use \"@/core\"\nuse \"@/math\"  // libm: sqrt, sin, cos\n\nfn main():\n    root f64 = math::sqrt(9.0)  // square root\n    io::out($\"{root}\\n\")\n",
     "label": "math.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/math"
@@ -489,8 +584,8 @@ export const PAGES = [
     "slug": "library/posix",
     "kicker": "library",
     "title": "posix",
-    "text": "ura install posix. Files, net, process, and time. This package does not compile: core has no Status.",
-    "code": "use \"@/core\"\nuse \"@/posix\"  // files, net, process, time\n\nfn main() i32:\n    // mkdir returns Status\n    match mkdir(\"notes\"):\n        case ok(_):\n            io::out(\"made notes\\n\")\n        case fail(why):\n            io::err(why.chars())\n            return 1\n    return 0\n",
+    "text": "ura install posix. Files, net, process, and time.",
+    "code": "use \"@/core\"\nuse \"@/posix\"  // files, net, process, time\n\nfn main():\n    // mkdir returns Status\n    match mkdir(\"notes\"):\n        case ok(_):\n            io::out(\"made notes\\n\")\n        case fail(why):\n            io::fatal(why.chars())\n",
     "label": "posix.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/posix"
@@ -499,19 +594,37 @@ export const PAGES = [
     "slug": "library/graphics",
     "kicker": "library",
     "title": "graphics",
-    "text": "ura install graphics. use \"@/graphics\" opens an SDL2 window. Window::create returns a Promise.",
-    "code": "use \"@/core\"\nuse \"@/graphics\"  // SDL2 window\n\nfn main() i32:\n    match Window::create(\"ura\", 320, 200):\n        case ok(window):\n            io::out(\"window\\n\")  // the window opened\n        case fail(why):\n            io::err($\"{why}\\n\")\n            return 1\n    return 0\n",
-    "output": "window",
+    "text": "ura install graphics. use \"@/graphics\" opens a 320x200 window. LEFT and RIGHT move the paddle. The ball bounces on the walls and the paddle. ESC closes.",
+    "code": "use \"@/core\"\nuse \"@/graphics\"\nuse \"./shapes\"\nuse \"./draw\"\nuse \"./play\"\n\nfn main():\n    match Window::create(\"catch\", 320, 200):\n        case fail(why):\n            io::error(why)\n            io::fatal($\"{why}\\n\")\n        case ok(w):\n            p Array<Color>\n            p.resize(64000)\n\n            pad Pad = {\n                x: 130,\n                dx: 0\n            }\n            ball Ball\n            reset(&ball)\n\n            e Event\n            bg Color = Color::create(18, 22, 30, 255)\n            pad_c Color = Color::create(70, 200, 110, 255)\n            ball_c Color = Color::create(240, 176, 64, 255)\n            io::info(\"catch\")\n            io::out(\"LEFT RIGHT move, ESC closes\\n\")\n\n            while w.is_open():\n                // input\n                while w.poll(&e):\n                    steer(e, &pad, &w)\n\n                // paddle stays in view\n                pad.x += pad.dx\n                if pad.x < 0:\n                    pad.x = 0\n                if pad.x > 260:\n                    pad.x = 260\n\n                // ball step\n                ball.ax += ball.vx\n                ball.ay += ball.vy\n                bx i32 = ball.ax / 5\n                by i32 = ball.ay / 5\n\n                // walls\n                if bx <= 0:\n                    bx = 0\n                    ball.ax = 0\n                    ball.vx = 12\n                if bx >= 308:\n                    bx = 308\n                    ball.ax = 1540\n                    ball.vx = 0 - 12\n                if by <= 0:\n                    by = 0\n                    ball.ay = 0\n                    ball.vy = 8\n\n                ball_box Box = {\n                    x: bx,\n                    y: by,\n                    w: 12,\n                    h: 12\n                }\n                pad_box Box = {\n                    x: pad.x,\n                    y: 186,\n                    w: 60,\n                    h: 10\n                }\n\n                // paddle bounce\n                if ball.vy > 0:\n                    touching bool = hit(ball_box, pad_box)\n                    if touching:\n                        io::info(\"hit\")\n                        ball.vy = 0 - 8\n                        by = 174\n                        ball.ay = 870\n                        ball_box.y = 174\n\n                // miss: reset ball\n                if by >= 200:\n                    io::warn(\"miss\")\n                    reset(&ball)\n\n                // draw\n                fill(&p, { x: 0, y: 0, w: 320, h: 200 }, bg)\n                fill(&p, pad_box, pad_c)\n                fill(&p, ball_box, ball_c)\n                w.draw(&p)\n                w.present()\n                SDL2::SDL_Delay(16)\n            io::out(\"closed\\n\")\n",
+    "output": "",
     "label": "graphics.ura",
     "lang": "ura",
+    "files": [
+      {
+        "file": "graphics.ura",
+        "code": "use \"@/core\"\nuse \"@/graphics\"\nuse \"./shapes\"\nuse \"./draw\"\nuse \"./play\"\n\nfn main():\n    match Window::create(\"catch\", 320, 200):\n        case fail(why):\n            io::error(why)\n            io::fatal($\"{why}\\n\")\n        case ok(w):\n            p Array<Color>\n            p.resize(64000)\n\n            pad Pad = {\n                x: 130,\n                dx: 0\n            }\n            ball Ball\n            reset(&ball)\n\n            e Event\n            bg Color = Color::create(18, 22, 30, 255)\n            pad_c Color = Color::create(70, 200, 110, 255)\n            ball_c Color = Color::create(240, 176, 64, 255)\n            io::info(\"catch\")\n            io::out(\"LEFT RIGHT move, ESC closes\\n\")\n\n            while w.is_open():\n                // input\n                while w.poll(&e):\n                    steer(e, &pad, &w)\n\n                // paddle stays in view\n                pad.x += pad.dx\n                if pad.x < 0:\n                    pad.x = 0\n                if pad.x > 260:\n                    pad.x = 260\n\n                // ball step\n                ball.ax += ball.vx\n                ball.ay += ball.vy\n                bx i32 = ball.ax / 5\n                by i32 = ball.ay / 5\n\n                // walls\n                if bx <= 0:\n                    bx = 0\n                    ball.ax = 0\n                    ball.vx = 12\n                if bx >= 308:\n                    bx = 308\n                    ball.ax = 1540\n                    ball.vx = 0 - 12\n                if by <= 0:\n                    by = 0\n                    ball.ay = 0\n                    ball.vy = 8\n\n                ball_box Box = {\n                    x: bx,\n                    y: by,\n                    w: 12,\n                    h: 12\n                }\n                pad_box Box = {\n                    x: pad.x,\n                    y: 186,\n                    w: 60,\n                    h: 10\n                }\n\n                // paddle bounce\n                if ball.vy > 0:\n                    touching bool = hit(ball_box, pad_box)\n                    if touching:\n                        io::info(\"hit\")\n                        ball.vy = 0 - 8\n                        by = 174\n                        ball.ay = 870\n                        ball_box.y = 174\n\n                // miss: reset ball\n                if by >= 200:\n                    io::warn(\"miss\")\n                    reset(&ball)\n\n                // draw\n                fill(&p, { x: 0, y: 0, w: 320, h: 200 }, bg)\n                fill(&p, pad_box, pad_c)\n                fill(&p, ball_box, ball_c)\n                w.draw(&p)\n                w.present()\n                SDL2::SDL_Delay(16)\n            io::out(\"closed\\n\")\n"
+      },
+      {
+        "file": "shapes.ura",
+        "code": "struct Box:\n    x i32\n    y i32\n    w i32\n    h i32\n\nstruct Pad:\n    x i32\n    dx i32\n\nstruct Ball:\n    ax i32\n    ay i32\n    vx i32\n    vy i32\n"
+      },
+      {
+        "file": "draw.ura",
+        "code": "use \"@/core\"\nuse \"@/graphics\"\nuse \"./shapes\"\n\n// paint a clipped box\nfn fill(p &Array<Color>, box Box, c Color):\n    x0 i32 = box.x\n    y0 i32 = box.y\n    x1 i32 = box.x + box.w\n    y1 i32 = box.y + box.h\n    if x0 < 0:\n        x0 = 0\n    if y0 < 0:\n        y0 = 0\n    if x1 > 320:\n        x1 = 320\n    if y1 > 200:\n        y1 = 200\n    for y in Range::create(y0, y1):\n        row i32 = y * 320\n        for x in Range::create(x0, x1):\n            p[row + x] = c\n"
+      },
+      {
+        "file": "play.ura",
+        "code": "use \"@/core\"\nuse \"@/graphics\"\nuse \"./shapes\"\n\n// true when two boxes overlap\nfn hit(a Box, b Box) bool:\n    if a.x + a.w <= b.x:\n        return False\n    if b.x + b.w <= a.x:\n        return False\n    if a.y + a.h <= b.y:\n        return False\n    if b.y + b.h <= a.y:\n        return False\n    return True\n\n// hold LEFT / RIGHT. ESC closes.\nfn steer(e Event, pad &Pad, w &Window):\n    if e.kind == EventKind::KEY_DOWN:\n        if e.key == Key::LEFT:\n            pad.dx = 0 - 4\n        if e.key == Key::RIGHT:\n            pad.dx = 4\n        if e.key == Key::ESCAPE:\n            w.close()\n    if e.kind == EventKind::KEY_UP:\n        if e.key == Key::LEFT:\n            pad.dx = 0\n        if e.key == Key::RIGHT:\n            pad.dx = 0\n\nfn reset(ball &Ball):\n    ball.ax = 770\n    ball.ay = 80\n    ball.vx = 12\n    ball.vy = 8\n"
+      }
+    ],
     "github": "https://github.com/uranest/graphics"
   },
   {
     "slug": "library/http",
     "kicker": "library",
     "title": "http",
-    "text": "ura install http. Listen, route, and respond. A trailing block is the handler. This package does not compile: core has no Status.",
-    "code": "use \"@/core\"\nuse \"@/http\"\n\nfn main() i32:\n    app Http\n    // trailing block handles GET /\n    app.get(\"/\", req &Request) Response:\n        return Response::status(200).text(\"hi\")\n    match app.listen(8080):\n        case fail(why):\n            io::err(why.chars())\n            return 1\n        case ok(_):\n    return 0\n",
+    "text": "ura install http. Listen, route, and respond. A trailing block is the handler.",
+    "code": "use \"@/core\"\nuse \"@/http\"\n\nfn main():\n    app Http\n    // trailing block handles GET /\n    app.get(\"/\", req &Request) Response:\n        return Response::status(200).text(\"hi\")\n    match app.listen(8080):\n        case fail(why):\n            io::fatal(why.chars())\n        case ok(_):\n",
     "label": "http.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/http"
@@ -520,8 +633,8 @@ export const PAGES = [
     "slug": "library/db",
     "kicker": "library",
     "title": "db",
-    "text": "ura install db. Db::create picks SQLite. This package does not compile: core has no Status and no Strings.",
-    "code": "use \"@/core\"\nuse \"@/db\"  // query facade, SQLite today\n\nfn main() i32:\n    db Db = Db::create(Driver::SQLITE)\n    match db.connect(\":memory:\"):\n        case fail(why):\n            io::err(why.chars())\n            return 1\n        case ok(_):\n    db.shutdown()\n    return 0\n",
+    "text": "ura install db. Db::create picks SQLite.",
+    "code": "use \"@/core\"\nuse \"@/db\"  // query facade, SQLite today\n\nfn main():\n    db Db = Db::create(Driver::SQLITE)\n    match db.connect(\":memory:\"):\n        case fail(why):\n            io::fatal(why.chars())\n        case ok(_):\n    db.shutdown()\n",
     "label": "db.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/db"
@@ -530,8 +643,8 @@ export const PAGES = [
     "slug": "library/sqlite",
     "kicker": "library",
     "title": "sqlite",
-    "text": "ura install sqlite. Sqlite::open is the driver. App code should use db. This package does not compile: core has no Strings.",
-    "code": "use \"@/core\"\nuse \"@/sqlite\"  // libsqlite3 driver\n\nfn main() i32:\n    match Sqlite::open(\":memory:\"):\n        case fail(why):\n            io::err(why.chars())\n            return 1\n        case ok(db):\n            io::out(\"sqlite open\\n\")\n    return 0\n",
+    "text": "ura install sqlite. Sqlite::open is the driver. App code should use db.",
+    "code": "use \"@/core\"\nuse \"@/sqlite\"  // libsqlite3 driver\n\nfn main():\n    match Sqlite::open(\":memory:\"):\n        case fail(why):\n            io::fatal(why.chars())\n        case ok(db):\n            io::out(\"sqlite open\\n\")\n",
     "label": "sqlite.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/sqlite"
@@ -541,7 +654,7 @@ export const PAGES = [
     "kicker": "library",
     "title": "vulkan",
     "text": "ura install vulkan. Vulkan::open returns the first device. name() is the GPU name. Needs the Vulkan library.",
-    "code": "use \"@/core\"\nuse \"@/vulkan\"\n\nfn main() i32:\n    match Vulkan::open():  // first Vulkan device\n        case ok(gpu):\n            io::out($\"{gpu.name()}\\n\")\n        case fail(why):\n            io::err($\"{why}\\n\")\n            return 1\n    return 0\n",
+    "code": "use \"@/core\"\nuse \"@/vulkan\"\n\nfn main():\n    match Vulkan::open():  // first Vulkan device\n        case ok(gpu):\n            io::out($\"{gpu.name()}\\n\")\n        case fail(why):\n            io::fatal($\"{why}\\n\")\n",
     "output": "AMD Radeon RX 6500 (RADV NAVI24)",
     "label": "vulkan.ura",
     "lang": "ura",
@@ -552,7 +665,7 @@ export const PAGES = [
     "kicker": "library",
     "title": "opencl",
     "text": "ura install opencl. OpenCL::open needs an OpenCL platform. This machine reports: opencl: no platform.",
-    "code": "use \"@/core\"\nuse \"@/opencl\"\n\nfn main() i32:\n    match OpenCL::open():  // needs an OpenCL platform\n        case ok(gpu):\n            io::out($\"{gpu.name()}\\n\")\n        case fail(why):\n            io::err($\"{why}\\n\")\n            return 1\n    return 0\n",
+    "code": "use \"@/core\"\nuse \"@/opencl\"\n\nfn main():\n    match OpenCL::open():  // needs an OpenCL platform\n        case ok(gpu):\n            io::out($\"{gpu.name()}\\n\")\n        case fail(why):\n            io::fatal($\"{why}\\n\")\n",
     "output": "opencl: no platform",
     "label": "opencl.ura",
     "lang": "ura",
@@ -563,7 +676,7 @@ export const PAGES = [
     "kicker": "library",
     "title": "cuda",
     "text": "ura install cuda. Cuda::open needs the CUDA library. This machine reports: cuda: library not found.",
-    "code": "use \"@/core\"\nuse \"@/cuda\"\n\nfn main() i32:\n    match Cuda::open():  // needs the CUDA library\n        case ok(gpu):\n            io::out($\"{gpu.name()}\\n\")\n        case fail(why):\n            io::err($\"{why}\\n\")\n            return 1\n    return 0\n",
+    "code": "use \"@/core\"\nuse \"@/cuda\"\n\nfn main():\n    match Cuda::open():  // needs the CUDA library\n        case ok(gpu):\n            io::out($\"{gpu.name()}\\n\")\n        case fail(why):\n            io::fatal($\"{why}\\n\")\n",
     "output": "cuda: library not found",
     "label": "cuda.ura",
     "lang": "ura",
@@ -574,7 +687,7 @@ export const PAGES = [
     "kicker": "library",
     "title": "gpu",
     "text": "ura install gpu. Gpu::open tries Vulkan, then OpenCL, then CUDA. Here Vulkan answers first.",
-    "code": "use \"@/core\"\nuse \"@/gpu\"\n\nfn main() i32:\n    // tries Vulkan, then OpenCL, then CUDA\n    match Gpu::open():\n        case ok(gpu):\n            io::out($\"{gpu.name()}\\n\")\n        case fail(why):\n            io::err($\"{why}\\n\")\n            return 1\n    return 0\n",
+    "code": "use \"@/core\"\nuse \"@/gpu\"\n\nfn main():\n    // tries Vulkan, then OpenCL, then CUDA\n    match Gpu::open():\n        case ok(gpu):\n            io::out($\"{gpu.name()}\\n\")\n        case fail(why):\n            io::fatal($\"{why}\\n\")\n",
     "output": "AMD Radeon RX 6500 (RADV NAVI24)",
     "label": "gpu.ura",
     "lang": "ura",
@@ -584,25 +697,25 @@ export const PAGES = [
     "slug": "language/values",
     "kicker": "language",
     "title": "Values",
-    "text": "Types, names, casts, and format strings."
+    "text": "Types, names, casts, $\"...\" format, operator $, and raw arrays."
   },
   {
     "slug": "language/control",
     "kicker": "language",
     "title": "Control",
-    "text": "if, while, for, and match choose a path or repeat a block."
+    "text": "if, while, for, match, and assert choose a path, repeat a block, or stop."
   },
   {
     "slug": "language/functions",
     "kicker": "language",
     "title": "Functions",
-    "text": "A function names its work. Nested functions, function values, and trailing handlers belong here."
+    "text": "A function names its work. Nested functions, function values, trailing handlers, and ...args packs belong here."
   },
   {
     "slug": "language/structs",
     "kicker": "language",
     "title": "Structs",
-    "text": "A struct holds fields. Methods, static calls, and from sit on it."
+    "text": "A struct holds fields. A literal { x: 1, y: 2 } fills it with no cast. Methods, static calls, and from sit on it."
   },
   {
     "slug": "language/specs",
@@ -620,25 +733,37 @@ export const PAGES = [
     "slug": "language/modules",
     "kicker": "language",
     "title": "Modules",
-    "text": "A mod groups names. A package is a repo that ura install fetches."
+    "text": "A mod groups names: constants, enums, structs, and functions."
   },
   {
     "slug": "language/memory",
     "kicker": "language",
     "title": "Memory",
-    "text": "References, copy, clean, and Heap."
+    "text": "References, copy, and clean."
+  },
+  {
+    "slug": "language/arena",
+    "kicker": "language",
+    "title": "Arena",
+    "text": "Heap::arena bump-allocates. @heap sends growth to that Heap until @end."
+  },
+  {
+    "slug": "language/jobs",
+    "kicker": "language",
+    "title": "Jobs",
+    "text": "One Pool for threads and processes. @run puts a block on that Pool. Pool::thread is threads. Pool::process is processes. .wait() joins."
   },
   {
     "slug": "language/macros",
     "kicker": "language",
     "title": "Macros",
-    "text": "@if, @heap, and @run run at compile time, or as a job on a Pool."
+    "text": "@if keeps a branch at compile time."
   },
   {
     "slug": "language/c",
     "kicker": "language",
     "title": "C",
-    "text": "proto and raw arrays talk to C. Prefer Array in new code."
+    "text": "proto declares a C function. Call it from Ura."
   },
   {
     "slug": "compiler/compiler",
@@ -659,7 +784,7 @@ export const PAGES = [
     "slug": "tooling/flags",
     "kicker": "tooling",
     "title": "Flags",
-    "text": "-O2 optimizes. -san turns on Address and Undefined sanitizers.",
+    "text": "-O2 optimizes. -san turns on Address and Undefined sanitizers, with file and line.",
     "code": "ura main.ura -O2\nura main.ura -san",
     "label": "flags",
     "lang": "bash"
@@ -696,7 +821,7 @@ export const HELLO = {
   "files": [
     {
       "file": "hello.ura",
-      "code": "use \"@/core\"  // io, String, Array\n\nfn main() i32:  // entry; 0 means success\n    io::out(\"hello, ura\\n\")  // write text\n    return 0\n"
+      "code": "use \"@/core\"  // io, String, Array\n\nio::out(\"hello, ura\\n\")  // write text\n"
     }
   ],
   "output": "hello, ura"
@@ -707,7 +832,7 @@ export const WHY = [
     "files": [
       {
         "file": "prime.ura",
-        "code": "use \"@/core\"\n\nfn is_prime(n i32) bool:\n    if n < 2:\n        return False\n\n    d i32 = 2\n    while d * d <= n:\n        if n % d == 0:\n            return False\n        d += 1\n\n    return True\n\nfn pad(n i32, width i32) String:\n    out String = String::create(n)\n\n    while out.size < width:\n        out = String::create(\" \") + out\n\n    return out\n\nfn main() i32:\n    count i32 = 0\n    n i32 = 1\n    prev i32 = 0\n\n    io::out(\" n  prime  gap\\n\")\n\n    while count < 25:\n        n += 1\n        if not is_prime(n):\n            continue\n\n        count += 1\n        gap i32 = n - prev\n        ns String = pad(count, 2)\n        ps String = pad(n, 5)\n        gs String = pad(gap, 3)\n        io::out($\"{ns}  {ps}  {gs}\\n\")\n        prev = n\n\n    io::out($\"25th prime: {prev}\\n\")\n    return 0\n"
+        "code": "use \"@/core\"\n\nfn is_prime(n i32) bool:\n    if n < 2:\n        return False\n\n    d i32 = 2\n    while d * d <= n:\n        if n % d == 0:\n            return False\n        d += 1\n\n    return True\n\nfn pad(n i32, width i32) String:\n    out String = String::create(n)\n\n    while out.size < width:\n        out = String::create(\" \") + out\n\n    return out\n\nfn main():\n    count i32 = 0\n    n i32 = 1\n    prev i32 = 0\n\n    io::out(\" n  prime  gap\\n\")\n\n    while count < 25:\n        n += 1\n        if not is_prime(n):\n            continue\n\n        count += 1\n        gap i32 = n - prev\n        ns String = pad(count, 2)\n        ps String = pad(n, 5)\n        gs String = pad(gap, 3)\n        io::out($\"{ns}  {ps}  {gs}\\n\")\n        prev = n\n\n    io::out($\"25th prime: {prev}\\n\")\n"
       }
     ],
     "output": " n  prime  gap\n 1      2    2\n 2      3    1\n 3      5    2\n 4      7    2\n 5     11    4\n 6     13    2\n 7     17    4\n 8     19    2\n 9     23    4\n10     29    6\n11     31    2\n12     37    6\n13     41    4\n14     43    2\n15     47    4\n16     53    6\n17     59    6\n18     61    2\n19     67    6\n20     71    4\n21     73    2\n22     79    6\n23     83    4\n24     89    6\n25     97    8\n25th prime: 97"
@@ -717,7 +842,7 @@ export const WHY = [
     "files": [
       {
         "file": "bank.ura",
-        "code": "use \"@/core\"\n\nstruct Account:\n    owner   String\n    balance i32\n    ops     i32\n\n    fn deposit(n i32):\n        self.balance += n\n        self.ops += 1\n\n        io::out($\"  deposit {n}  -> {self.balance}\\n\")\n\n    fn withdraw(n i32) bool:\n        if n > self.balance:\n            io::out($\"  bill {n}  declined  balance {self.balance}\\n\")\n            return False\n\n        self.balance -= n\n        self.ops += 1\n        io::out($\"  bill {n}  paid      balance {self.balance}\\n\")\n        return True\n\nfn pay_all(acc &Account, bills Array<i32>) i32:\n    failed i32 = 0\n\n    for bill in bills:\n        if not acc.withdraw(bill):\n            failed += 1\n\n    return failed\n\nfn main() i32:\n    a Account\n    a.owner = String::create(\"ada\")\n\n    io::out($\"{a.owner} opens\\n\")\n    a.deposit(100)\n    a.deposit(40)\n\n    bills Array<i32> = [30, 50, 40, 10, 25, 15]\n    io::out(\"paying bills\\n\")\n    failed i32 = pay_all(&a, bills)\n\n    io::out($\"{a.owner}: balance {a.balance}, ops {a.ops}, failed {failed}\\n\")\n    return 0\n"
+        "code": "use \"@/core\"\n\nstruct Account:\n    owner   String\n    balance i32\n    ops     i32\n\n    fn deposit(n i32):\n        self.balance += n\n        self.ops += 1\n\n        io::out($\"  deposit {n}  -> {self.balance}\\n\")\n\n    fn withdraw(n i32) bool:\n        if n > self.balance:\n            io::out($\"  bill {n}  declined  balance {self.balance}\\n\")\n            return False\n\n        self.balance -= n\n        self.ops += 1\n        io::out($\"  bill {n}  paid      balance {self.balance}\\n\")\n        return True\n\nfn pay_all(acc &Account, bills Array<i32>) i32:\n    failed i32 = 0\n\n    for bill in bills:\n        if not acc.withdraw(bill):\n            failed += 1\n\n    return failed\n\nfn main():\n    a Account\n    a.owner = String::create(\"ada\")\n\n    io::out($\"{a.owner} opens\\n\")\n    a.deposit(100)\n    a.deposit(40)\n\n    bills Array<i32> = [30, 50, 40, 10, 25, 15]\n    io::out(\"paying bills\\n\")\n    failed i32 = pay_all(&a, bills)\n\n    io::out($\"{a.owner}: balance {a.balance}, ops {a.ops}, failed {failed}\\n\")\n"
       }
     ],
     "output": "ada opens\n  deposit 100  -> 100\n  deposit 40  -> 140\npaying bills\n  bill 30  paid      balance 110\n  bill 50  paid      balance 60\n  bill 40  paid      balance 20\n  bill 10  paid      balance 10\n  bill 25  declined  balance 10\n  bill 15  declined  balance 10\nada: balance 10, ops 6, failed 2"
@@ -729,7 +854,7 @@ export const PROGRAMS = [
     "files": [
       {
         "file": "tree.ura",
-        "code": "use \"@/core\"\nuse \"./grove\"\nuse \"./print\"\n\nfn main() i32:\n    g Grove\n    g.nodes.reserve(16)  // refs stay valid while the tree grows\n\n    g.plant(50)\n    keys Array<i32> = [30, 70, 20, 40, 60, 80, 10, 25, 35, 45, 65]\n    for k in keys:\n        g.grow(&g.nodes[0], k)\n\n    io::out($\"{g.nodes[0].value}\\n\")\n    root String\n    left bool = g.nodes[0].left != &g.none\n    right bool = g.nodes[0].right != &g.none\n\n    if left:\n        dump(&g, g.nodes[0].left, root, not right)\n    if right:\n        dump(&g, g.nodes[0].right, root, True)\n\n    io::out(\"inorder \")\n    walk(&g, &g.nodes[0])\n    io::out($\"\\ndepth {g.depth(&g.nodes[0])}\\n\")\n    io::out($\"nodes {g.nodes.size()}\\n\")\n\n    look Array<i32> = [25, 99, 50, 12]\n    for n in look:\n        if g.has(&g.nodes[0], n):\n            io::out($\"find {n} yes\\n\")\n        else:\n            io::out($\"find {n} no\\n\")\n    return 0\n"
+        "code": "use \"@/core\"\nuse \"./grove\"\nuse \"./print\"\n\nfn main():\n    g Grove\n    g.nodes.reserve(16)  // refs stay valid while the tree grows\n\n    g.plant(50)\n    keys Array<i32> = [30, 70, 20, 40, 60, 80, 10, 25, 35, 45, 65]\n    for k in keys:\n        g.grow(&g.nodes[0], k)\n\n    io::out($\"{g.nodes[0].value}\\n\")\n    root String\n    left bool = g.nodes[0].left != &g.none\n    right bool = g.nodes[0].right != &g.none\n\n    if left:\n        dump(&g, g.nodes[0].left, root, not right)\n    if right:\n        dump(&g, g.nodes[0].right, root, True)\n\n    io::out(\"inorder \")\n    walk(&g, &g.nodes[0])\n    io::out($\"\\ndepth {g.depth(&g.nodes[0])}\\n\")\n    io::out($\"nodes {g.nodes.size()}\\n\")\n\n    look Array<i32> = [25, 99, 50, 12]\n    for n in look:\n        if g.has(&g.nodes[0], n):\n            io::out($\"find {n} yes\\n\")\n        else:\n            io::out($\"find {n} no\\n\")\n"
       },
       {
         "file": "grove.ura",
@@ -747,7 +872,7 @@ export const PROGRAMS = [
     "files": [
       {
         "file": "db.ura",
-        "code": "use \"@/core\"\nuse \"@/db\"\nuse \"./books\"\n\nfn main() i32:\n    db Db = Db::create(Driver::SQLITE)\n\n    match db.connect(\":memory:\"):\n        case fail(e):\n            io::err(e.chars())\n            return 1\n        case pending():\n            return 2\n        case ok(_):\n\n    run(db, {\n        cmd: \"create\",\n        table: \"books\",\n        body: \"id integer primary key, title text, copies integer\"\n    })\n\n    titles Array<i8[]> = [\n        \"Dune\",\n        \"Neuromancer\",\n        \"The Left Hand of Darkness\",\n        \"Snow Crash\",\n        \"Hyperion\",\n        \"Foundation\",\n        \"Kindred\",\n        \"Blindsight\"\n    ]\n    copies Array<i32> = [3, 1, 2, 5, 2, 4, 1, 3]\n\n    i i32 = 0\n    while i < titles.size():\n        add(db, titles[i], copies[i])\n        i += 1\n\n    show(\"catalog\", list(db, \"\", \"id\"))\n\n    patch(db, \"copies = copies + 2\", \"title = 'Dune'\")\n    patch(db, \"copies = 0\", \"title = 'Kindred'\")\n\n    run(db, {\n        cmd: \"delete\",\n        table: \"books\",\n        where: \"copies = 0\"\n    })\n\n    add(db, \"Ancillary Justice\", 2)\n    add(db, \"The Dispossessed\", 6)\n\n    show(\"after stock edits\", list(db, \"\", \"title\"))\n    show(\"low stock\", list(db, \"copies < 3\", \"copies\"))\n\n    db.shutdown()\n    return 0\n"
+        "code": "use \"@/core\"\nuse \"@/db\"\nuse \"./books\"\n\nfn main():\n    db Db = Db::create(Driver::SQLITE)\n\n    match db.connect(\":memory:\"):\n        case fail(e):\n            io::fatal(e.chars())\n        case pending():\n            io::fatal(\"pending\", 2)\n        case ok(_):\n\n    run(db, {\n        cmd: \"create\",\n        table: \"books\",\n        body: \"id integer primary key, title text, copies integer\"\n    })\n\n    titles Array<i8[]> = [\n        \"Dune\",\n        \"Neuromancer\",\n        \"The Left Hand of Darkness\",\n        \"Snow Crash\",\n        \"Hyperion\",\n        \"Foundation\",\n        \"Kindred\",\n        \"Blindsight\"\n    ]\n    copies Array<i32> = [3, 1, 2, 5, 2, 4, 1, 3]\n\n    i i32 = 0\n    while i < titles.size():\n        add(db, titles[i], copies[i])\n        i += 1\n\n    show(\"catalog\", list(db, \"\", \"id\"))\n\n    patch(db, \"copies = copies + 2\", \"title = 'Dune'\")\n    patch(db, \"copies = 0\", \"title = 'Kindred'\")\n\n    run(db, {\n        cmd: \"delete\",\n        table: \"books\",\n        where: \"copies = 0\"\n    })\n\n    add(db, \"Ancillary Justice\", 2)\n    add(db, \"The Dispossessed\", 6)\n\n    show(\"after stock edits\", list(db, \"\", \"title\"))\n    show(\"low stock\", list(db, \"copies < 3\", \"copies\"))\n\n    db.shutdown()\n"
       },
       {
         "file": "books.ura",

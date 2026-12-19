@@ -1,10 +1,9 @@
 use "@/core"
 
-fn main() i32:
+fn main():
     workers i32 = 10   // i32 is a 32-bit integer
     wage i32 = 100
     total i32 = workers * wage
     total += 50
     // $"..." interpolates a value
     io::out($"payroll: {total}\n")
-    return 0

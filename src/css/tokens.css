@@ -15,6 +15,7 @@
   --code-comment: #8b93a1;
   --code-keyword: #c678dd;
   --code-string: #98c379;
+  --code-enum: #e07aa0;
   --code-number: #d19a66;
   --code-fn: #61afef;
   --code-type: #e5c07b;
@@ -58,6 +59,7 @@
   --code-comment: #4f5b6b;
   --code-keyword: #8b2f8a;
   --code-string: #246b3d;
+  --code-enum: #b4236a;
   --code-number: #7a4e00;
   --code-fn: #1b4fad;
   --code-type: #6d4800;

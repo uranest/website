@@ -1,9 +1,8 @@
 use "@/core"
 
-fn main() i32:
+fn main():
     day i32 = 0
     while day < 3:  // repeat while the condition is true
         io::out($"day {day}\n")
         day += 1
     io::out("done\n")
-    return 0

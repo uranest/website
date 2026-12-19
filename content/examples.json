@@ -4,7 +4,7 @@
     "slug": "hello",
     "title": "Hello",
     "file": "01-hello",
-    "idea": "A program is a file with fn main() i32. io::out writes text. return 0 means success.",
+    "idea": "Top-level code runs as the program. io::out writes text. fn main(): is optional.",
     "skipRun": false
   },
   {

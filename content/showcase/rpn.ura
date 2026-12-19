@@ -12,7 +12,7 @@ struct Stack:
         self.items.pop()
         return v
 
-fn main() i32:
+fn main():
     s Stack
     s.push(3)
     s.push(4)
@@ -20,4 +20,3 @@ fn main() i32:
     s.push(2)
     s.push(s.pop() * s.pop())  // 7 2 *
     io::out($"{s.pop()}\n")
-    return 0

@@ -1,0 +1,9 @@
+use "@/core"
+
+fn main():
+    pool Pool = Pool::thread(2)
+    @run pool:
+    io::out("job\n")
+    @end
+    pool.wait()
+    io::out("done\n")

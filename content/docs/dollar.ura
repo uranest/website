@@ -1,0 +1,12 @@
+use "@/core"
+
+struct Point:
+    x i32
+    y i32
+
+operator $(p &Point) String:
+    return $"({p.x}, {p.y})"
+
+fn main():
+    p Point = { x: 2, y: 7 }
+    io::out($"hit {p}\n")

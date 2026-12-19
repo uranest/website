@@ -1,0 +1,36 @@
+use "@/core"
+use "@/graphics"
+use "./shapes"
+
+// true when two boxes overlap
+fn hit(a Box, b Box) bool:
+    if a.x + a.w <= b.x:
+        return False
+    if b.x + b.w <= a.x:
+        return False
+    if a.y + a.h <= b.y:
+        return False
+    if b.y + b.h <= a.y:
+        return False
+    return True
+
+// hold LEFT / RIGHT. ESC closes.
+fn steer(e Event, pad &Pad, w &Window):
+    if e.kind == EventKind::KEY_DOWN:
+        if e.key == Key::LEFT:
+            pad.dx = 0 - 4
+        if e.key == Key::RIGHT:
+            pad.dx = 4
+        if e.key == Key::ESCAPE:
+            w.close()
+    if e.kind == EventKind::KEY_UP:
+        if e.key == Key::LEFT:
+            pad.dx = 0
+        if e.key == Key::RIGHT:
+            pad.dx = 0
+
+fn reset(ball &Ball):
+    ball.ax = 770
+    ball.ay = 80
+    ball.vx = 12
+    ball.vy = 8
