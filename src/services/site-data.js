@@ -384,7 +384,8 @@ export const PAGES = [
     "code": "use \"@/core\"  // String, Array, io\n\nfn main() i32:\n    io::out(\"core is loaded\\n\")  // core writes stdout\n    return 0\n",
     "output": "core is loaded",
     "label": "core.ura",
-    "lang": "ura"
+    "lang": "ura",
+    "github": "https://github.com/uranest/core"
   },
   {
     "slug": "library/string",
@@ -394,7 +395,8 @@ export const PAGES = [
     "code": "use \"@/core\"\n\nfn main() i32:\n    s String = String::create(\"Ura\")  // owned text\n    io::out($\"{s.upper()}\\n\")  // upper returns a String\n    io::out($\"{s.size()}\\n\")\n    return 0\n",
     "output": "URA\n3",
     "label": "string.ura",
-    "lang": "ura"
+    "lang": "ura",
+    "github": "https://github.com/uranest/core"
   },
   {
     "slug": "library/array",
@@ -404,7 +406,8 @@ export const PAGES = [
     "code": "use \"@/core\"\n\nfn main() i32:\n    // growable list, index from 0\n    scores Array<i32> = [10, 20, 30]\n    io::out($\"first: {scores[0]}\\n\")\n    io::out($\"last:  {scores[2]}\\n\")\n    io::out($\"count: {scores.size()}\\n\")\n    return 0\n",
     "output": "first: 10\nlast:  30\ncount: 3",
     "label": "array.ura",
-    "lang": "ura"
+    "lang": "ura",
+    "github": "https://github.com/uranest/core"
   },
   {
     "slug": "library/range",
@@ -414,7 +417,8 @@ export const PAGES = [
     "code": "use \"@/core\"\n\nfn main() i32:\n    // 1 inclusive, 5 exclusive\n    for i in Range::create(1, 5):\n        io::out($\"slot {i}\\n\")\n    return 0\n",
     "output": "slot 1\nslot 2\nslot 3\nslot 4",
     "label": "range.ura",
-    "lang": "ura"
+    "lang": "ura",
+    "github": "https://github.com/uranest/core"
   },
   {
     "slug": "library/io",
@@ -424,7 +428,8 @@ export const PAGES = [
     "code": "use \"@/core\"\n\nfn main() i32:\n    // cyan and reset are color codes\n    io::out($\"{io::cyan}ura{io::reset}\\n\")\n    return 0\n",
     "output": "\u001b[36mura\u001b[0m",
     "label": "io.ura",
-    "lang": "ura"
+    "lang": "ura",
+    "github": "https://github.com/uranest/core"
   },
   {
     "slug": "library/heap",
@@ -434,7 +439,8 @@ export const PAGES = [
     "code": "use \"@/core\"\n\nfn main() i32:\n    a Heap = Heap::arena(64)  // bump allocator\n    p i8[] = a.alloc(3)       // 3 bytes from a\n    p[0] = ('A' as i8)\n    p[1] = ('B' as i8)\n    p[2] = 0 as i8\n    io::out($\"{p}\\n\")\n    return 0\n",
     "output": "AB",
     "label": "heap.ura",
-    "lang": "ura"
+    "lang": "ura",
+    "github": "https://github.com/uranest/core"
   },
   {
     "slug": "library/pool",
@@ -444,7 +450,8 @@ export const PAGES = [
     "code": "use \"@/core\"\n\nfn main() i32:\n    a Pool = Pool::async(4)  // 4 workers\n    s Pool = Pool::sync(2)   // waits for jobs\n    io::out($\"a={a.size()} s={s.size()}\\n\")\n    return 0\n",
     "output": "a=4 s=2",
     "label": "pool.ura",
-    "lang": "ura"
+    "lang": "ura",
+    "github": "https://github.com/uranest/core"
   },
   {
     "slug": "library/os",
@@ -454,7 +461,8 @@ export const PAGES = [
     "code": "use \"@/core\"\n\nfn main() i32:\n    // argc is how many arguments\n    io::out($\"{os::argc}\\n\")\n    return 0\n",
     "output": "1",
     "label": "os.ura",
-    "lang": "ura"
+    "lang": "ura",
+    "github": "https://github.com/uranest/core"
   },
   {
     "slug": "library/cstd",
@@ -464,7 +472,8 @@ export const PAGES = [
     "code": "use \"@/cstd\"  // C calls live in mod cstd\n\nfn main() i32:\n    // fd 1 is stdout\n    cstd::dprintf(1, \"hello from cstd\\n\")\n    return 0\n",
     "output": "hello from cstd",
     "label": "cstd.ura",
-    "lang": "ura"
+    "lang": "ura",
+    "github": "https://github.com/uranest/cstd"
   },
   {
     "slug": "library/math",
@@ -473,7 +482,8 @@ export const PAGES = [
     "text": "ura install math. libm calls: sqrt, sin, cos, log. This package does not compile: PI and E are declared as PI f64.",
     "code": "use \"@/core\"\nuse \"@/math\"  // libm: sqrt, sin, cos\n\nfn main() i32:\n    root f64 = math::sqrt(9.0)  // square root\n    io::out($\"{root}\\n\")\n    return 0\n",
     "label": "math.ura",
-    "lang": "ura"
+    "lang": "ura",
+    "github": "https://github.com/uranest/math"
   },
   {
     "slug": "library/posix",
@@ -482,7 +492,8 @@ export const PAGES = [
     "text": "ura install posix. Files, net, process, and time. This package does not compile: core has no Status.",
     "code": "use \"@/core\"\nuse \"@/posix\"  // files, net, process, time\n\nfn main() i32:\n    // mkdir returns Status\n    match mkdir(\"notes\"):\n        case ok(_):\n            io::out(\"made notes\\n\")\n        case fail(why):\n            io::err(why.chars())\n            return 1\n    return 0\n",
     "label": "posix.ura",
-    "lang": "ura"
+    "lang": "ura",
+    "github": "https://github.com/uranest/posix"
   },
   {
     "slug": "library/graphics",
@@ -492,7 +503,8 @@ export const PAGES = [
     "code": "use \"@/core\"\nuse \"@/graphics\"  // SDL2 window\n\nfn main() i32:\n    match Window::create(\"ura\", 320, 200):\n        case ok(window):\n            io::out(\"window\\n\")  // the window opened\n        case fail(why):\n            io::err($\"{why}\\n\")\n            return 1\n    return 0\n",
     "output": "window",
     "label": "graphics.ura",
-    "lang": "ura"
+    "lang": "ura",
+    "github": "https://github.com/uranest/graphics"
   },
   {
     "slug": "library/http",
@@ -501,7 +513,8 @@ export const PAGES = [
     "text": "ura install http. Listen, route, and respond. A trailing block is the handler. This package does not compile: core has no Status.",
     "code": "use \"@/core\"\nuse \"@/http\"\n\nfn main() i32:\n    app Http\n    // trailing block handles GET /\n    app.get(\"/\", req &Request) Response:\n        return Response::status(200).text(\"hi\")\n    match app.listen(8080):\n        case fail(why):\n            io::err(why.chars())\n            return 1\n        case ok(_):\n    return 0\n",
     "label": "http.ura",
-    "lang": "ura"
+    "lang": "ura",
+    "github": "https://github.com/uranest/http"
   },
   {
     "slug": "library/db",
@@ -510,7 +523,8 @@ export const PAGES = [
     "text": "ura install db. Db::create picks SQLite. This package does not compile: core has no Status and no Strings.",
     "code": "use \"@/core\"\nuse \"@/db\"  // query facade, SQLite today\n\nfn main() i32:\n    db Db = Db::create(Driver::SQLITE)\n    match db.connect(\":memory:\"):\n        case fail(why):\n            io::err(why.chars())\n            return 1\n        case ok(_):\n    db.shutdown()\n    return 0\n",
     "label": "db.ura",
-    "lang": "ura"
+    "lang": "ura",
+    "github": "https://github.com/uranest/db"
   },
   {
     "slug": "library/sqlite",
@@ -519,7 +533,8 @@ export const PAGES = [
     "text": "ura install sqlite. Sqlite::open is the driver. App code should use db. This package does not compile: core has no Strings.",
     "code": "use \"@/core\"\nuse \"@/sqlite\"  // libsqlite3 driver\n\nfn main() i32:\n    match Sqlite::open(\":memory:\"):\n        case fail(why):\n            io::err(why.chars())\n            return 1\n        case ok(db):\n            io::out(\"sqlite open\\n\")\n    return 0\n",
     "label": "sqlite.ura",
-    "lang": "ura"
+    "lang": "ura",
+    "github": "https://github.com/uranest/sqlite"
   },
   {
     "slug": "library/vulkan",
@@ -529,7 +544,8 @@ export const PAGES = [
     "code": "use \"@/core\"\nuse \"@/vulkan\"\n\nfn main() i32:\n    match Vulkan::open():  // first Vulkan device\n        case ok(gpu):\n            io::out($\"{gpu.name()}\\n\")\n        case fail(why):\n            io::err($\"{why}\\n\")\n            return 1\n    return 0\n",
     "output": "AMD Radeon RX 6500 (RADV NAVI24)",
     "label": "vulkan.ura",
-    "lang": "ura"
+    "lang": "ura",
+    "github": "https://github.com/uranest/vulkan"
   },
   {
     "slug": "library/opencl",
@@ -539,7 +555,8 @@ export const PAGES = [
     "code": "use \"@/core\"\nuse \"@/opencl\"\n\nfn main() i32:\n    match OpenCL::open():  // needs an OpenCL platform\n        case ok(gpu):\n            io::out($\"{gpu.name()}\\n\")\n        case fail(why):\n            io::err($\"{why}\\n\")\n            return 1\n    return 0\n",
     "output": "opencl: no platform",
     "label": "opencl.ura",
-    "lang": "ura"
+    "lang": "ura",
+    "github": "https://github.com/uranest/opencl"
   },
   {
     "slug": "library/cuda",
@@ -549,7 +566,8 @@ export const PAGES = [
     "code": "use \"@/core\"\nuse \"@/cuda\"\n\nfn main() i32:\n    match Cuda::open():  // needs the CUDA library\n        case ok(gpu):\n            io::out($\"{gpu.name()}\\n\")\n        case fail(why):\n            io::err($\"{why}\\n\")\n            return 1\n    return 0\n",
     "output": "cuda: library not found",
     "label": "cuda.ura",
-    "lang": "ura"
+    "lang": "ura",
+    "github": "https://github.com/uranest/cuda"
   },
   {
     "slug": "library/gpu",
@@ -559,7 +577,8 @@ export const PAGES = [
     "code": "use \"@/core\"\nuse \"@/gpu\"\n\nfn main() i32:\n    // tries Vulkan, then OpenCL, then CUDA\n    match Gpu::open():\n        case ok(gpu):\n            io::out($\"{gpu.name()}\\n\")\n        case fail(why):\n            io::err($\"{why}\\n\")\n            return 1\n    return 0\n",
     "output": "AMD Radeon RX 6500 (RADV NAVI24)",
     "label": "gpu.ura",
-    "lang": "ura"
+    "lang": "ura",
+    "github": "https://github.com/uranest/gpu"
   },
   {
     "slug": "language/values",

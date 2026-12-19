@@ -39,6 +39,11 @@ function show(slug, kicker, title, text, file) {
   };
 }
 
+function repo(item, name) {
+  item.github = `https://github.com/uranest/${name}`;
+  return item;
+}
+
 const pages = [
   page("start/intro", "start", "Introduction", "Ura is compiled and statically typed. Indentation replaces braces. The compiler is C and emits machine code through LLVM 12.", "hello"),
   bash("start/install", "start", "Installation", "The curl line downloads the release binary and adds ~/.local/bin to PATH. Source build needs git, clang, LLVM 12, Lua, and make.", "", "install"),
@@ -78,25 +83,25 @@ const pages = [
   page("language/run", "macros", "@run", "@run pool runs the block as a job on that Pool.", "run"),
   page("language/proto", "c", "proto", "proto declares a C function. Call it from Ura.", "proto"),
   page("language/raw", "c", "Raw arrays", "T[] is a raw C array. Prefer Array<T> in new code.", "raw"),
-  page("library/core", "library", "core", "use \"@/core\" loads String, Array, Range, Maybe, Promise, Heap, Pool, io, and os. ura install core fetches it.", "core"),
-  page("library/string", "core", "String", "String is text with a size. upper, find, trim, and + live on it.", "string"),
-  page("library/array", "core", "Array", "Array<T> grows. Index from 0. size() is the length.", "array"),
-  page("library/range", "core", "Range", "Range::create(start, stop) walks start up to stop.", "range"),
-  page("library/io", "core", "io", "io::out writes stdout. io::cyan and friends color a terminal.", "io"),
-  page("library/heap", "core", "Heap", "Heap::arena allocates. Array can reserve from a Heap.", "heap"),
-  page("library/pool", "core", "Pool", "Pool::async and Pool::sync hold worker threads for @run.", "pool"),
-  page("library/os", "core", "os", "os::argc is the argument count. os::argv holds the arguments.", "os"),
-  page("library/cstd", "library", "cstd", "ura install cstd. C calls live in mod cstd. dprintf writes to a file descriptor. 1 is stdout.", "cstd"),
-  show("library/math", "library", "math", "ura install math. libm calls: sqrt, sin, cos, log. This package does not compile: PI and E are declared as PI f64.", "math"),
-  show("library/posix", "library", "posix", "ura install posix. Files, net, process, and time. This package does not compile: core has no Status.", "posix"),
-  page("library/graphics", "library", "graphics", "ura install graphics. use \"@/graphics\" opens an SDL2 window. Window::create returns a Promise.", "graphics"),
-  show("library/http", "library", "http", "ura install http. Listen, route, and respond. A trailing block is the handler. This package does not compile: core has no Status.", "http"),
-  show("library/db", "library", "db", "ura install db. Db::create picks SQLite. This package does not compile: core has no Status and no Strings.", "db"),
-  show("library/sqlite", "library", "sqlite", "ura install sqlite. Sqlite::open is the driver. App code should use db. This package does not compile: core has no Strings.", "sqlite"),
-  page("library/vulkan", "library", "vulkan", "ura install vulkan. Vulkan::open returns the first device. name() is the GPU name. Needs the Vulkan library.", "vulkan"),
-  page("library/opencl", "library", "opencl", "ura install opencl. OpenCL::open needs an OpenCL platform. This machine reports: opencl: no platform.", "opencl"),
-  page("library/cuda", "library", "cuda", "ura install cuda. Cuda::open needs the CUDA library. This machine reports: cuda: library not found.", "cuda"),
-  page("library/gpu", "library", "gpu", "ura install gpu. Gpu::open tries Vulkan, then OpenCL, then CUDA. Here Vulkan answers first.", "gpu"),
+  repo(page("library/core", "library", "core", "use \"@/core\" loads String, Array, Range, Maybe, Promise, Heap, Pool, io, and os. ura install core fetches it.", "core"), "core"),
+  repo(page("library/string", "core", "String", "String is text with a size. upper, find, trim, and + live on it.", "string"), "core"),
+  repo(page("library/array", "core", "Array", "Array<T> grows. Index from 0. size() is the length.", "array"), "core"),
+  repo(page("library/range", "core", "Range", "Range::create(start, stop) walks start up to stop.", "range"), "core"),
+  repo(page("library/io", "core", "io", "io::out writes stdout. io::cyan and friends color a terminal.", "io"), "core"),
+  repo(page("library/heap", "core", "Heap", "Heap::arena allocates. Array can reserve from a Heap.", "heap"), "core"),
+  repo(page("library/pool", "core", "Pool", "Pool::async and Pool::sync hold worker threads for @run.", "pool"), "core"),
+  repo(page("library/os", "core", "os", "os::argc is the argument count. os::argv holds the arguments.", "os"), "core"),
+  repo(page("library/cstd", "library", "cstd", "ura install cstd. C calls live in mod cstd. dprintf writes to a file descriptor. 1 is stdout.", "cstd"), "cstd"),
+  repo(show("library/math", "library", "math", "ura install math. libm calls: sqrt, sin, cos, log. This package does not compile: PI and E are declared as PI f64.", "math"), "math"),
+  repo(show("library/posix", "library", "posix", "ura install posix. Files, net, process, and time. This package does not compile: core has no Status.", "posix"), "posix"),
+  repo(page("library/graphics", "library", "graphics", "ura install graphics. use \"@/graphics\" opens an SDL2 window. Window::create returns a Promise.", "graphics"), "graphics"),
+  repo(show("library/http", "library", "http", "ura install http. Listen, route, and respond. A trailing block is the handler. This package does not compile: core has no Status.", "http"), "http"),
+  repo(show("library/db", "library", "db", "ura install db. Db::create picks SQLite. This package does not compile: core has no Status and no Strings.", "db"), "db"),
+  repo(show("library/sqlite", "library", "sqlite", "ura install sqlite. Sqlite::open is the driver. App code should use db. This package does not compile: core has no Strings.", "sqlite"), "sqlite"),
+  repo(page("library/vulkan", "library", "vulkan", "ura install vulkan. Vulkan::open returns the first device. name() is the GPU name. Needs the Vulkan library.", "vulkan"), "vulkan"),
+  repo(page("library/opencl", "library", "opencl", "ura install opencl. OpenCL::open needs an OpenCL platform. This machine reports: opencl: no platform.", "opencl"), "opencl"),
+  repo(page("library/cuda", "library", "cuda", "ura install cuda. Cuda::open needs the CUDA library. This machine reports: cuda: library not found.", "cuda"), "cuda"),
+  repo(page("library/gpu", "library", "gpu", "ura install gpu. Gpu::open tries Vulkan, then OpenCL, then CUDA. Here Vulkan answers first.", "gpu"), "gpu"),
   {
     slug: "language/values",
     kicker: "language",

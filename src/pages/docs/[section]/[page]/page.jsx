@@ -102,6 +102,11 @@ function DocPage(props) {
           <p className="kicker">{item.kicker}</p>
           <h1>{item.title}</h1>
           <p>{item.text}</p>
+          <ura-if cond={!!item.github}>
+            <p className="repo-link">
+              <a href={item.github}>{(item.github || "").replace("https://", "")}</a>
+            </p>
+          </ura-if>
           <ura-if cond={slug === "start/install"}>
             <InstallBox />
           </ura-if>
