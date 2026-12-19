@@ -607,7 +607,12 @@ img { max-width: 100%; height: auto; }
 .grid-3 {
   display: grid;
   gap: 1rem;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: 1fr;
+}
+@media (min-width: 720px) {
+  .grid-3 {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }
 .lib-list {
   list-style: none;

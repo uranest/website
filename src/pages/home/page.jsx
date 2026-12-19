@@ -25,7 +25,7 @@ function Home() {
           <code>ura install http</code>
           <button type="button" className="btn copy-btn" onclick={copyHttp}>{copied() ? "Copied" : "Copy"}</button>
         </div>
-        <p className="lede eco-lede">Pac-Man is one of the demos.</p>
+        <p className="lede eco-lede">Pac-Man, snake, and tetris are some of the demos.</p>
         <div className="grid-3">
           <a className="pane eco-card" href="https://github.com/uranest/donut">
             <strong>donut</strong>
@@ -41,6 +41,16 @@ function Home() {
             <strong>pacman</strong>
             <p>Maze chase in Ura.</p>
             <video src={withBase("/assets/pacman.mp4")} autoplay muted loop playsinline></video>
+          </a>
+          <a className="pane eco-card" href="https://github.com/uranest/snake">
+            <strong>snake</strong>
+            <p>Grid snake in Ura.</p>
+            <video src={withBase("/assets/snake.mp4")} autoplay muted loop playsinline></video>
+          </a>
+          <a className="pane eco-card" href="https://github.com/uranest/tetris">
+            <strong>tetris</strong>
+            <p>Falling blocks in Ura.</p>
+            <video src={withBase("/assets/tetris.mp4")} autoplay muted loop playsinline></video>
           </a>
         </div>
       </section>
