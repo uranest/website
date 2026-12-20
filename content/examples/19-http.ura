@@ -10,4 +10,3 @@ fn main():
     match app.listen(8080):  // start the server
         case fail(e):
             io::err(e.chars())
-        case ok(_):

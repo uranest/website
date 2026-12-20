@@ -9,7 +9,6 @@ fn open() Db:
         case fail(e):
             io::err(e.chars())
         case pending():
-        case ok(_):
 
     return db
 
@@ -20,7 +19,6 @@ fn boot():
         case fail(e):
             io::err(e.chars())
         case pending():
-        case ok(_):
 
     match db.execute({
         cmd: "create",
@@ -30,7 +28,6 @@ fn boot():
         case fail(e):
             io::err(e.chars())
         case pending():
-        case ok(_):
 
     db.shutdown()
 
@@ -77,7 +74,6 @@ fn add(req &Request) Response:
         case pending():
             db.shutdown()
             return Response::status(HttpStatus::internalError).text("pending\n")
-        case ok(_):
 
     db.shutdown()
     return Response::status(HttpStatus::created).text($"saved {title}\n")

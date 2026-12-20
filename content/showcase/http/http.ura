@@ -14,7 +14,6 @@ match api.db.connect(":memory:"):
     case fail(e):
         io::err(e.chars())
     case pending():
-    case ok(_):
 
 query({
     cmd: "create",

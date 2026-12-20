@@ -71,7 +71,6 @@ fn main():
             io::err(e.chars())
         case pending():
             io::err("pending\n")
-        case ok(_):
 
     run(db, {
         cmd: "create",

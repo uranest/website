@@ -6,5 +6,4 @@ fn main():
     match db.connect(":memory:"):
         case fail(why):
             io::err(why.chars())
-        case ok(_):
     db.shutdown()

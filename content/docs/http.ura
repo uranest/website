@@ -9,4 +9,3 @@ fn main():
     match app.listen(8080):
         case fail(why):
             io::err(why.chars())
-        case ok(_):
