@@ -1,7 +1,6 @@
 use "@/core"
 
 fn main():
-    io::info("listening on 8080")
-    io::warn("config missing, using default")
-    io::error("bind failed, retrying")
-    io::out($"{io::CYAN}ready{io::RESET}\n")
+    io::out("listening on 8080\n")
+    io::err("bind failed, retrying\n")
+    io::out($"{io::cyan}ready{io::reset}\n")

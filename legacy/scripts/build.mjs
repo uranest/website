@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { highlightUra, highlightBash, tokensToHtml, escapeHtml } from "../js/highlight.js";
-import { DOC_NAV, DOC_TREE, neighbors } from "../js/docs-nav.js";
-import { PAGES } from "../content/docs-pages.mjs";
+import { highlightUra, highlightBash, tokensToHtml, escapeHtml } from "../../js/highlight.js";
+import { DOC_NAV, DOC_TREE, neighbors } from "../../js/docs-nav.js";
+import { PAGES } from "../../content/docs-pages.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const root = path.resolve(__dirname, "..");
+const root = path.resolve(__dirname, "../..");
 const examplesMeta = JSON.parse(fs.readFileSync(path.join(root, "content/examples.json"), "utf8"));
 
 function rel(fromDepth) {
@@ -223,7 +223,7 @@ function dropHtml(dir) {
   for (const name of fs.readdirSync(dir)) {
     const full = path.join(dir, name);
     if (fs.statSync(full).isDirectory()) {
-      if (name === "node_modules" || name === ".codegraph" || name === "assets") continue;
+      if (name === "node_modules" || name === ".codegraph" || name === "assets" || name === "src" || name === "out" || name === "docker") continue;
       dropHtml(full);
       continue;
     }

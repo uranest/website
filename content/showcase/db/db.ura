@@ -7,9 +7,9 @@ fn main():
 
     match db.connect(":memory:"):
         case fail(e):
-            io::fatal(e.chars())
+            io::err(e.chars())
         case pending():
-            io::fatal("pending", 2)
+            io::err("pending\n")
         case ok(_):
 
     run(db, {

@@ -4,6 +4,6 @@ use "@/sqlite"  // libsqlite3 driver
 fn main():
     match Sqlite::open(":memory:"):
         case fail(why):
-            io::fatal(why.chars())
+            io::err(why.chars())
         case ok(db):
             io::out("sqlite open\n")

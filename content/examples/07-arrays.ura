@@ -5,3 +5,9 @@ fn main():
     io::out($"first: {scores[0]}\n")
     io::out($"last:  {scores[2]}\n")
     io::out($"count: {scores.size()}\n")
+
+    slots Array<i32>  // resize, then write a slot
+    slots.resize(4)
+    slots[1] = 20
+    slots[3] = 40
+    io::out($"slot:  {slots[1]} hole: {slots[2]} size: {slots.size()}\n")

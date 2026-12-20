@@ -6,4 +6,4 @@ fn main():
         case ok(gpu):
             io::out($"{gpu.name()}\n")
         case fail(why):
-            io::fatal($"{why}\n")
+            io::err($"{why}\n")

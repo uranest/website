@@ -3,7 +3,8 @@ use "@/core"
 fn main():
     scores Array<i32> = [10, 20]
     scores.push(30)
-    sum i32 = 0
-    for n in scores:
-        sum += n
-    io::out($"{scores.size()} {sum}\n")
+    slots Array<i32>
+    slots.resize(4)
+    slots[1] = 20
+    slots[3] = 40
+    io::out($"{scores.size()} {slots[1]} {slots[2]} {slots.size()}\n")

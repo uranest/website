@@ -52,7 +52,7 @@
     "slug": "arrays",
     "title": "Arrays",
     "file": "07-arrays",
-    "idea": "Array<T> is a growable list. Index from 0. size() is the length.",
+    "idea": "Array<T> is a growable list. Index from 0. resize makes room, then index writes a slot.",
     "skipRun": false
   },
   {
@@ -108,7 +108,7 @@
     "slug": "maps",
     "title": "Maps",
     "file": "14-maps",
-    "idea": "Map<K, V> stores keys. get returns a Maybe: some or none.",
+    "idea": "Map<K, V> stores keys. put writes a key. get returns a Maybe.",
     "skipRun": false
   },
   {

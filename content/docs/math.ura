@@ -1,6 +1,6 @@
 use "@/core"
-use "@/math"  // libm: sqrt, sin, cos
+use "@/cstd"  // libm: sqrt, sin, cos
 
 fn main():
-    root f64 = math::sqrt(9.0)  // square root
+    root f64 = cstd::sqrt(9.0)  // square root
     io::out($"{root}\n")

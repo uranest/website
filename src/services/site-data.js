@@ -138,6 +138,16 @@ export const PAGES = [
     "lang": "ura"
   },
   {
+    "slug": "language/poly",
+    "kicker": "functions",
+    "title": "Polymorphism",
+    "text": "One name can have several parameter lists. The call picks the fn or method whose params fit. A return type alone cannot overload a name.",
+    "code": "use \"@/core\"\n\nfn show(n i32):  // same name, different params\n    io::out($\"{n}\\n\")\n\nfn show(text String):\n    io::out($\"{text}\\n\")\n\nstruct Box:\n    fn take(n i32):\n        io::out($\"n {n}\\n\")\n\n    fn take(text String):\n        io::out($\"{text}\\n\")\n\nfn main():\n    show(3)\n    show(\"hi\")\n    box Box\n    box.take(4)\n    box.take(\"ok\")\n",
+    "output": "3\nhi\nn 4\nok",
+    "label": "poly.ura",
+    "lang": "ura"
+  },
+  {
     "slug": "language/nested",
     "kicker": "functions",
     "title": "Nested fn",
@@ -171,9 +181,9 @@ export const PAGES = [
     "slug": "language/pack",
     "kicker": "functions",
     "title": "Pack",
-    "text": "fn join(...args) packs mixed extras as Array<Any>. Read arg.type, then cast with arg as T. io::info, io::warn, and io::error print the line.",
-    "code": "use \"@/core\"\n\nfn join(...args) String:  // mixed extras become Array<Any>\n    text String\n    gap bool = False\n    for arg in args:\n        if gap:\n            text.push(' ')\n        gap = True\n        if arg.type == typeof(String):\n            text = text + (arg as String)\n        elif arg.type == typeof(i8[]):\n            text = text + String::create(arg as i8[])\n        elif arg.type == typeof(i32):\n            n i32 = arg as i32\n            text = text + String::create(n)\n        else:\n            text = text + $\"{arg.type}\"\n    return text\n\nfn main():\n    user String = \"ada\"\n    io::info(join(\"login\", user, 200))\n    io::warn(join(\"cache\", \"miss\"))\n    io::error(join(\"db\", \"timeout\"))\n",
-    "output": "[info] login ada 200\n[warn] cache miss\n[error] db timeout",
+    "text": "fn join(...args) packs mixed extras as Array<Any>. Read arg.type, then cast with arg as T. io::out and io::err print the line.",
+    "code": "use \"@/core\"\n\nfn join(...args) String:  // mixed extras become Array<Any>\n    text String\n    gap bool = False\n    for arg in args:\n        if gap:\n            text.push(' ')\n        gap = True\n        if arg.type == typeof(String):\n            text = text + (arg as String)\n        elif arg.type == typeof(i8[]):\n            text = text + String::create(arg as i8[])\n        elif arg.type == typeof(i32):\n            n i32 = arg as i32\n            text = text + String::create(n)\n        else:\n            text = text + $\"{arg.type}\"\n    return text\n\nfn main():\n    user String = \"ada\"\n    io::out($\"{join(\"login\", user, 200)}\\n\")\n    io::out($\"{join(\"cache\", \"miss\")}\\n\")\n    io::err($\"{join(\"db\", \"timeout\")}\\n\")\n",
+    "output": "login ada 200\ncache miss\ndb timeout",
     "label": "pack.ura",
     "lang": "ura"
   },
@@ -242,7 +252,7 @@ export const PAGES = [
     "kicker": "specs",
     "title": "Maybe",
     "text": "Maybe<T> is some(value) or none(). match as a value unwraps it.",
-    "code": "use \"@/core\"\n\nfn main():\n    raw String = \"9090\"\n    given Maybe<String> = Maybe<String>::some(raw)\n    port i32 = match given:\n               case some(text): text.to_int()\n               case none(): 8080\n    io::out($\"{port}\\n\")\n\n    missing Maybe<String> = Maybe<String>::none()\n    fallback i32 = match missing:\n                   case some(text): text.to_int()\n                   case none(): 8080\n    io::out($\"{fallback}\\n\")\n",
+    "code": "use \"@/core\"\n\nfn main():\n    raw String = \"9090\"\n    given Maybe<String> = Maybe<String>::some(raw)\n    port i32 = match given:\n               case some(text): text.toInt()\n               case none(): 8080\n    io::out($\"{port}\\n\")\n\n    missing Maybe<String> = Maybe<String>::none()\n    fallback i32 = match missing:\n                   case some(text): text.toInt()\n                   case none(): 8080\n    io::out($\"{fallback}\\n\")\n",
     "output": "9090\n8080",
     "label": "maybe.ura",
     "lang": "ura"
@@ -393,9 +403,9 @@ export const PAGES = [
     "slug": "language/pool",
     "kicker": "jobs",
     "title": "Pool",
-    "text": "Pool::thread holds thread workers. Pool::process holds process workers. Empty () starts one worker.",
-    "code": "use \"@/core\"\n\nfn main():\n    t Pool = Pool::thread(4)\n    p Pool = Pool::process(3)\n    io::out($\"t={t.size()} p={p.size()}\\n\")\n",
-    "output": "t=4 p=3",
+    "text": "Pool::create(n) starts n worker threads.",
+    "code": "use \"@/core\"\n\nfn main():\n    t Pool = Pool::create(4)\n    io::out($\"t={t.workers}\\n\")\n",
+    "output": "t=4",
     "label": "pool.ura",
     "lang": "ura"
   },
@@ -403,8 +413,8 @@ export const PAGES = [
     "slug": "language/run",
     "kicker": "jobs",
     "title": "@run join",
-    "text": "@run Pool::thread().wait() runs the block as a job. The temp Pool dies at @end and joins.",
-    "code": "use \"@/core\"\n\nfn main():\n    @run Pool::thread(2).wait():\n    io::out(\"one\\n\")\n    @end\n    io::out(\"two\\n\")\n",
+    "text": "@run on a Pool runs the block as a job. wait() joins it.",
+    "code": "use \"@/core\"\n\nfn main():\n    pool Pool = Pool::create(2)\n    @run pool:\n    io::out(\"one\\n\")\n    @end\n    pool.wait()\n    io::out(\"two\\n\")\n",
     "output": "one\ntwo",
     "label": "run.ura",
     "lang": "ura"
@@ -414,7 +424,7 @@ export const PAGES = [
     "kicker": "jobs",
     "title": "@run",
     "text": "@run on a named Pool starts the job. pool.wait() joins it.",
-    "code": "use \"@/core\"\n\nfn main():\n    pool Pool = Pool::thread(2)\n    @run pool:\n    io::out(\"job\\n\")\n    @end\n    pool.wait()\n    io::out(\"done\\n\")\n",
+    "code": "use \"@/core\"\n\nfn main():\n    pool Pool = Pool::create(2)\n    @run pool:\n    io::out(\"job\\n\")\n    @end\n    pool.wait()\n    io::out(\"done\\n\")\n",
     "output": "job\ndone",
     "label": "run-async.ura",
     "lang": "ura"
@@ -422,10 +432,10 @@ export const PAGES = [
   {
     "slug": "language/run-process",
     "kicker": "jobs",
-    "title": "@run process",
-    "text": "Pool::process uses the same @run block as threads. .wait() joins the children.",
-    "code": "use \"@/core\"\n\nfn main():\n    @run Pool::process(2).wait():\n    io::out(\"job\\n\")\n    @end\n    empty Pool = Pool::process()\n    io::out($\"workers={empty.size()}\\n\")\n",
-    "output": "job\nworkers=1",
+    "title": "@run wait",
+    "text": "The same Pool and @run block. wait() joins the workers.",
+    "code": "use \"@/core\"\n\nfn main():\n    pool Pool = Pool::create(2)\n    @run pool:\n    io::out(\"job\\n\")\n    @end\n    pool.wait()\n    io::out($\"workers={pool.workers}\\n\")\n",
+    "output": "job\nworkers=2",
     "label": "run-process.ura",
     "lang": "ura"
   },
@@ -475,9 +485,9 @@ export const PAGES = [
     "slug": "library/array",
     "kicker": "core",
     "title": "Array",
-    "text": "Array<T> grows. Index from 0. size() is the length.",
-    "code": "use \"@/core\"\n\nfn main():\n    scores Array<i32> = [10, 20]\n    scores.push(30)\n    sum i32 = 0\n    for n in scores:\n        sum += n\n    io::out($\"{scores.size()} {sum}\\n\")\n",
-    "output": "3 60",
+    "text": "Array<T> grows. resize makes room, then index writes a slot. A new slot stays 0. size() is the length.",
+    "code": "use \"@/core\"\n\nfn main():\n    scores Array<i32> = [10, 20]\n    scores.push(30)\n    slots Array<i32>\n    slots.resize(4)\n    slots[1] = 20\n    slots[3] = 40\n    io::out($\"{scores.size()} {slots[1]} {slots[2]} {slots.size()}\\n\")\n",
+    "output": "3 20 0 4",
     "label": "array.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/core"
@@ -486,8 +496,8 @@ export const PAGES = [
     "slug": "library/map",
     "kicker": "core",
     "title": "Map",
-    "text": "Map<K, V> stores keys. get returns Maybe<V>.",
-    "code": "use \"@/core\"\n\nfn main():\n    ages Map<String, i32> = Map<String, i32>::create()\n    ages.put(\"ada\", 36)\n    ages.put(\"grace\", 45)\n    got Maybe<i32> = ages.get(\"ada\")\n    n i32 = match got:\n            case some(v): v\n            case none(): 0\n    io::out($\"{n} {ages.size()}\\n\")\n",
+    "text": "Map<K, V> stores keys. put writes a key. get returns Maybe<V>.",
+    "code": "use \"@/core\"\n\nfn main():\n    ages Map<String, i32>\n    ages.put(\"ada\", 36)\n    ages.put(\"grace\", 45)\n    got Maybe<i32> = ages.get(\"ada\")\n    n i32 = match got:\n            case some(v): v\n            case none(): 0\n    io::out($\"{n} {ages.size()}\\n\")\n",
     "output": "36 2",
     "label": "map.ura",
     "lang": "ura",
@@ -519,9 +529,9 @@ export const PAGES = [
     "slug": "library/io",
     "kicker": "core",
     "title": "io",
-    "text": "io::out writes stdout. io::info, warn, error tag stderr. io::fatal prints and exits.",
-    "code": "use \"@/core\"\n\nfn main():\n    io::info(\"listening on 8080\")\n    io::warn(\"config missing, using default\")\n    io::error(\"bind failed, retrying\")\n    io::out($\"{io::CYAN}ready{io::RESET}\\n\")\n",
-    "output": "\u001b[36m[info]\u001b[0m listening on 8080\n\u001b[33m[warn]\u001b[0m config missing, using default\n\u001b[31m[error]\u001b[0m bind failed, retrying\n\u001b[36mready\u001b[0m",
+    "text": "io::out writes stdout. io::err writes stderr. io::cyan and io::reset color a terminal.",
+    "code": "use \"@/core\"\n\nfn main():\n    io::out(\"listening on 8080\\n\")\n    io::err(\"bind failed, retrying\\n\")\n    io::out($\"{io::cyan}ready{io::reset}\\n\")\n",
+    "output": "listening on 8080\nbind failed, retrying\n\u001b[36mready\u001b[0m",
     "label": "io.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/core"
@@ -541,9 +551,9 @@ export const PAGES = [
     "slug": "library/pool",
     "kicker": "core",
     "title": "Pool",
-    "text": "Pool::thread and Pool::process hold workers for @run.",
-    "code": "use \"@/core\"\n\nfn main():\n    t Pool = Pool::thread(4)\n    p Pool = Pool::process(3)\n    io::out($\"t={t.size()} p={p.size()}\\n\")\n",
-    "output": "t=4 p=3",
+    "text": "Pool::create holds worker threads for @run.",
+    "code": "use \"@/core\"\n\nfn main():\n    t Pool = Pool::create(4)\n    io::out($\"t={t.workers}\\n\")\n",
+    "output": "t=4",
     "label": "pool.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/core"
@@ -574,18 +584,18 @@ export const PAGES = [
     "slug": "library/math",
     "kicker": "library",
     "title": "math",
-    "text": "ura install math. libm calls: sqrt, sin, cos, log.",
-    "code": "use \"@/core\"\nuse \"@/math\"  // libm: sqrt, sin, cos\n\nfn main():\n    root f64 = math::sqrt(9.0)  // square root\n    io::out($\"{root}\\n\")\n",
+    "text": "libm lives in cstd. Call cstd::sqrt, cstd::sin, cstd::cos.",
+    "code": "use \"@/core\"\nuse \"@/cstd\"  // libm: sqrt, sin, cos\n\nfn main():\n    root f64 = cstd::sqrt(9.0)  // square root\n    io::out($\"{root}\\n\")\n",
     "label": "math.ura",
     "lang": "ura",
-    "github": "https://github.com/uranest/math"
+    "github": "https://github.com/uranest/cstd"
   },
   {
     "slug": "library/posix",
     "kicker": "library",
     "title": "posix",
     "text": "ura install posix. Files, net, process, and time.",
-    "code": "use \"@/core\"\nuse \"@/posix\"  // files, net, process, time\n\nfn main():\n    // mkdir returns Status\n    match mkdir(\"notes\"):\n        case ok(_):\n            io::out(\"made notes\\n\")\n        case fail(why):\n            io::fatal(why.chars())\n",
+    "code": "use \"@/core\"\nuse \"@/posix\"  // files, net, process, time\n\nfn main():\n    // mkdir returns Status\n    match mkdir(\"notes\"):\n        case ok(_):\n            io::out(\"made notes\\n\")\n        case fail(why):\n            io::err(why.chars())\n",
     "label": "posix.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/posix"
@@ -595,14 +605,14 @@ export const PAGES = [
     "kicker": "library",
     "title": "graphics",
     "text": "ura install graphics. use \"@/graphics\" opens a 320x200 window. LEFT and RIGHT move the paddle. The ball bounces on the walls and the paddle. ESC closes.",
-    "code": "use \"@/core\"\nuse \"@/graphics\"\nuse \"./shapes\"\nuse \"./draw\"\nuse \"./play\"\n\nfn main():\n    match Window::create(\"catch\", 320, 200):\n        case fail(why):\n            io::error(why)\n            io::fatal($\"{why}\\n\")\n        case ok(w):\n            p Array<Color>\n            p.resize(64000)\n\n            pad Pad = {\n                x: 130,\n                dx: 0\n            }\n            ball Ball\n            reset(&ball)\n\n            e Event\n            bg Color = Color::create(18, 22, 30, 255)\n            pad_c Color = Color::create(70, 200, 110, 255)\n            ball_c Color = Color::create(240, 176, 64, 255)\n            io::info(\"catch\")\n            io::out(\"LEFT RIGHT move, ESC closes\\n\")\n\n            while w.is_open():\n                // input\n                while w.poll(&e):\n                    steer(e, &pad, &w)\n\n                // paddle stays in view\n                pad.x += pad.dx\n                if pad.x < 0:\n                    pad.x = 0\n                if pad.x > 260:\n                    pad.x = 260\n\n                // ball step\n                ball.ax += ball.vx\n                ball.ay += ball.vy\n                bx i32 = ball.ax / 5\n                by i32 = ball.ay / 5\n\n                // walls\n                if bx <= 0:\n                    bx = 0\n                    ball.ax = 0\n                    ball.vx = 12\n                if bx >= 308:\n                    bx = 308\n                    ball.ax = 1540\n                    ball.vx = 0 - 12\n                if by <= 0:\n                    by = 0\n                    ball.ay = 0\n                    ball.vy = 8\n\n                ball_box Box = {\n                    x: bx,\n                    y: by,\n                    w: 12,\n                    h: 12\n                }\n                pad_box Box = {\n                    x: pad.x,\n                    y: 186,\n                    w: 60,\n                    h: 10\n                }\n\n                // paddle bounce\n                if ball.vy > 0:\n                    touching bool = hit(ball_box, pad_box)\n                    if touching:\n                        io::info(\"hit\")\n                        ball.vy = 0 - 8\n                        by = 174\n                        ball.ay = 870\n                        ball_box.y = 174\n\n                // miss: reset ball\n                if by >= 200:\n                    io::warn(\"miss\")\n                    reset(&ball)\n\n                // draw\n                fill(&p, { x: 0, y: 0, w: 320, h: 200 }, bg)\n                fill(&p, pad_box, pad_c)\n                fill(&p, ball_box, ball_c)\n                w.draw(&p)\n                w.present()\n                SDL2::SDL_Delay(16)\n            io::out(\"closed\\n\")\n",
+    "code": "use \"@/core\"\nuse \"@/graphics\"\nuse \"./shapes\"\nuse \"./draw\"\nuse \"./play\"\n\nfn main():\n    match Window::create(\"catch\", 320, 200):\n        case fail(why):\n            io::err($\"{why}\\n\")\n        case ok(w):\n            p Array<Color>\n            p.resize(64000)\n\n            pad Pad = {\n                x: 130,\n                dx: 0\n            }\n            ball Ball\n            reset(&ball)\n\n            e Event\n            bg Color = Color::create(18, 22, 30, 255)\n            pad_c Color = Color::create(70, 200, 110, 255)\n            ball_c Color = Color::create(240, 176, 64, 255)\n            io::out(\"catch\\n\")\n            io::out(\"LEFT RIGHT move, ESC closes\\n\")\n\n            while w.is_open():\n                // input\n                while w.poll(&e):\n                    steer(e, &pad, &w)\n\n                // paddle stays in view\n                pad.x += pad.dx\n                if pad.x < 0:\n                    pad.x = 0\n                if pad.x > 260:\n                    pad.x = 260\n\n                // ball step\n                ball.ax += ball.vx\n                ball.ay += ball.vy\n                bx i32 = ball.ax / 5\n                by i32 = ball.ay / 5\n\n                // walls\n                if bx <= 0:\n                    bx = 0\n                    ball.ax = 0\n                    ball.vx = 12\n                if bx >= 308:\n                    bx = 308\n                    ball.ax = 1540\n                    ball.vx = 0 - 12\n                if by <= 0:\n                    by = 0\n                    ball.ay = 0\n                    ball.vy = 8\n\n                ball_box Box = {\n                    x: bx,\n                    y: by,\n                    w: 12,\n                    h: 12\n                }\n                pad_box Box = {\n                    x: pad.x,\n                    y: 186,\n                    w: 60,\n                    h: 10\n                }\n\n                // paddle bounce\n                if ball.vy > 0:\n                    touching bool = hit(ball_box, pad_box)\n                    if touching:\n                        io::out(\"hit\\n\")\n                        ball.vy = 0 - 8\n                        by = 174\n                        ball.ay = 870\n                        ball_box.y = 174\n\n                // miss: reset ball\n                if by >= 200:\n                    io::out(\"miss\\n\")\n                    reset(&ball)\n\n                // draw\n                fill(&p, { x: 0, y: 0, w: 320, h: 200 }, bg)\n                fill(&p, pad_box, pad_c)\n                fill(&p, ball_box, ball_c)\n                w.draw(&p)\n                w.present()\n                SDL2::SDL_Delay(16)\n            io::out(\"closed\\n\")\n",
     "output": "",
     "label": "graphics.ura",
     "lang": "ura",
     "files": [
       {
         "file": "graphics.ura",
-        "code": "use \"@/core\"\nuse \"@/graphics\"\nuse \"./shapes\"\nuse \"./draw\"\nuse \"./play\"\n\nfn main():\n    match Window::create(\"catch\", 320, 200):\n        case fail(why):\n            io::error(why)\n            io::fatal($\"{why}\\n\")\n        case ok(w):\n            p Array<Color>\n            p.resize(64000)\n\n            pad Pad = {\n                x: 130,\n                dx: 0\n            }\n            ball Ball\n            reset(&ball)\n\n            e Event\n            bg Color = Color::create(18, 22, 30, 255)\n            pad_c Color = Color::create(70, 200, 110, 255)\n            ball_c Color = Color::create(240, 176, 64, 255)\n            io::info(\"catch\")\n            io::out(\"LEFT RIGHT move, ESC closes\\n\")\n\n            while w.is_open():\n                // input\n                while w.poll(&e):\n                    steer(e, &pad, &w)\n\n                // paddle stays in view\n                pad.x += pad.dx\n                if pad.x < 0:\n                    pad.x = 0\n                if pad.x > 260:\n                    pad.x = 260\n\n                // ball step\n                ball.ax += ball.vx\n                ball.ay += ball.vy\n                bx i32 = ball.ax / 5\n                by i32 = ball.ay / 5\n\n                // walls\n                if bx <= 0:\n                    bx = 0\n                    ball.ax = 0\n                    ball.vx = 12\n                if bx >= 308:\n                    bx = 308\n                    ball.ax = 1540\n                    ball.vx = 0 - 12\n                if by <= 0:\n                    by = 0\n                    ball.ay = 0\n                    ball.vy = 8\n\n                ball_box Box = {\n                    x: bx,\n                    y: by,\n                    w: 12,\n                    h: 12\n                }\n                pad_box Box = {\n                    x: pad.x,\n                    y: 186,\n                    w: 60,\n                    h: 10\n                }\n\n                // paddle bounce\n                if ball.vy > 0:\n                    touching bool = hit(ball_box, pad_box)\n                    if touching:\n                        io::info(\"hit\")\n                        ball.vy = 0 - 8\n                        by = 174\n                        ball.ay = 870\n                        ball_box.y = 174\n\n                // miss: reset ball\n                if by >= 200:\n                    io::warn(\"miss\")\n                    reset(&ball)\n\n                // draw\n                fill(&p, { x: 0, y: 0, w: 320, h: 200 }, bg)\n                fill(&p, pad_box, pad_c)\n                fill(&p, ball_box, ball_c)\n                w.draw(&p)\n                w.present()\n                SDL2::SDL_Delay(16)\n            io::out(\"closed\\n\")\n"
+        "code": "use \"@/core\"\nuse \"@/graphics\"\nuse \"./shapes\"\nuse \"./draw\"\nuse \"./play\"\n\nfn main():\n    match Window::create(\"catch\", 320, 200):\n        case fail(why):\n            io::err($\"{why}\\n\")\n        case ok(w):\n            p Array<Color>\n            p.resize(64000)\n\n            pad Pad = {\n                x: 130,\n                dx: 0\n            }\n            ball Ball\n            reset(&ball)\n\n            e Event\n            bg Color = Color::create(18, 22, 30, 255)\n            pad_c Color = Color::create(70, 200, 110, 255)\n            ball_c Color = Color::create(240, 176, 64, 255)\n            io::out(\"catch\\n\")\n            io::out(\"LEFT RIGHT move, ESC closes\\n\")\n\n            while w.is_open():\n                // input\n                while w.poll(&e):\n                    steer(e, &pad, &w)\n\n                // paddle stays in view\n                pad.x += pad.dx\n                if pad.x < 0:\n                    pad.x = 0\n                if pad.x > 260:\n                    pad.x = 260\n\n                // ball step\n                ball.ax += ball.vx\n                ball.ay += ball.vy\n                bx i32 = ball.ax / 5\n                by i32 = ball.ay / 5\n\n                // walls\n                if bx <= 0:\n                    bx = 0\n                    ball.ax = 0\n                    ball.vx = 12\n                if bx >= 308:\n                    bx = 308\n                    ball.ax = 1540\n                    ball.vx = 0 - 12\n                if by <= 0:\n                    by = 0\n                    ball.ay = 0\n                    ball.vy = 8\n\n                ball_box Box = {\n                    x: bx,\n                    y: by,\n                    w: 12,\n                    h: 12\n                }\n                pad_box Box = {\n                    x: pad.x,\n                    y: 186,\n                    w: 60,\n                    h: 10\n                }\n\n                // paddle bounce\n                if ball.vy > 0:\n                    touching bool = hit(ball_box, pad_box)\n                    if touching:\n                        io::out(\"hit\\n\")\n                        ball.vy = 0 - 8\n                        by = 174\n                        ball.ay = 870\n                        ball_box.y = 174\n\n                // miss: reset ball\n                if by >= 200:\n                    io::out(\"miss\\n\")\n                    reset(&ball)\n\n                // draw\n                fill(&p, { x: 0, y: 0, w: 320, h: 200 }, bg)\n                fill(&p, pad_box, pad_c)\n                fill(&p, ball_box, ball_c)\n                w.draw(&p)\n                w.present()\n                SDL2::SDL_Delay(16)\n            io::out(\"closed\\n\")\n"
       },
       {
         "file": "shapes.ura",
@@ -624,7 +634,7 @@ export const PAGES = [
     "kicker": "library",
     "title": "http",
     "text": "ura install http. Listen, route, and respond. A trailing block is the handler.",
-    "code": "use \"@/core\"\nuse \"@/http\"\n\nfn main():\n    app Http\n    // trailing block handles GET /\n    app.get(\"/\", req &Request) Response:\n        return Response::status(200).text(\"hi\")\n    match app.listen(8080):\n        case fail(why):\n            io::fatal(why.chars())\n        case ok(_):\n",
+    "code": "use \"@/core\"\nuse \"@/http\"\n\nfn main():\n    app Http\n    // trailing block handles GET /\n    app.get(\"/\", req &Request) Response:\n        return Response::status(HttpStatus::ok).text(\"hi\")\n    match app.listen(8080):\n        case fail(why):\n            io::err(why.chars())\n        case ok(_):\n",
     "label": "http.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/http"
@@ -634,7 +644,7 @@ export const PAGES = [
     "kicker": "library",
     "title": "db",
     "text": "ura install db. Db::create picks SQLite.",
-    "code": "use \"@/core\"\nuse \"@/db\"  // query facade, SQLite today\n\nfn main():\n    db Db = Db::create(Driver::SQLITE)\n    match db.connect(\":memory:\"):\n        case fail(why):\n            io::fatal(why.chars())\n        case ok(_):\n    db.shutdown()\n",
+    "code": "use \"@/core\"\nuse \"@/db\"  // query facade, SQLite today\n\nfn main():\n    db Db = Db::create(Driver::SQLITE)\n    match db.connect(\":memory:\"):\n        case fail(why):\n            io::err(why.chars())\n        case ok(_):\n    db.shutdown()\n",
     "label": "db.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/db"
@@ -644,7 +654,7 @@ export const PAGES = [
     "kicker": "library",
     "title": "sqlite",
     "text": "ura install sqlite. Sqlite::open is the driver. App code should use db.",
-    "code": "use \"@/core\"\nuse \"@/sqlite\"  // libsqlite3 driver\n\nfn main():\n    match Sqlite::open(\":memory:\"):\n        case fail(why):\n            io::fatal(why.chars())\n        case ok(db):\n            io::out(\"sqlite open\\n\")\n",
+    "code": "use \"@/core\"\nuse \"@/sqlite\"  // libsqlite3 driver\n\nfn main():\n    match Sqlite::open(\":memory:\"):\n        case fail(why):\n            io::err(why.chars())\n        case ok(db):\n            io::out(\"sqlite open\\n\")\n",
     "label": "sqlite.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/sqlite"
@@ -654,7 +664,7 @@ export const PAGES = [
     "kicker": "library",
     "title": "vulkan",
     "text": "ura install vulkan. Vulkan::open returns the first device. name() is the GPU name. Needs the Vulkan library.",
-    "code": "use \"@/core\"\nuse \"@/vulkan\"\n\nfn main():\n    match Vulkan::open():  // first Vulkan device\n        case ok(gpu):\n            io::out($\"{gpu.name()}\\n\")\n        case fail(why):\n            io::fatal($\"{why}\\n\")\n",
+    "code": "use \"@/core\"\nuse \"@/vulkan\"\n\nfn main():\n    match Vulkan::open():  // first Vulkan device\n        case ok(gpu):\n            io::out($\"{gpu.name()}\\n\")\n        case fail(why):\n            io::err($\"{why}\\n\")\n",
     "output": "AMD Radeon RX 6500 (RADV NAVI24)",
     "label": "vulkan.ura",
     "lang": "ura",
@@ -665,7 +675,7 @@ export const PAGES = [
     "kicker": "library",
     "title": "opencl",
     "text": "ura install opencl. OpenCL::open needs an OpenCL platform. This machine reports: opencl: no platform.",
-    "code": "use \"@/core\"\nuse \"@/opencl\"\n\nfn main():\n    match OpenCL::open():  // needs an OpenCL platform\n        case ok(gpu):\n            io::out($\"{gpu.name()}\\n\")\n        case fail(why):\n            io::fatal($\"{why}\\n\")\n",
+    "code": "use \"@/core\"\nuse \"@/opencl\"\n\nfn main():\n    match OpenCL::open():  // needs an OpenCL platform\n        case ok(gpu):\n            io::out($\"{gpu.name()}\\n\")\n        case fail(why):\n            io::err($\"{why}\\n\")\n",
     "output": "opencl: no platform",
     "label": "opencl.ura",
     "lang": "ura",
@@ -676,7 +686,7 @@ export const PAGES = [
     "kicker": "library",
     "title": "cuda",
     "text": "ura install cuda. Cuda::open needs the CUDA library. This machine reports: cuda: library not found.",
-    "code": "use \"@/core\"\nuse \"@/cuda\"\n\nfn main():\n    match Cuda::open():  // needs the CUDA library\n        case ok(gpu):\n            io::out($\"{gpu.name()}\\n\")\n        case fail(why):\n            io::fatal($\"{why}\\n\")\n",
+    "code": "use \"@/core\"\nuse \"@/cuda\"\n\nfn main():\n    match Cuda::open():  // needs the CUDA library\n        case ok(gpu):\n            io::out($\"{gpu.name()}\\n\")\n        case fail(why):\n            io::err($\"{why}\\n\")\n",
     "output": "cuda: library not found",
     "label": "cuda.ura",
     "lang": "ura",
@@ -687,7 +697,7 @@ export const PAGES = [
     "kicker": "library",
     "title": "gpu",
     "text": "ura install gpu. Gpu::open tries Vulkan, then OpenCL, then CUDA. Here Vulkan answers first.",
-    "code": "use \"@/core\"\nuse \"@/gpu\"\n\nfn main():\n    // tries Vulkan, then OpenCL, then CUDA\n    match Gpu::open():\n        case ok(gpu):\n            io::out($\"{gpu.name()}\\n\")\n        case fail(why):\n            io::fatal($\"{why}\\n\")\n",
+    "code": "use \"@/core\"\nuse \"@/gpu\"\n\nfn main():\n    // tries Vulkan, then OpenCL, then CUDA\n    match Gpu::open():\n        case ok(gpu):\n            io::out($\"{gpu.name()}\\n\")\n        case fail(why):\n            io::err($\"{why}\\n\")\n",
     "output": "AMD Radeon RX 6500 (RADV NAVI24)",
     "label": "gpu.ura",
     "lang": "ura",
@@ -709,7 +719,7 @@ export const PAGES = [
     "slug": "language/functions",
     "kicker": "language",
     "title": "Functions",
-    "text": "A function names its work. Nested functions, function values, trailing handlers, and ...args packs belong here."
+    "text": "A function names its work. Polymorphism, nested functions, function values, trailing handlers, and ...args packs belong here."
   },
   {
     "slug": "language/structs",
@@ -751,7 +761,7 @@ export const PAGES = [
     "slug": "language/jobs",
     "kicker": "language",
     "title": "Jobs",
-    "text": "One Pool for threads and processes. @run puts a block on that Pool. Pool::thread is threads. Pool::process is processes. .wait() joins."
+    "text": "Pool::create starts worker threads. @run puts a block on that Pool. wait() joins."
   },
   {
     "slug": "language/macros",
@@ -872,7 +882,7 @@ export const PROGRAMS = [
     "files": [
       {
         "file": "db.ura",
-        "code": "use \"@/core\"\nuse \"@/db\"\nuse \"./books\"\n\nfn main():\n    db Db = Db::create(Driver::SQLITE)\n\n    match db.connect(\":memory:\"):\n        case fail(e):\n            io::fatal(e.chars())\n        case pending():\n            io::fatal(\"pending\", 2)\n        case ok(_):\n\n    run(db, {\n        cmd: \"create\",\n        table: \"books\",\n        body: \"id integer primary key, title text, copies integer\"\n    })\n\n    titles Array<i8[]> = [\n        \"Dune\",\n        \"Neuromancer\",\n        \"The Left Hand of Darkness\",\n        \"Snow Crash\",\n        \"Hyperion\",\n        \"Foundation\",\n        \"Kindred\",\n        \"Blindsight\"\n    ]\n    copies Array<i32> = [3, 1, 2, 5, 2, 4, 1, 3]\n\n    i i32 = 0\n    while i < titles.size():\n        add(db, titles[i], copies[i])\n        i += 1\n\n    show(\"catalog\", list(db, \"\", \"id\"))\n\n    patch(db, \"copies = copies + 2\", \"title = 'Dune'\")\n    patch(db, \"copies = 0\", \"title = 'Kindred'\")\n\n    run(db, {\n        cmd: \"delete\",\n        table: \"books\",\n        where: \"copies = 0\"\n    })\n\n    add(db, \"Ancillary Justice\", 2)\n    add(db, \"The Dispossessed\", 6)\n\n    show(\"after stock edits\", list(db, \"\", \"title\"))\n    show(\"low stock\", list(db, \"copies < 3\", \"copies\"))\n\n    db.shutdown()\n"
+        "code": "use \"@/core\"\nuse \"@/db\"\nuse \"./books\"\n\nfn main():\n    db Db = Db::create(Driver::SQLITE)\n\n    match db.connect(\":memory:\"):\n        case fail(e):\n            io::err(e.chars())\n        case pending():\n            io::err(\"pending\\n\")\n        case ok(_):\n\n    run(db, {\n        cmd: \"create\",\n        table: \"books\",\n        body: \"id integer primary key, title text, copies integer\"\n    })\n\n    titles Array<i8[]> = [\n        \"Dune\",\n        \"Neuromancer\",\n        \"The Left Hand of Darkness\",\n        \"Snow Crash\",\n        \"Hyperion\",\n        \"Foundation\",\n        \"Kindred\",\n        \"Blindsight\"\n    ]\n    copies Array<i32> = [3, 1, 2, 5, 2, 4, 1, 3]\n\n    i i32 = 0\n    while i < titles.size():\n        add(db, titles[i], copies[i])\n        i += 1\n\n    show(\"catalog\", list(db, \"\", \"id\"))\n\n    patch(db, \"copies = copies + 2\", \"title = 'Dune'\")\n    patch(db, \"copies = 0\", \"title = 'Kindred'\")\n\n    run(db, {\n        cmd: \"delete\",\n        table: \"books\",\n        where: \"copies = 0\"\n    })\n\n    add(db, \"Ancillary Justice\", 2)\n    add(db, \"The Dispossessed\", 6)\n\n    show(\"after stock edits\", list(db, \"\", \"title\"))\n    show(\"low stock\", list(db, \"copies < 3\", \"copies\"))\n\n    db.shutdown()\n"
       },
       {
         "file": "books.ura",
@@ -886,19 +896,19 @@ export const PROGRAMS = [
     "files": [
       {
         "file": "http.ura",
-        "code": "use \"@/core\"\nuse \"@/db\"\nuse \"@/http\"\nuse \"./api\"\nuse \"./notes\"\nuse \"./write\"\n\n// no fn main: top-level code is the program, like Python.\n// ura adds main for you.\n\napi.db = Db::create(Driver::SQLITE)\n\nmatch api.db.connect(\":memory:\"):\n    case fail(e):\n        io::err(e.chars())\n    case pending():\n    case ok(_):\n\nquery({\n    cmd: \"create\",\n    table: \"notes\",\n    body: \"id integer primary key, title text, tag text\"\n})\n\napi.docs.get(\"/\", req &Request) Response:\n    return Response::status(200).html(\"<h1>notes api</h1>\")\napi.docs.get(\"/docs\", req &Request) Response:\n    text String = \"GET /notes\\n\"\n                  \"POST /notes\\n\"\n                  \"PUT /notes\\n\"\n                  \"DELETE /notes\"\n    return Response::status(200).text(text)\napi.app.mount(api.docs)\n\napi.app.get(\"/health\", health)\napi.app.get(\"/notes\", list)\napi.app.post(\"/notes\", add)\napi.app.put(\"/notes\", edit)\napi.app.delete(\"/notes\", drop)\n\ncalls Array<Call> = [\n    [\"GET\", \"/\", \"\"],\n    [\"GET\", \"/docs\", \"\"],\n    [\"GET\", \"/health\", \"\"],\n    [\"POST\", \"/notes\", \"Dune|sf\"],\n    [\"POST\", \"/notes\", \"Neuromancer|sf\"],\n    [\"POST\", \"/notes\", \"Kindred|lit\"],\n    [\"POST\", \"/notes\", \"Snow Crash|sf\"],\n    [\"POST\", \"/notes\", \"The Dispossessed|sf\"],\n    [\"GET\", \"/notes\", \"\"],\n    [\"PUT\", \"/notes\", \"Dune|classic\"],\n    [\"DELETE\", \"/notes\", \"Kindred\"],\n    [\"GET\", \"/notes\", \"\"],\n    [\"GET\", \"/missing\", \"\"],\n    [\"POST\", \"/health\", \"\"]\n]\n\nfor call in calls:\n    api.hit(call[0], call[1], call[2])\n\napi.db.shutdown()\n\n// live: api.app.listen(8080)\n"
+        "code": "use \"@/core\"\nuse \"@/db\"\nuse \"@/http\"\nuse \"./api\"\nuse \"./notes\"\nuse \"./write\"\n\n// no fn main: top-level code is the program, like Python.\n// ura adds main for you.\n\napi.db = Db::create(Driver::SQLITE)\n\nmatch api.db.connect(\":memory:\"):\n    case fail(e):\n        io::err(e.chars())\n    case pending():\n    case ok(_):\n\nquery({\n    cmd: \"create\",\n    table: \"notes\",\n    body: \"id integer primary key, title text, tag text\"\n})\n\napi.docs.get(\"/\", req &Request) Response:\n    return Response::status(HttpStatus::ok).html(\"<h1>notes api</h1>\")\napi.docs.get(\"/docs\", req &Request) Response:\n    text String = \"GET /notes\\n\"\n                  \"POST /notes\\n\"\n                  \"PUT /notes\\n\"\n                  \"DELETE /notes\"\n    return Response::status(HttpStatus::ok).text(text)\napi.app.mount(api.docs)\n\napi.app.get(\"/health\", health)\napi.app.get(\"/notes\", list)\napi.app.post(\"/notes\", add)\napi.app.put(\"/notes\", edit)\napi.app.delete(\"/notes\", drop)\n\ncalls Array<Call> = [\n    [\"GET\", \"/\", \"\"],\n    [\"GET\", \"/docs\", \"\"],\n    [\"GET\", \"/health\", \"\"],\n    [\"POST\", \"/notes\", \"Dune|sf\"],\n    [\"POST\", \"/notes\", \"Neuromancer|sf\"],\n    [\"POST\", \"/notes\", \"Kindred|lit\"],\n    [\"POST\", \"/notes\", \"Snow Crash|sf\"],\n    [\"POST\", \"/notes\", \"The Dispossessed|sf\"],\n    [\"GET\", \"/notes\", \"\"],\n    [\"PUT\", \"/notes\", \"Dune|classic\"],\n    [\"DELETE\", \"/notes\", \"Kindred\"],\n    [\"GET\", \"/notes\", \"\"],\n    [\"GET\", \"/missing\", \"\"],\n    [\"POST\", \"/health\", \"\"]\n]\n\nfor call in calls:\n    api.hit(call[0], call[1], call[2])\n\napi.db.shutdown()\n\n// live: api.app.listen(8080)\n"
       },
       {
         "file": "api.ura",
-        "code": "use \"@/http\"\n\ntype Call = Array<i8[]>\n\nstruct Api:\n    app  Http\n    docs Http\n    db   Db\n\n    fn miss() Response:\n        return Response::status(404).json(\"{\\\"error\\\":\\\"no route\\\"}\")\n\n    fn hit(method String, path String, body String):\n        sock Socket\n        raw String = $\"{method} {path} HTTP/1.1\\r\\nHost: notes\\r\\n\\r\\n{body}\"\n\n        match Request::parse(raw, sock):\n            case fail(e):\n                io::err(e.chars())\n                return\n            case pending():\n                return\n            case ok(req):\n                at i32 = self.app.find(req.method, req.path)\n                res Response = self.miss()\n\n                if at >= 0:\n                    h Handler = self.app.routes[at].h\n                    res = h(&req)\n\n                io::out($\"{req.method} {req.path}\\n\")\n                io::out($\"  {res.status} {res.mime}\\n\")\n\n                line String\n                i i32 = 0\n                rawb String = res.data\n\n                while i < rawb.size:\n                    if rawb.data[i] == '\\n':\n                        io::out($\"  {line}\\n\")\n                        line = String::create(\"\")\n                    else:\n                        line.push(rawb.data[i])\n                    i += 1\n\n                if line.size > 0:\n                    io::out($\"  {line}\\n\")\n                io::out(\"\\n\")\n\napi Api\n"
+        "code": "use \"@/http\"\n\ntype Call = Array<i8[]>\n\nstruct Api:\n    app  Http\n    docs Http\n    db   Db\n\n    fn miss() Response:\n        return Response::status(HttpStatus::notFound).json(\"{\\\"error\\\":\\\"no route\\\"}\")\n\n    fn hit(method String, path String, body String):\n        sock Socket\n        raw String = $\"{method} {path} HTTP/1.1\\r\\nHost: notes\\r\\n\\r\\n{body}\"\n\n        match Request::parse(raw, sock):\n            case fail(e):\n                io::err(e.chars())\n                return\n            case pending():\n                return\n            case ok(req):\n                at i32 = self.app.find(req.method, req.path)\n                res Response = self.miss()\n\n                if at >= 0:\n                    h Handler = self.app.routes[at].h\n                    res = h(&req)\n\n                io::out($\"{req.method} {req.path}\\n\")\n                io::out($\"  {res.status} {res.mime}\\n\")\n\n                line String\n                i i32 = 0\n                rawb String = res.data\n\n                while i < rawb.size:\n                    if rawb.data[i] == '\\n':\n                        io::out($\"  {line}\\n\")\n                        line = String::create(\"\")\n                    else:\n                        line.push(rawb.data[i])\n                    i += 1\n\n                if line.size > 0:\n                    io::out($\"  {line}\\n\")\n                io::out(\"\\n\")\n\napi Api\n"
       },
       {
         "file": "notes.ura",
-        "code": "use \"@/db\"\nuse \"@/http\"\n\nfn query(q Query) Rows:\n    empty Rows\n\n    match api.db.execute(q):\n        case fail(e):\n            io::err(e.chars())\n            return empty\n        case pending():\n            return empty\n        case ok(rows):\n            return rows\n\nfn title_of(body String) String:\n    cut i32 = body.find(\"|\")\n\n    if cut < 0:\n        return body\n    return body.substr(0, cut)\n\nfn tag_of(body String) String:\n    cut i32 = body.find(\"|\")\n\n    if cut < 0:\n        return String::create(\"misc\")\n    return body.substr(cut + 1, body.size - cut - 1)\n\nfn health(req &Request) Response:\n    return Response::status(200).json(\"{\\\"ok\\\":true}\")\n\nfn list(req &Request) Response:\n    rows Rows = query({\n        cmd: \"select\",\n        table: \"notes\",\n        cols: \"id, title, tag\",\n        order: \"id\"\n    })\n    body String = $\"notes {rows.size()}\\n\"\n\n    for row in rows:\n        body += $\"{row[0]}  {row[1]}  [{row[2]}]\\n\"\n\n    return Response::status(200).text(body)\n"
+        "code": "use \"@/db\"\nuse \"@/http\"\n\nfn query(q Query) Rows:\n    empty Rows\n\n    match api.db.execute(q):\n        case fail(e):\n            io::err(e.chars())\n            return empty\n        case pending():\n            return empty\n        case ok(rows):\n            return rows\n\nfn title_of(body String) String:\n    cut i32 = body.find(\"|\")\n\n    if cut < 0:\n        return body\n    return body.substr(0, cut)\n\nfn tag_of(body String) String:\n    cut i32 = body.find(\"|\")\n\n    if cut < 0:\n        return String::create(\"misc\")\n    return body.substr(cut + 1, body.size - cut - 1)\n\nfn health(req &Request) Response:\n    return Response::status(HttpStatus::ok).json(\"{\\\"ok\\\":true}\")\n\nfn list(req &Request) Response:\n    rows Rows = query({\n        cmd: \"select\",\n        table: \"notes\",\n        cols: \"id, title, tag\",\n        order: \"id\"\n    })\n    body String = $\"notes {rows.size()}\\n\"\n\n    for row in rows:\n        body += $\"{row[0]}  {row[1]}  [{row[2]}]\\n\"\n\n    return Response::status(HttpStatus::ok).text(body)\n"
       },
       {
         "file": "write.ura",
-        "code": "use \"@/db\"\nuse \"@/http\"\n\nfn add(req &Request) Response:\n    title String = title_of(req.body)\n    tag String = tag_of(req.body)\n\n    query({\n        cmd: \"insert\",\n        table: \"notes\",\n        cols: \"title, tag\",\n        values: $\"('{title}', '{tag}')\"\n    })\n\n    return Response::status(201).text($\"saved {title}\\n\")\n\nfn edit(req &Request) Response:\n    title String = title_of(req.body)\n    tag String = tag_of(req.body)\n\n    query({\n        cmd: \"update\",\n        table: \"notes\",\n        set: $\"tag = '{tag}'\",\n        where: $\"title = '{title}'\"\n    })\n\n    return Response::status(200).text($\"tagged {title} {tag}\\n\")\n\nfn drop(req &Request) Response:\n    title String = title_of(req.body)\n\n    query({\n        cmd: \"delete\",\n        table: \"notes\",\n        where: $\"title = '{title}'\"\n    })\n\n    return Response::status(200).text($\"dropped {title}\\n\")\n"
+        "code": "use \"@/db\"\nuse \"@/http\"\n\nfn add(req &Request) Response:\n    title String = title_of(req.body)\n    tag String = tag_of(req.body)\n\n    query({\n        cmd: \"insert\",\n        table: \"notes\",\n        cols: \"title, tag\",\n        values: $\"('{title}', '{tag}')\"\n    })\n\n    return Response::status(HttpStatus::created).text($\"saved {title}\\n\")\n\nfn edit(req &Request) Response:\n    title String = title_of(req.body)\n    tag String = tag_of(req.body)\n\n    query({\n        cmd: \"update\",\n        table: \"notes\",\n        set: $\"tag = '{tag}'\",\n        where: $\"title = '{title}'\"\n    })\n\n    return Response::status(HttpStatus::ok).text($\"tagged {title} {tag}\\n\")\n\nfn drop(req &Request) Response:\n    title String = title_of(req.body)\n\n    query({\n        cmd: \"delete\",\n        table: \"notes\",\n        where: $\"title = '{title}'\"\n    })\n\n    return Response::status(HttpStatus::ok).text($\"dropped {title}\\n\")\n"
       }
     ],
     "output": "GET /\n  200 text/html; charset=utf-8\n  <h1>notes api</h1>\n\nGET /docs\n  200 text/plain; charset=utf-8\n  GET /notes\n  POST /notes\n  PUT /notes\n  DELETE /notes\n\nGET /health\n  200 application/json; charset=utf-8\n  {\"ok\":true}\n\nPOST /notes\n  201 text/plain; charset=utf-8\n  saved Dune\n\nPOST /notes\n  201 text/plain; charset=utf-8\n  saved Neuromancer\n\nPOST /notes\n  201 text/plain; charset=utf-8\n  saved Kindred\n\nPOST /notes\n  201 text/plain; charset=utf-8\n  saved Snow Crash\n\nPOST /notes\n  201 text/plain; charset=utf-8\n  saved The Dispossessed\n\nGET /notes\n  200 text/plain; charset=utf-8\n  notes 5\n  1  Dune  [sf]\n  2  Neuromancer  [sf]\n  3  Kindred  [lit]\n  4  Snow Crash  [sf]\n  5  The Dispossessed  [sf]\n\nPUT /notes\n  200 text/plain; charset=utf-8\n  tagged Dune classic\n\nDELETE /notes\n  200 text/plain; charset=utf-8\n  dropped Kindred\n\nGET /notes\n  200 text/plain; charset=utf-8\n  notes 4\n  1  Dune  [classic]\n  2  Neuromancer  [sf]\n  4  Snow Crash  [sf]\n  5  The Dispossessed  [sf]\n\nGET /missing\n  404 application/json; charset=utf-8\n  {\"error\":\"no route\"}\n\nPOST /health\n  404 application/json; charset=utf-8\n  {\"error\":\"no route\"}\n"

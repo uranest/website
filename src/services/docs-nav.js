@@ -38,6 +38,7 @@ export const DOC_TREE = [
         slug: "language/functions",
         children: [
           { slug: "language/fn", title: "fn" },
+          { slug: "language/poly", title: "Polymorphism" },
           { slug: "language/nested", title: "Nested fn" },
           { slug: "language/fn-values", title: "Fn values" },
           { slug: "language/handlers", title: "Trailing handlers" },
@@ -218,6 +219,7 @@ export const GROUPS = [
     title: "Functions",
     parts: [
       { slug: "language/fn", id: "fn", title: "fn" },
+      { slug: "language/poly", id: "poly", title: "Polymorphism" },
       { slug: "language/nested", id: "nested", title: "Nested fn" },
       { slug: "language/fn-values", id: "fn-values", title: "Fn values" },
       { slug: "language/handlers", id: "handlers", title: "Trailing handlers" },

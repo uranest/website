@@ -1,0 +1,21 @@
+use "@/core"
+
+fn show(n i32):  // same name, different params
+    io::out($"{n}\n")
+
+fn show(text String):
+    io::out($"{text}\n")
+
+struct Box:
+    fn take(n i32):
+        io::out($"n {n}\n")
+
+    fn take(text String):
+        io::out($"{text}\n")
+
+fn main():
+    show(3)
+    show("hi")
+    box Box
+    box.take(4)
+    box.take("ok")

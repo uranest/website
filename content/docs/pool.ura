@@ -1,6 +1,5 @@
 use "@/core"
 
 fn main():
-    t Pool = Pool::thread(4)
-    p Pool = Pool::process(3)
-    io::out($"t={t.size()} p={p.size()}\n")
+    t Pool = Pool::create(4)
+    io::out($"t={t.workers}\n")

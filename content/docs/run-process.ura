@@ -1,8 +1,9 @@
 use "@/core"
 
 fn main():
-    @run Pool::process(2).wait():
+    pool Pool = Pool::create(2)
+    @run pool:
     io::out("job\n")
     @end
-    empty Pool = Pool::process()
-    io::out($"workers={empty.size()}\n")
+    pool.wait()
+    io::out($"workers={pool.workers}\n")

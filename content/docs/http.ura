@@ -5,8 +5,8 @@ fn main():
     app Http
     // trailing block handles GET /
     app.get("/", req &Request) Response:
-        return Response::status(200).text("hi")
+        return Response::status(HttpStatus::ok).text("hi")
     match app.listen(8080):
         case fail(why):
-            io::fatal(why.chars())
+            io::err(why.chars())
         case ok(_):

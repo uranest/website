@@ -5,6 +5,6 @@ fn main():
     db Db = Db::create(Driver::SQLITE)
     match db.connect(":memory:"):
         case fail(why):
-            io::fatal(why.chars())
+            io::err(why.chars())
         case ok(_):
     db.shutdown()

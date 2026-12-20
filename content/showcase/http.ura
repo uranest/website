@@ -13,7 +13,7 @@ struct Api:
     db   Db
 
     fn miss() Response:
-        return Response::status(404).json("{\"error\":\"no route\"}")
+        return Response::status(HttpStatus::notFound).json("{\"error\":\"no route\"}")
 
     fn hit(method String, path String, body String):
         sock Socket
@@ -81,7 +81,7 @@ fn tag_of(body String) String:
     return body.substr(cut + 1, body.size - cut - 1)
 
 fn health(req &Request) Response:
-    return Response::status(200).json("{\"ok\":true}")
+    return Response::status(HttpStatus::ok).json("{\"ok\":true}")
 
 fn list(req &Request) Response:
     rows Rows = query({
@@ -95,7 +95,7 @@ fn list(req &Request) Response:
     for row in rows:
         body += $"{row[0]}  {row[1]}  [{row[2]}]\n"
 
-    return Response::status(200).text(body)
+    return Response::status(HttpStatus::ok).text(body)
 
 fn add(req &Request) Response:
     title String = title_of(req.body)
@@ -108,7 +108,7 @@ fn add(req &Request) Response:
         values: $"('{title}', '{tag}')"
     })
 
-    return Response::status(201).text($"saved {title}\n")
+    return Response::status(HttpStatus::created).text($"saved {title}\n")
 
 fn edit(req &Request) Response:
     title String = title_of(req.body)
@@ -121,7 +121,7 @@ fn edit(req &Request) Response:
         where: $"title = '{title}'"
     })
 
-    return Response::status(200).text($"tagged {title} {tag}\n")
+    return Response::status(HttpStatus::ok).text($"tagged {title} {tag}\n")
 
 fn drop(req &Request) Response:
     title String = title_of(req.body)
@@ -132,7 +132,7 @@ fn drop(req &Request) Response:
         where: $"title = '{title}'"
     })
 
-    return Response::status(200).text($"dropped {title}\n")
+    return Response::status(HttpStatus::ok).text($"dropped {title}\n")
 
 api.db = Db::create(Driver::SQLITE)
 
@@ -149,13 +149,13 @@ query({
 })
 
 api.docs.get("/", req &Request) Response:
-    return Response::status(200).html("<h1>notes api</h1>")
+    return Response::status(HttpStatus::ok).html("<h1>notes api</h1>")
 api.docs.get("/docs", req &Request) Response:
     text String = "GET /notes\n"
                   "POST /notes\n"
                   "PUT /notes\n"
                   "DELETE /notes"
-    return Response::status(200).text(text)
+    return Response::status(HttpStatus::ok).text(text)
 api.app.mount(api.docs)
 
 api.app.get("/health", health)

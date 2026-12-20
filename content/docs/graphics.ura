@@ -7,8 +7,7 @@ use "./play"
 fn main():
     match Window::create("catch", 320, 200):
         case fail(why):
-            io::error(why)
-            io::fatal($"{why}\n")
+            io::err($"{why}\n")
         case ok(w):
             p Array<Color>
             p.resize(64000)
@@ -24,7 +23,7 @@ fn main():
             bg Color = Color::create(18, 22, 30, 255)
             pad_c Color = Color::create(70, 200, 110, 255)
             ball_c Color = Color::create(240, 176, 64, 255)
-            io::info("catch")
+            io::out("catch\n")
             io::out("LEFT RIGHT move, ESC closes\n")
 
             while w.is_open():
@@ -76,7 +75,7 @@ fn main():
                 if ball.vy > 0:
                     touching bool = hit(ball_box, pad_box)
                     if touching:
-                        io::info("hit")
+                        io::out("hit\n")
                         ball.vy = 0 - 8
                         by = 174
                         ball.ay = 870
@@ -84,7 +83,7 @@ fn main():
 
                 // miss: reset ball
                 if by >= 200:
-                    io::warn("miss")
+                    io::out("miss\n")
                     reset(&ball)
 
                 // draw

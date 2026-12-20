@@ -4,14 +4,15 @@ import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const root = path.resolve(__dirname, "..");
+const root = path.resolve(__dirname, "../..");
 const meta = JSON.parse(fs.readFileSync(path.join(root, "content/examples.json"), "utf8"));
 
 function findUra() {
   if (process.env.URA) return process.env.URA;
   const candidates = [
-    path.resolve(root, "../ura-lang/bin/ura"),
-    path.resolve(root, "../ura/bin/ura"),
+    path.resolve(root, "../../bin/ura"),
+    path.resolve(root, "../../../bin/ura"),
+    path.join(process.env.HOME || "", ".local/bin/ura"),
   ];
   return candidates.find((p) => fs.existsSync(p));
 }

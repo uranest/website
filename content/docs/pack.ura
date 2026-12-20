@@ -20,6 +20,6 @@ fn join(...args) String:  // mixed extras become Array<Any>
 
 fn main():
     user String = "ada"
-    io::info(join("login", user, 200))
-    io::warn(join("cache", "miss"))
-    io::error(join("db", "timeout"))
+    io::out($"{join("login", user, 200)}\n")
+    io::out($"{join("cache", "miss")}\n")
+    io::err($"{join("db", "timeout")}\n")

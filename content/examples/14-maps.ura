@@ -1,7 +1,7 @@
 use "@/core"
 
 fn main():
-    ports Map<String, i32> = Map::create()  // keys -> values
+    ports Map<String, i32>
     ports.put("http", 80)
     ports.put("https", 443)
 

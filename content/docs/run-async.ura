@@ -1,7 +1,7 @@
 use "@/core"
 
 fn main():
-    pool Pool = Pool::thread(2)
+    pool Pool = Pool::create(2)
     @run pool:
     io::out("job\n")
     @end

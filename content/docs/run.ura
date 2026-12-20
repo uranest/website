@@ -1,7 +1,9 @@
 use "@/core"
 
 fn main():
-    @run Pool::thread(2).wait():
+    pool Pool = Pool::create(2)
+    @run pool:
     io::out("one\n")
     @end
+    pool.wait()
     io::out("two\n")

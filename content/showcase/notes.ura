@@ -46,17 +46,17 @@ fn list(req &Request) Response:
     }):
         case fail(e):
             db.shutdown()
-            return Response::status(500).text(e)
+            return Response::status(HttpStatus::internalError).text(e)
         case pending():
             db.shutdown()
-            return Response::status(500).text("pending\n")
+            return Response::status(HttpStatus::internalError).text("pending\n")
         case ok(rows):
             body += $"notes {rows.size()}\n"
             for row in rows:
                 body += $"{row[0]}  {row[1]}  [{row[2]}]\n"
 
     db.shutdown()
-    return Response::status(200).text(body)
+    return Response::status(HttpStatus::ok).text(body)
 
 fn add(req &Request) Response:
     db Db = open()
@@ -73,20 +73,20 @@ fn add(req &Request) Response:
     match db.exec(sql):
         case fail(e):
             db.shutdown()
-            return Response::status(500).text(e)
+            return Response::status(HttpStatus::internalError).text(e)
         case pending():
             db.shutdown()
-            return Response::status(500).text("pending\n")
+            return Response::status(HttpStatus::internalError).text("pending\n")
         case ok(_):
 
     db.shutdown()
-    return Response::status(201).text($"saved {title}\n")
+    return Response::status(HttpStatus::created).text($"saved {title}\n")
 
 fn health(req &Request) Response:
-    return Response::status(200).json("{\"ok\":true}\n")
+    return Response::status(HttpStatus::ok).json("{\"ok\":true}\n")
 
 fn miss() Response:
-    return Response::status(404).text("no route\n")
+    return Response::status(HttpStatus::notFound).text("no route\n")
 
 fn hit(app &Http, method String, path String, body String):
     sock Socket

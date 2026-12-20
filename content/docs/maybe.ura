@@ -4,12 +4,12 @@ fn main():
     raw String = "9090"
     given Maybe<String> = Maybe<String>::some(raw)
     port i32 = match given:
-               case some(text): text.to_int()
+               case some(text): text.toInt()
                case none(): 8080
     io::out($"{port}\n")
 
     missing Maybe<String> = Maybe<String>::none()
     fallback i32 = match missing:
-                   case some(text): text.to_int()
+                   case some(text): text.toInt()
                    case none(): 8080
     io::out($"{fallback}\n")
