@@ -1,5 +1,5 @@
 import Ura, { State } from "ura";
-import { highlightUra, tokensToHtml } from "../services/highlight.js";
+import { highlightUra, tokensToHtml } from "@/services/highlight.js";
 
 const TABS = [
   { id: "if", label: "If", file: "if.ura" },

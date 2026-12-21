@@ -1,5 +1,5 @@
-import { HighlightStyle, StreamLanguage, Tag, syntaxHighlighting } from "../vendor/codemirror.js";
-import { KEYWORDS, MACROS, TYPES } from "./highlight.js";
+import { HighlightStyle, StreamLanguage, Tag, syntaxHighlighting } from "@/vendor/codemirror.js";
+import { KEYWORDS, MACROS, TYPES } from "@/services/highlight.js";
 
 const tokKw = Tag.define();
 const tokStr = Tag.define();

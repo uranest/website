@@ -7,8 +7,8 @@ import {
   history,
   historyKeymap,
   keymap,
-} from "../vendor/codemirror.js";
-import { bashLanguage, plainLanguage, uraHighlighting, uraLanguage } from "../services/ura-lang.js";
+} from "@/vendor/codemirror.js";
+import { bashLanguage, plainLanguage, uraHighlighting, uraLanguage } from "@/services/ura-lang.js";
 
 function views() {
   return (window.__uraCm ||= new Map());

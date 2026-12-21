@@ -1,9 +1,9 @@
 import Ura, { navigate } from "ura";
-import InstallBox from "../../components/InstallBox.js";
-import PipeGraph from "../../components/PipeGraph.js";
-import HeroStage, { HeroCta } from "../../components/HeroStage.js";
-import LibGallery from "../../components/LibGallery.js";
-import FeatStage from "../../components/FeatStage.js";
+import InstallBox from "@/components/InstallBox.js";
+import PipeGraph from "@/components/PipeGraph.js";
+import HeroStage, { HeroCta } from "@/components/HeroStage.js";
+import LibGallery from "@/components/LibGallery.js";
+import FeatStage from "@/components/FeatStage.js";
 
 function Home() {
   return (

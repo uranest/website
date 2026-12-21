@@ -1,7 +1,7 @@
 import Ura from "ura";
-import Link from "./Link.js";
-import DocSearch from "./DocSearch.js";
-import { canonSlug, sideNav } from "../services/docs-nav.js";
+import Link from "@/components/Link.js";
+import DocSearch from "@/components/DocSearch.js";
+import { canonSlug, sideNav } from "@/services/docs-nav.js";
 
 function hasSlug(items, slug) {
   return (items || []).some((item) => item.slug === slug);

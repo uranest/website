@@ -1,6 +1,6 @@
 import { siteBase } from "ura";
-import { PAGES } from "./site-data.js";
-import { canonSlug } from "./docs-nav.js";
+import { PAGES } from "@/services/site-data.js";
+import { canonSlug } from "@/services/docs-nav.js";
 
 const HOME =
   "Ura is a compiled, statically typed language. Indentation instead of braces. Machine code through LLVM 12.";

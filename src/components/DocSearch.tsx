@@ -1,5 +1,5 @@
 import Ura, { State, navigate } from "ura";
-import { DOC_NAV } from "../services/docs-nav.js";
+import { DOC_NAV } from "@/services/docs-nav.js";
 
 export default function DocSearch() {
   const [q, setQ] = State("");

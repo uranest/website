@@ -1,5 +1,5 @@
 import Ura from "ura";
-import { tocOf } from "../services/docs-nav.js";
+import { tocOf } from "@/services/docs-nav.js";
 
 function markToc() {
   const links = document.querySelectorAll(".docs-toc a");

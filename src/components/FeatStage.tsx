@@ -1,6 +1,6 @@
 import Ura, { State, navigate } from "ura";
-import { highlightUra } from "../services/highlight.js";
-import { FEATURES, featById, type Feat } from "../services/features.js";
+import { highlightUra } from "@/services/highlight.js";
+import { FEATURES, featById, type Feat } from "@/services/features.js";
 
 function placeRail() {
   const list = document.querySelector(".feat-list");

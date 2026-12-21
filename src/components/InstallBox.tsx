@@ -1,5 +1,5 @@
 import Ura, { State } from "ura";
-import Cmd from "./Cmd.js";
+import Cmd from "@/components/Cmd.js";
 
 const CURL = "curl -fsSL https://raw.githubusercontent.com/uranest/ura/main/install.sh | sh";
 const CURL_WIN = "irm https://raw.githubusercontent.com/uranest/ura/main/install.ps1 | iex";

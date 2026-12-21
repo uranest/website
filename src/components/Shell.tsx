@@ -1,5 +1,5 @@
 import Ura, { State, getCurrentRoute } from "ura";
-import Link from "./Link.js";
+import Link from "@/components/Link.js";
 
 const RAIL = ["hero", "projects", "libraries", "install", "language"];
 

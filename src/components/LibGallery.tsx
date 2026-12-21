@@ -1,6 +1,6 @@
 import Ura, { State, withBase, navigate } from "ura";
-import { highlightUra, tokensToHtml } from "../services/highlight.js";
-import { FILTERS, PROJECTS, libById, libsFor, type Lib } from "../services/libraries.js";
+import { highlightUra, tokensToHtml } from "@/services/highlight.js";
+import { FILTERS, PROJECTS, libById, libsFor, type Lib } from "@/services/libraries.js";
 
 function reduced() {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;

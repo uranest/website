@@ -1,5 +1,5 @@
 import Ura from "ura";
-import Link from "../../components/Link.js";
+import Link from "@/components/Link.js";
 
 function Missing() {
   return (

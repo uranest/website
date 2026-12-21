@@ -1,10 +1,10 @@
 import Ura, { refresh, withBase } from "ura";
-import DocsShell from "../../../../components/DocsShell.js";
-import CodePane from "../../../../components/CodePane.js";
-import InstallBox from "../../../../components/InstallBox.js";
-import Link from "../../../../components/Link.js";
-import { PAGES } from "../../../../services/site-data.js";
-import { LIBS, canonSlug, groupOf, partOf, sectionNeighbors } from "../../../../services/docs-nav.js";
+import DocsShell from "@/components/DocsShell.js";
+import CodePane from "@/components/CodePane.js";
+import InstallBox from "@/components/InstallBox.js";
+import Link from "@/components/Link.js";
+import { PAGES } from "@/services/site-data.js";
+import { LIBS, canonSlug, groupOf, partOf, sectionNeighbors } from "@/services/docs-nav.js";
 
 function sample(item) {
   return (

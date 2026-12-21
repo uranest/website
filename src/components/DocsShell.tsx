@@ -1,8 +1,8 @@
 import Ura, { State } from "ura";
-import Link from "./Link.js";
-import DocsSide from "./DocsSide.js";
-import DocsToc from "./DocsToc.js";
-import { crumbsOf } from "../services/docs-nav.js";
+import Link from "@/components/Link.js";
+import DocsSide from "@/components/DocsSide.js";
+import DocsToc from "@/components/DocsToc.js";
+import { crumbsOf } from "@/services/docs-nav.js";
 
 const NARROW = "(max-width: 959px)";
 

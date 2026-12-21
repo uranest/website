@@ -1,5 +1,5 @@
 import Ura, { State } from "ura";
-import { highlightBash } from "../services/highlight.js";
+import { highlightBash } from "@/services/highlight.js";
 
 export default function Cmd(props) {
   const [copied, setCopied] = State(false);
