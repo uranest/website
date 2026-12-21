@@ -4,9 +4,9 @@ struct Point:
     x i32
     y i32
 
-    pub fn create(x i32, y i32) Point:  // no self
+    pub fn new(x i32, y i32) Point:  // no self
         return {x: x, y: y}
 
 fn main():
-    p Point = Point::create(2, 3)
+    p Point = Point::new(2, 3)
     io::out($"{p.x} {p.y}\n")

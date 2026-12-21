@@ -1,7 +1,7 @@
 use "@/core"
 
 fn main():
-    seen Set<String> = Set<String>::create()
+    seen Set<String> = Set<String>::new()
     seen.add("ada")
     seen.add("ada")
     seen.add("grace")

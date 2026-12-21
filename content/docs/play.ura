@@ -1,5 +1,5 @@
 use "@/core"
-use "@/graphics"
+use "@/graphics/raylib"
 use "./shapes"
 
 // true when two boxes overlap

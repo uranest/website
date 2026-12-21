@@ -2,8 +2,8 @@ use "@/core"
 
 fn main():
     names Array<String>
-    names.push(String::create("ada"))
-    names.push(String::create("grace"))
-    names.push(String::create("linus"))
+    names.push(String::new("ada"))
+    names.push(String::new("grace"))
+    names.push(String::new("linus"))
     for name in names:  // each element
         io::out($"{name.upper()}\n")  // methods live on the value

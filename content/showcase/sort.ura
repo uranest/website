@@ -10,22 +10,16 @@ struct List:
 
     fn sort():
         n i32 = self.items.size()
-        i i32 = 0
-        while i < n:
-            j i32 = 0
-            while j < n - 1 - i:
+        for i in Range::new(0, n):
+            for j in Range::new(0, n - 1 - i):
                 if self.items[j] > self.items[j + 1]:
                     self.swap(j, j + 1)
-                j += 1
-            i += 1
 
     fn show():
-        i i32 = 0
-        while i < self.items.size():
+        for i in Range::new(0, self.items.size()):
             if i > 0:
                 io::out(" ")
             io::out($"{self.items[i]}")
-            i += 1
         io::out("\n")
 
 fn main():

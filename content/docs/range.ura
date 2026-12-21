@@ -2,5 +2,5 @@ use "@/core"
 
 fn main():
     // 1 inclusive, 5 exclusive
-    for i in Range::create(1, 5):
+    for i in Range::new(1, 5):
         io::out($"slot {i}\n")

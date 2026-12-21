@@ -47,8 +47,8 @@ function repo(item, name) {
 const pages = [
   page("start/intro", "start", "Introduction", "Ura is compiled and statically typed. Indentation replaces braces. The compiler is C and emits machine code through LLVM 12. Made by Mohammed Hrima. This website is built with UraJS.", "hello"),
   bash("start/install", "start", "Installation", "The curl line downloads the release binary and adds ~/.local/bin to PATH. Source build needs git, clang, LLVM 12, Lua, and make.", "", "install"),
-  bash("start/projects", "start", "Projects", "ura init writes a project. ura install fetches packages from ura.lock. ura run builds and runs.", "ura init hello && cd hello\nura install\nura run", "project"),
-  page("language/types", "values", "Types", "Built in: i1–i256. Unsigned: u8, u16, u32, u64, u128, u256. Floats: f16, f32, f64, f80, f128. bool, char, unic, void. String, Array, Map, Set, Maybe, Range come from core.", "types"),
+  bash("start/projects", "start", "Projects", "ura init writes a project once. ura install fetches packages from ura.lock. ura run builds and runs. Inside that project, ura init --agent copies AGENTS.md and the other uranest/agent guides. ura install refreshes those files.", "ura init hello && cd hello\nura install\nura run", "project"),
+  page("language/types", "values", "Types", "Built in: i1–i256. Unsigned: u8, u16, u32, u64, u128, u256. Floats: f16, f32, f64, f80, f128. bool, char, unic, void. _ or a thousands space may sit between digits: 1_000 and 1 000 are 1000. String, Array, Map, Set, Maybe, Range come from core. Integer edges are max::i32Type and min::i32Type.", "types"),
   page("language/variables", "values", "Variables", "Declare with a type, then a name. += updates a number in place.", "variables"),
   page("language/casts", "values", "Casts", "as converts a value. Only lossless integer widening is implicit.", "casts"),
   page("language/format", "values", "Format strings", "$\"...\" drops values into text. Use it for logs, scores, and one-line reports. {name} reads a variable.", "format"),
@@ -97,35 +97,36 @@ const pages = [
   page("language/enums", "language", "Enums", "An enum is a named set of variants. Match with Enum::variant.", "enums"),
   page("language/if-macro", "macros", "@if", "@if keeps a branch at compile time. @end closes it.", "if-macro"),
   page("language/heap-macro", "arena", "@heap", "@heap region sends Array and String growth to that Heap until @end.", "heap-macro"),
-  page("language/pool", "jobs", "Pool", "Pool::create(n) starts n worker threads.", "pool"),
+  page("language/pool", "jobs", "Pool", "Pool::thread(n) starts n worker threads. Pool::process(n) forks up to n children.", "pool"),
   page("language/run", "jobs", "@run join", "@run on a Pool runs the block as a job. wait() joins it.", "run"),
   page("language/run-async", "jobs", "@run", "@run on a named Pool starts the job. pool.wait() joins it.", "run-async"),
-  page("language/run-process", "jobs", "@run wait", "The same Pool and @run block. wait() joins the workers.", "run-process"),
+  page("language/run-process", "jobs", "@run process", "Pool::process forks a child for each @run job. wait() joins the children.", "run-process"),
   page("language/proto", "c", "proto", "proto declares a C function. Call it from Ura.", "proto"),
   page("language/raw", "values", "Raw arrays", "T[] is a raw C array. Prefer Array<T> in new code.", "raw"),
-  repo(page("library/core", "library", "core", "use \"@/core\" loads String, Array, Map, Set, Range, Maybe, Promise, Heap, Pool, io, and os. ura install core fetches it.", "core"), "core"),
+  repo(page("library/core", "library", "core", "use \"@/core\" loads String, Array, Map, Set, Range, Maybe, Promise, Heap, Pool, io, os, fs, net, time, max, and min. ura install core fetches it.", "core"), "core"),
   repo(page("library/string", "core", "String", "String is text with a size. upper, find, trim, and + live on it.", "string"), "core"),
   repo(page("library/array", "core", "Array", "Array<T> grows. resize makes room, then index writes a slot. A new slot stays 0. size() is the length.", "array"), "core"),
   repo(page("library/map", "core", "Map", "Map<K, V> stores keys. put writes a key. get returns Maybe<V>.", "map"), "core"),
   repo(page("library/set", "core", "Set", "Set<T> keeps unique values. add twice still counts once.", "set"), "core"),
-  repo(page("library/range", "core", "Range", "Range::create(start, stop) walks start up to stop.", "range"), "core"),
+  repo(page("library/range", "core", "Range", "Range::new(start, stop) walks start up to stop.", "range"), "core"),
   repo(page("library/io", "core", "io", "io::out writes stdout. io::err writes stderr. io::cyan and io::reset color a terminal.", "io"), "core"),
   repo(page("library/heap", "core", "Heap", "Heap::arena allocates. Array can reserve from a Heap.", "heap"), "core"),
-  repo(page("library/pool", "core", "Pool", "Pool::create holds worker threads for @run.", "pool"), "core"),
+  repo(page("library/pool", "core", "Pool", "Pool::thread holds worker threads. Pool::process forks children. @run submits a job to either.", "pool"), "core"),
   repo(page("library/os", "core", "os", "os::argc is the argument count. os::argv holds the arguments.", "os"), "core"),
   repo(page("library/cstd", "library", "cstd", "ura install cstd. C calls live in mod cstd. dprintf writes to a file descriptor. 1 is stdout.", "cstd"), "cstd"),
   repo(show("library/math", "library", "math", "libm lives in cstd. Call cstd::sqrt, cstd::sin, cstd::cos.", "math"), "cstd"),
-  repo(show("library/posix", "library", "posix", "ura install posix. Files, net, process, and time.", "posix"), "posix"),
+  repo(page("library/fs", "core", "fs", "File opens paths. Directory work lives in mod fs: fs::mkdir, fs::exists, fs::remove.", "fs"), "core"),
   repo({
-    ...page("library/graphics", "library", "graphics", "ura install graphics. use \"@/graphics\" opens a 320x200 window. LEFT and RIGHT move the paddle. The ball bounces on the walls and the paddle. ESC closes.", "graphics"),
+    ...page("library/graphics", "library", "graphics", "ura install graphics. use \"@/graphics/raylib\" opens a 320x200 window. LEFT and RIGHT move the paddle. The ball bounces on the walls and the paddle. ESC closes.", "graphics"),
     files: ["graphics.ura", "shapes.ura", "draw.ura", "play.ura"].map((file) => ({
       file,
       code: read(path.join(docsDir, file)),
     })),
   }, "graphics"),
   repo(show("library/http", "library", "http", "ura install http. Listen, route, and respond. A trailing block is the handler.", "http"), "http"),
-  repo(show("library/db", "library", "db", "ura install db. Db::create picks SQLite.", "db"), "db"),
+  repo(show("library/db", "library", "db", "ura install db. Db::new picks SQLite.", "db"), "db"),
   repo(show("library/sqlite", "library", "sqlite", "ura install sqlite. Sqlite::open is the driver. App code should use db.", "sqlite"), "sqlite"),
+  repo(page("library/docker", "library", "docker", "ura install docker. Fill a Container, start it, exec a command, then stop.", "docker"), "docker"),
   repo(page("library/vulkan", "library", "vulkan", "ura install vulkan. Vulkan::open returns the first device. name() is the GPU name. Needs the Vulkan library.", "vulkan"), "vulkan"),
   repo(page("library/opencl", "library", "opencl", "ura install opencl. OpenCL::open needs an OpenCL platform. This machine reports: opencl: no platform.", "opencl"), "opencl"),
   repo(page("library/cuda", "library", "cuda", "ura install cuda. Cuda::open needs the CUDA library. This machine reports: cuda: library not found.", "cuda"), "cuda"),
@@ -188,7 +189,7 @@ const pages = [
     slug: "language/jobs",
     kicker: "language",
     title: "Jobs",
-    text: "Pool::create starts worker threads. @run puts a block on that Pool. wait() joins.",
+    text: "Pool::thread starts worker threads. Pool::process forks children. @run puts a block on that Pool. wait() joins.",
   },
   {
     slug: "language/macros",
@@ -208,9 +209,9 @@ const pages = [
     title: "Compiler",
     text: "ura builds a program. Flags change the compile. Dumps show each step. LLVM 12 makes the machine code.",
   },
-  bash("tooling/cli", "tooling", "CLI", "ura builds a program. ura run builds and runs it.", "ura main.ura\nura run main.ura", "cli"),
-  bash("tooling/flags", "tooling", "Flags", "-O2 optimizes. -san turns on Address and Undefined sanitizers, with file and line.", "ura main.ura -O2\nura main.ura -san", "flags"),
-  bash("tooling/dumps", "tooling", "Dumps", "Look inside a compile with -tokens, -ast, -ucg, and -ll.", "ura main.ura -tokens\nura main.ura -ast\nura main.ura -ucg\nura main.ura -ll", "dumps"),
+  bash("tooling/cli", "tooling", "CLI", "ura builds a program. ura run builds and runs it. Flags take - or --. After ura run, -- starts the program's own arguments.", "ura main.ura\nura run main.ura\nura run main.ura -- a b", "cli"),
+  bash("tooling/flags", "tooling", "Flags", "Flags take - or --. -O2 and --O2 optimize. -san and --san turn on Address and Undefined sanitizers, with file and line. -o and --o set the executable name.", "ura main.ura -O2\nura main.ura --O2\nura main.ura -san\nura main.ura --san\nura main.ura -o hello\nura main.ura --o hello", "flags"),
+  bash("tooling/dumps", "tooling", "Dumps", "Look inside a compile with -tokens, -ast, -ucg, -ll, or the same names with --.", "ura main.ura -tokens\nura main.ura --ast\nura main.ura -ucg\nura main.ura --ll", "dumps"),
   bash("compiler/pipeline", "compiler", "Pipeline", "Source becomes tokens, then the tree, then ucg, then machine code.", "ura main.ura -ast\nura main.ura -ucg", "pipeline"),
   bash("compiler/llvm", "compiler", "LLVM", "Ura lowers through ucg, then LLVM 12 with clang.", "make dev\nlua config/main.lua build", "llvm"),
 ];
@@ -250,8 +251,8 @@ export const PROGRAMS = ${JSON.stringify(["tree", "db", "http"].map(showcase), n
 `;
 
 fs.mkdirSync(path.join(root, "src/services"), { recursive: true });
-fs.writeFileSync(path.join(root, "src/services/site-data.js"), out);
-console.log("wrote src/services/site-data.js");
+fs.writeFileSync(path.join(root, "src/services/site-data.ts"), out);
+console.log("wrote src/services/site-data.ts");
 
 const folded = new Set([
   "language/types",

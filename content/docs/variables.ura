@@ -2,7 +2,7 @@ use "@/core"
 
 fn main():
     workers i32 = 10   // i32 is a 32-bit integer
-    wage i32 = 100
+    wage i32 = 100     // 1_000 and 1 000 are 1000
     total i32 = workers * wage
     total += 50
     // $"..." interpolates a value

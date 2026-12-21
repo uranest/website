@@ -1,0 +1,9 @@
+use "@/core"
+
+fn main():
+    // fs::mkdir returns Status
+    match fs::mkdir("notes"):
+        case ok():
+            io::out("made notes\n")
+        case fail(why):
+            io::err(why.chars())

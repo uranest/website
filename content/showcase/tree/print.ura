@@ -13,7 +13,7 @@ fn dump(g &Grove, at &Tree, prefix String, last bool):
 
     next String
     if prefix.size > 0:
-        next = String::create(prefix.chars())
+        next = String::new(prefix.chars())
 
     if last:
         next.join("    ")

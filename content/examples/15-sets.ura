@@ -1,7 +1,7 @@
 use "@/core"
 
 fn main():
-    seen Set<String> = Set::create()  // unique values
+    seen Set<String> = Set::new()  // unique values
     seen.add("core")
     seen.add("http")
     seen.add("core")  // duplicate does nothing

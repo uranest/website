@@ -3,7 +3,7 @@ use "@/db"
 use "@/http"
 
 fn open() Db:
-    db Db = Db::create(Driver::SQLITE)
+    db Db = Db::new(Driver::SQLITE)
 
     match db.connect("notes.db"):
         case fail(e):
@@ -38,7 +38,7 @@ fn list(req &Request) Response:
     match db.execute({
         cmd: "select",
         table: "notes",
-        cols: "id, title, tag",
+        cols: ["id", "title", "tag"],
         order: "id"
     }):
         case fail(e):
@@ -59,7 +59,7 @@ fn add(req &Request) Response:
     db Db = open()
     cut i32 = req.body.find("|")
     title String = req.body
-    tag String = String::create("misc")
+    tag String = String::new("misc")
 
     if cut >= 0:
         title = req.body.substr(0, cut)

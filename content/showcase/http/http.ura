@@ -8,7 +8,7 @@ use "./write"
 // no fn main: top-level code is the program, like Python.
 // ura adds main for you.
 
-api.db = Db::create(Driver::SQLITE)
+api.db = Db::new(Driver::SQLITE)
 
 match api.db.connect(":memory:"):
     case fail(e):

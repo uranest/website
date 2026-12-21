@@ -80,7 +80,7 @@ function collectStyles(): string[] {
 function printRouteTable(routes: Record<string, RouteEntry>) {
   const entries = Object.entries(routes);
   if (!entries.length)
-    return ura.warn("no routes found (add src/pages/<name>/page.jsx)");
+    return ura.warn("no routes found (add src/pages/<name>/page.tsx)");
   const w = Math.max(
     20,
     ...entries.map(([r, e]) => r.length + e.importPath.length + 5),

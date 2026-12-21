@@ -2,31 +2,37 @@
 
 Official site for the [Ura](https://github.com/uranest/ura) programming language.
 
-**Stack:** one HTML page, CSS, and vanilla JS. A small Node script generates that page from fixtures.
+Built with UraJS. Pages live in `src/`. Docs, examples, and showcase programs live in `content/`.
 
 ```
-npm run build
 npm run dev
+npm run build
 ```
 
 Open `http://localhost:4321/`.
+
+## Layout
+
+```
+content/     docs samples, examples, showcase programs
+scripts/     UraJS CLI and site scripts
+src/         pages, components, styles, runtime
+.ura/        UraJS config
+out/         build output
+```
 
 ## Scripts
 
 | Command | What |
 |---|---|
-| `npm run build` | Generate the single page + `js/examples-data.js` |
-| `npm run dev` | Build, then serve on port 4321 with local `ura` run API |
-| `npm run check:examples` | Run fixtures with `bin/ura` |
+| `npm run dev` | Vendor CodeMirror, generate site data, serve on port 4321 |
+| `npm run build` | Static site in `out/` |
+| `npm run check:examples` | Compile and run `content/examples` with `ura` |
 
 ```
 URA=/path/to/ura npm run check:examples
 ```
 
-Default looks for `../ura-lang/bin/ura`.
-
 ## Design
 
-See [DESIGN.md](./DESIGN.md) — Ink & Indent.
-
-Night-first ink, day paper, accent `#2F74E8`. No framework runtime.
+See [DESIGN.md](./DESIGN.md).

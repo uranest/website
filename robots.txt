@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://uranest.github.io/website/sitemap.xml

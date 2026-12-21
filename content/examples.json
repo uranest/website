@@ -28,7 +28,7 @@
     "slug": "strings",
     "title": "Strings",
     "file": "04-strings",
-    "idea": "String is text with a size field. + concatenates. String::create builds one from a literal.",
+    "idea": "String is text with a size field. + concatenates. String::new builds one from a literal.",
     "skipRun": false
   },
   {
@@ -44,7 +44,7 @@
     "slug": "ranges",
     "title": "Ranges",
     "file": "06-ranges",
-    "idea": "for i in Range::create(a, b) walks a inclusive to b exclusive.",
+    "idea": "for i in Range::new(a, b) walks a inclusive to b exclusive.",
     "skipRun": false
   },
   {

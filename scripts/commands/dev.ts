@@ -13,6 +13,7 @@ import {
   createServer,
   closeServer,
 } from "../core/server.ts";
+import { resetSsrCache } from "../core/ssr.ts";
 import { createWatcher, type Watcher } from "../core/watcher.ts";
 import { startTypecheck } from "../core/typecheck.ts";
 import { ura } from "../core/logger.ts";
@@ -32,7 +33,9 @@ async function flush(batch: string[]) {
     try {
       if (!existsSync(abs)) {
         await handleDelete(abs);
-        served.delete(outKeyForSource(abs));
+        const key = outKeyForSource(abs);
+        if (!existsSync(join(output, key.slice(1)))) served.delete(key);
+        else served.add(key);
         if (isPage(abs) || !extname(abs)) structural = true;
         else reload = true;
         continue;
@@ -58,8 +61,10 @@ async function flush(batch: string[]) {
   if (structural) {
     updateRoutes();
     syncEntry();
+    resetSsrCache();
     broadcast({ action: "reload" });
   } else if (reload) {
+    resetSsrCache();
     broadcast({ action: "reload" });
   } else {
     for (const css of cssUpdates)
@@ -80,7 +85,7 @@ process.on("SIGTERM", shutdown);
   ensureDirs();
   loadConfig();
   if (!isConfigComplete())
-    ura.warn("config incomplete — open the app; the dev tools will set it up");
+    ura.warn("config incomplete — run `npm run config`");
 
   if (existsSync(output)) {
     for (const sub of readdirSync(output))

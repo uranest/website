@@ -32,7 +32,7 @@ fn pay_all(acc &Account, bills Array<i32>) i32:
 
 fn main():
     a Account
-    a.owner = String::create("ada")
+    a.owner = String::new("ada")
 
     io::out($"{a.owner} opens\n")
     a.deposit(100)

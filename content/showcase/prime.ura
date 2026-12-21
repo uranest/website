@@ -13,31 +13,31 @@ fn is_prime(n i32) bool:
     return True
 
 fn pad(n i32, width i32) String:
-    out String = String::create(n)
+    out String = String::new(n)
 
     while out.size < width:
-        out = String::create(" ") + out
+        out = String::new(" ") + out
 
     return out
 
 fn main():
-    count i32 = 0
     n i32 = 1
     prev i32 = 0
 
     io::out(" n  prime  gap\n")
 
+    count i32 = 0
     while count < 25:
         n += 1
         if not is_prime(n):
             continue
 
-        count += 1
         gap i32 = n - prev
         ns String = pad(count, 2)
         ps String = pad(n, 5)
         gs String = pad(gap, 3)
         io::out($"{ns}  {ps}  {gs}\n")
         prev = n
+        count += 1
 
     io::out($"25th prime: {prev}\n")

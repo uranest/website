@@ -10,10 +10,10 @@ fn join(...args) String:  // mixed extras become Array<Any>
         if arg.type == typeof(String):
             text = text + (arg as String)
         elif arg.type == typeof(i8[]):
-            text = text + String::create(arg as i8[])
+            text = text + String::new(arg as i8[])
         elif arg.type == typeof(i32):
             n i32 = arg as i32
-            text = text + String::create(n)
+            text = text + String::new(n)
         else:
             text = text + $"{arg.type}"
     return text

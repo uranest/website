@@ -24,7 +24,7 @@ fn tag_of(body String) String:
     cut i32 = body.find("|")
 
     if cut < 0:
-        return String::create("misc")
+        return String::new("misc")
     return body.substr(cut + 1, body.size - cut - 1)
 
 fn health(req &Request) Response:
@@ -34,7 +34,7 @@ fn list(req &Request) Response:
     rows Rows = query({
         cmd: "select",
         table: "notes",
-        cols: "id, title, tag",
+        cols: ["id", "title", "tag"],
         order: "id"
     })
     body String = $"notes {rows.size()}\n"

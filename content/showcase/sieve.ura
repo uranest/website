@@ -3,14 +3,11 @@ use "@/core"
 fn main():
     limit i32 = 80
     composite Array<bool>
-    i i32 = 0
 
-    while i <= limit:
+    for i in Range::new(0, limit + 1):
         composite.push(False)
-        i += 1
 
-    i = 2
-    while i <= limit:
+    for i in Range::new(2, limit + 1):
         if not composite[i]:
             io::out($"{i} prime\n")
 
@@ -21,5 +18,4 @@ fn main():
                 composite[j] = True
                 j += i
 
-        i += 1
 

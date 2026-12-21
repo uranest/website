@@ -32,16 +32,14 @@ struct Api:
                 io::out($"  {res.status} {res.mime}\n")
 
                 line String
-                i i32 = 0
                 rawb String = res.data
 
-                while i < rawb.size:
+                for i in Range::new(0, rawb.size):
                     if rawb.data[i] == '\n':
                         io::out($"  {line}\n")
-                        line = String::create("")
+                        line = String::new("")
                     else:
                         line.push(rawb.data[i])
-                    i += 1
 
                 if line.size > 0:
                     io::out($"  {line}\n")

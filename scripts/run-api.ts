@@ -7,7 +7,7 @@ import type http from "node:http";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const maxBytes = 32 * 1024;
-const timeoutMs = 8000;
+const timeoutMs = 20000;
 
 function findUra() {
   if (process.env.URA && fs.existsSync(process.env.URA)) return process.env.URA;
@@ -161,7 +161,7 @@ export async function handleRun(req: http.IncomingMessage, res: http.ServerRespo
     const result = serverish
       ? await runUra([runFile], work, (chunk) => res.write(chunk))
       : await runUra(["run", runFile], work, (chunk) => res.write(chunk));
-    if (result.timedOut) res.write("\nStopped after 8 seconds.\n");
+    if (result.timedOut) res.write("\nStopped after 20 seconds.\n");
     res.end();
   } catch (err) {
     res.write(String((err as Error).message || err));

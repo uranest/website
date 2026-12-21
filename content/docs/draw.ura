@@ -1,5 +1,5 @@
 use "@/core"
-use "@/graphics"
+use "@/graphics/raylib"
 use "./shapes"
 
 // paint a clipped box
@@ -16,7 +16,7 @@ fn fill(p &Array<Color>, box Box, c Color):
         x1 = 320
     if y1 > 200:
         y1 = 200
-    for y in Range::create(y0, y1):
+    for y in Range::new(y0, y1):
         row i32 = y * 320
-        for x in Range::create(x0, x1):
+        for x in Range::new(x0, x1):
             p[row + x] = c

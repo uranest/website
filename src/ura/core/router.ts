@@ -1,19 +1,32 @@
-import { VDOM, Props } from "./types.js";
-import { e } from "./vdom.js";
+import { Props } from "./types.js";
+import { e } from "./view.js";
 import {
+  blankFrame,
   display,
-  mount,
-  unmount,
-  detach,
-  reattach,
-  rerender,
-  collectDoms,
   flushEffects,
-  globalVODM,
-} from "./render.js";
+  materialize,
+  mountNodes,
+  rebindFrames,
+  rerender,
+  resetView,
+  runFrame,
+} from "./view.js";
+import type { Frame } from "./types.js";
+
+function loc() {
+  if ((globalThis as any).__URA_SSR__) {
+    return {
+      pathname: (globalThis as any).__URA_PATH__ || "/",
+      search: (globalThis as any).__URA_SEARCH__ || "",
+      href: "http://localhost" + ((globalThis as any).__URA_PATH__ || "/"),
+    };
+  }
+  if (typeof window !== "undefined" && window.location) return window.location;
+  return { pathname: "/", search: "", href: "http://localhost/" };
+}
 
 function ErrorPage(props: any) {
-  const brand = "var(--accent)";
+  const brand = "#007acc";
   return e(
     "div",
     {
@@ -26,9 +39,11 @@ function ErrorPage(props: any) {
         gap: "18px",
         padding: "24px",
         textAlign: "center",
-        background: "var(--bg)",
-        color: "var(--ink)",
-        fontFamily: '"IBM Plex Sans", system-ui, sans-serif',
+        background:
+          "radial-gradient(900px 500px at 50% -10%, #16243a 0%, #0f0e17 60%)",
+        color: "#e6e4f0",
+        fontFamily:
+          "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
       },
     },
     e(
@@ -40,13 +55,20 @@ function ErrorPage(props: any) {
           lineHeight: "1",
           letterSpacing: "-4px",
           color: brand,
+          textShadow: `0 8px 40px ${brand}55`,
         },
       },
       "404",
     ),
     e(
       "h1",
-      { style: { fontSize: "clamp(20px, 4vw, 30px)", fontWeight: "700", margin: "0" } },
+      {
+        style: {
+          fontSize: "clamp(20px, 4vw, 30px)",
+          fontWeight: "700",
+          margin: "0",
+        },
+      },
       "Page not found",
     ),
     e(
@@ -56,7 +78,7 @@ function ErrorPage(props: any) {
           margin: "0",
           maxWidth: "440px",
           lineHeight: "1.6",
-          color: "var(--muted)",
+          color: "#9b97b3",
         },
       },
       "No route matches ",
@@ -64,11 +86,11 @@ function ErrorPage(props: any) {
         "code",
         {
           style: {
-            background: "var(--raised)",
-            border: "1px solid var(--line)",
+            background: "#1a1825",
+            border: "1px solid #2e2b3d",
             borderRadius: "6px",
             padding: "2px 8px",
-            color: "var(--accent-hi)",
+            color: brand,
             fontFamily: "ui-monospace, Menlo, monospace",
           },
         },
@@ -83,10 +105,11 @@ function ErrorPage(props: any) {
           marginTop: "6px",
           cursor: "pointer",
           background: brand,
-          color: "var(--on-accent)",
+          color: "#fff",
           padding: "11px 22px",
           borderRadius: "10px",
           fontWeight: "600",
+          boxShadow: `0 8px 24px ${brand}40`,
         },
       },
       "Back home",
@@ -107,7 +130,7 @@ function routeView(fn: Function, props: Props) {
 
 function resetRoutes() {
   Object.keys(Routes).forEach((key) => delete Routes[key]);
-  Routes["*"] = () => ErrorPage({ message: window.location.pathname });
+  Routes["*"] = () => ErrorPage({ message: loc().pathname });
 }
 
 resetRoutes();
@@ -153,11 +176,11 @@ export function matchRoute(path: string): {
   return { fn: Routes["*"], params: {}, pattern: "*" };
 }
 
-export function getRoute(path = window.location.pathname) {
+export function getRoute(path = loc().pathname) {
   return matchRoute(path).fn;
 }
 
-export function getRouteParams(path = window.location.pathname) {
+export function getRouteParams(path = loc().pathname) {
   return matchRoute(path).params;
 }
 
@@ -167,17 +190,14 @@ function normalizePage(mod: any): {
   component: Function | null;
   keepAlive?: boolean;
   title?: string | ((props: any) => string);
-  route?: string;
 } {
   if (!mod) return { component: null };
-  const def =
-    typeof mod === "object" && "default" in mod ? mod.default : mod;
+  const def = typeof mod === "object" && "default" in mod ? mod.default : mod;
   if (typeof def === "function") {
     return {
       component: def,
       keepAlive: mod.keepAlive ?? def.keepAlive,
       title: mod.title ?? def.title,
-      route: mod.route ?? def.route,
     };
   }
   if (def && typeof def === "object") {
@@ -185,7 +205,6 @@ function normalizePage(mod: any): {
       component: def.page,
       keepAlive: def.keepAlive,
       title: def.title,
-      route: def.route,
     };
   }
   return { component: null };
@@ -196,16 +215,13 @@ export function setRoutes(currRoutes: { [path: string]: any }) {
   KeepAlive.clear();
   for (const k of Object.keys(Titles)) delete Titles[k];
   for (const key of Object.keys(currRoutes)) {
-    const { component, keepAlive, title, route } = normalizePage(
-      currRoutes[key],
-    );
+    const { component, keepAlive, title } = normalizePage(currRoutes[key]);
     if (typeof component !== "function") continue;
-    const path = key === "/" ? "/" : cleanPath(route || key);
+    const path = key === "/" ? "/" : cleanPath(key);
     Routes[path] = component;
     if (keepAlive) KeepAlive.add(path);
     if (title != null) Titles[path] = title;
   }
-  // A user-defined /404 page overrides the built-in ErrorPage for unmatched URLs.
   if (Routes["/404"]) {
     Routes["*"] = Routes["/404"];
     if (Titles["/404"] != null) Titles["*"] = Titles["/404"];
@@ -213,6 +229,7 @@ export function setRoutes(currRoutes: { [path: string]: any }) {
 }
 
 function applyTitle(pattern: string, props: any) {
+  if (typeof document === "undefined") return;
   const title = Titles[pattern];
   if (title == null) return;
   document.title = typeof title === "function" ? title(props) : title;
@@ -256,12 +273,13 @@ export function normalizePath(path: string) {
 
 export function getParams() {
   const res: Record<string, string> = {};
-  const urlParams = new URLSearchParams(window.location.search);
+  const urlParams = new URLSearchParams(loc().search);
   for (const [key, value] of urlParams) res[key] = value;
   return res;
 }
 
 export function setQuery(key: string, value: any) {
+  if (typeof window === "undefined" || (globalThis as any).__URA_SSR__) return;
   const url = new URL(window.location.href);
   const urlParams = url.searchParams;
   if (value === null || value === undefined) urlParams.delete(key);
@@ -269,8 +287,6 @@ export function setQuery(key: string, value: any) {
   window.history.replaceState({}, "", `${url.pathname}?${urlParams}`);
 }
 
-// KEEP-ALIVE — opt-in per route; cache the route instance (Frame + DOM) so
-// navigating away and back resumes its state instead of remounting fresh.
 const KeepAlive = new Set<string>();
 
 export function setKeepAlive(map: { [path: string]: any }) {
@@ -278,88 +294,124 @@ export function setKeepAlive(map: { [path: string]: any }) {
   for (const key of Object.keys(map)) if (map[key]) KeepAlive.add(cleanPath(key));
 }
 
-const routeCache: { map: Map<string, VDOM>; order: string[]; max: number } = {
-  map: new Map(),
-  order: [],
-  max: 10,
-};
+type CacheEntry = { frame: Frame; nodes: Node[] };
+
+const routeCache: { map: Map<string, CacheEntry>; order: string[]; max: number } =
+  {
+    map: new Map(),
+    order: [],
+    max: 10,
+  };
 const scrollCache: { [pattern: string]: number } = {};
 
-function cachePut(key: string, node: VDOM) {
-  routeCache.map.set(key, node);
+function cachePut(key: string, entry: CacheEntry) {
+  routeCache.map.set(key, entry);
   routeCache.order = routeCache.order.filter((k) => k !== key);
   routeCache.order.push(key);
   while (routeCache.order.length > routeCache.max) {
     const evicted = routeCache.order.shift()!;
-    const evictedNode = routeCache.map.get(evicted);
+    const evictedEntry = routeCache.map.get(evicted);
     routeCache.map.delete(evicted);
-    if (evictedNode) unmount(evictedNode); // true destroy on eviction
+    if (evictedEntry)
+      for (const node of evictedEntry.nodes) node.parentNode?.removeChild(node);
   }
 }
 
-function cacheTake(key: string): VDOM | undefined {
-  const node = routeCache.map.get(key);
+function cacheTake(key: string): CacheEntry | undefined {
+  const entry = routeCache.map.get(key);
   routeCache.map.delete(key);
   routeCache.order = routeCache.order.filter((k) => k !== key);
-  return node;
+  return entry;
 }
 
 let currentPattern: string | null = null;
 let currentPath: string | null = null;
+let pageFrame: Frame | null = null;
+let pageFn: Function | null = null;
+let pageProps: Props = {};
+
+function pageRender(props: Props) {
+  return routeView(pageFn as Function, props);
+}
+
+function rootDom() {
+  return document.getElementById("root");
+}
+
+function clearRoot(root: any) {
+  while (root.firstChild) root.removeChild(root.firstChild);
+}
 
 function showRoute(fn: Function, props: Props, pattern: string, path: string) {
-  const rootDom = document.getElementById("root");
+  const root = rootDom();
+  if (!root) return;
 
-  if (!globalVODM) {
-    display(e("root", null, routeView(fn, props)));
-    currentPattern = pattern;
-    currentPath = path;
-    return;
-  }
-
-  const rootVdom = globalVODM;
-  const prevNode = (rootVdom.children || [])[0];
-  const nextView = routeView(fn, props);
-
-  if (prevNode && prevNode.tag === nextView.tag && prevNode.comp && !KeepAlive.has(pattern)) {
-    prevNode.props = nextView.props;
-    prevNode.children = nextView.children;
-    prevNode.comp.props = nextView.props;
-    prevNode.comp.children = nextView.children;
-    prevNode.comp.parentDom = rootDom;
-    rerender(prevNode.comp);
-    rootVdom.children = [prevNode];
+  if (!pageFrame) {
+    pageFn = fn;
+    pageProps = props;
+    pageFrame = blankFrame(pageRender);
+    const nodes = runFrame(pageFrame, props, null);
+    mountNodes(root, nodes);
+    rebindFrames(root);
+    pageFrame.nodes = Array.from(root.childNodes);
     currentPattern = pattern;
     currentPath = path;
     flushEffects();
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
     return;
   }
 
-  if (prevNode) {
+  if (
+    currentPattern === pattern &&
+    pageFrame &&
+    !KeepAlive.has(pattern)
+  ) {
+    pageFn = fn;
+    pageProps = props;
+    pageFrame.props = props;
+    rerender(pageFrame);
+    rebindFrames(root);
+    pageFrame.nodes = Array.from(root.childNodes);
+    currentPattern = pattern;
+    currentPath = path;
+    flushEffects();
+    if (typeof window !== "undefined" && !(globalThis as any).__URA_SSR__)
+      window.scrollTo({ top: 0, left: 0, behavior: "instant" as ScrollBehavior });
+    return;
+  }
+
+  if (pageFrame) {
     if (currentPattern && currentPath && KeepAlive.has(currentPattern)) {
-      scrollCache[currentPath] = window.scrollY;
-      detach(prevNode);
-      cachePut(currentPath, prevNode);
+      if (typeof window !== "undefined") scrollCache[currentPath] = window.scrollY;
+      for (const node of pageFrame.nodes) node.parentNode?.removeChild(node);
+      cachePut(currentPath, { frame: pageFrame, nodes: pageFrame.nodes });
     } else {
-      unmount(prevNode);
+      for (const node of pageFrame.nodes) node.parentNode?.removeChild(node);
     }
   }
 
-  let nextNode: VDOM;
   const cached = KeepAlive.has(pattern) ? cacheTake(path) : undefined;
   if (cached) {
-    nextNode = cached;
-    nextNode.props = props;
-    reattach(rootDom, nextNode, null);
-    if (nextNode.comp) rerender(nextNode.comp); // refresh props, keep state
-    if (scrollCache[path] != null) window.scrollTo(0, scrollCache[path]);
+    pageFrame = cached.frame;
+    pageFn = fn;
+    pageProps = props;
+    pageFrame.props = props;
+    for (const node of cached.nodes) root.appendChild(node);
+    rerender(pageFrame);
+    rebindFrames(root);
+    pageFrame.nodes = Array.from(root.childNodes);
+    if (typeof window !== "undefined" && scrollCache[path] != null)
+      window.scrollTo(0, scrollCache[path]);
   } else {
-    nextNode = routeView(fn, props);
-    mount(rootDom, nextNode, null);
+    pageFn = fn;
+    pageProps = props;
+    pageFrame = blankFrame(pageRender);
+    const nodes = runFrame(pageFrame, props, null);
+    clearRoot(root);
+    for (const node of nodes) root.appendChild(node);
+    rebindFrames(root);
+    pageFrame.nodes = Array.from(root.childNodes);
   }
 
-  rootVdom.children = [nextNode];
   currentPattern = pattern;
   currentPath = path;
   flushEffects();
@@ -367,7 +419,7 @@ function showRoute(fn: Function, props: Props, pattern: string, path: string) {
 
 export function refresh(extra: any = null) {
   if (navigate_handler) navigate_handler();
-  const path = normalizePath(window.location.pathname || "*");
+  const path = normalizePath(loc().pathname || "*");
   const { fn, params: routeParams, pattern } = matchRoute(path);
   const props = { ...routeParams, ...getParams(), ...(extra || {}) };
   applyTitle(pattern, props);
@@ -375,6 +427,7 @@ export function refresh(extra: any = null) {
 }
 
 export function navigate(route: string, params: Record<string, any> = {}) {
+  if (typeof window === "undefined" || (globalThis as any).__URA_SSR__) return;
   route = normalizePath(route);
   if (Object.keys(params).length > 0) {
     const queryString = new URLSearchParams(params).toString();
@@ -387,9 +440,40 @@ export function navigate(route: string, params: Record<string, any> = {}) {
 export const useNavigate = () => navigate;
 
 export function getCurrentRoute() {
-  return normalizePath(window.location.pathname || "*");
+  return normalizePath(loc().pathname || "*");
 }
 
 export function In(path: string) {
   return normalizePath(path) === getCurrentRoute();
 }
+
+export function resetRuntime() {
+  resetView();
+  pageFrame = null;
+  pageFn = null;
+  pageProps = {};
+  currentPattern = null;
+  currentPath = null;
+  routeCache.map.clear();
+  routeCache.order = [];
+  const root = typeof document !== "undefined" ? rootDom() : null;
+  if (root) clearRoot(root);
+}
+
+export function renderHtml(path: string, search = "") {
+  (globalThis as any).__URA_PATH__ = path;
+  (globalThis as any).__URA_SEARCH__ = search.startsWith("?")
+    ? search
+    : search
+      ? "?" + search
+      : "";
+  resetRuntime();
+  refresh();
+  const root = rootDom();
+  return {
+    html: root ? root.innerHTML : "",
+    title: typeof document !== "undefined" ? document.title : "",
+  };
+}
+
+export { display, materialize };

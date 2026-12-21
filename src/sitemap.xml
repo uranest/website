@@ -20,11 +20,12 @@
   <url><loc>http://127.0.0.1:4321/docs/library/os</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/cstd</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/math</loc></url>
-  <url><loc>http://127.0.0.1:4321/docs/library/posix</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/library/fs</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/graphics</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/http</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/db</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/sqlite</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/library/docker</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/vulkan</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/opencl</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/cuda</loc></url>

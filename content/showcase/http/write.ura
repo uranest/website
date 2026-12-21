@@ -8,7 +8,7 @@ fn add(req &Request) Response:
     query({
         cmd: "insert",
         table: "notes",
-        cols: "title, tag",
+        cols: ["title", "tag"],
         values: $"('{title}', '{tag}')"
     })
 

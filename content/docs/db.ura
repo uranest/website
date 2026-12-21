@@ -2,7 +2,7 @@ use "@/core"
 use "@/db"  // query facade, SQLite today
 
 fn main():
-    db Db = Db::create(Driver::SQLITE)
+    db Db = Db::new(Driver::SQLITE)
     match db.connect(":memory:"):
         case fail(why):
             io::err(why.chars())
