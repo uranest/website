@@ -1,34 +1,47 @@
 import Ura, { State, withBase, navigate } from "ura";
 import { highlightUra, tokensToHtml } from "../services/highlight.js";
-import { FILTERS, libById, libsFor, type Lib } from "../services/libraries.js";
+import { FILTERS, PROJECTS, libById, libsFor, type Lib } from "../services/libraries.js";
 
 function reduced() {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-function placePill() {
-  const row = document.querySelector(".lib-filters");
-  const pill = document.querySelector(".lib-pill") as HTMLElement | null;
+function galleryRoot(name: string) {
+  return document.querySelector(`[data-gallery="${name}"]`);
+}
+
+function placePill(name: string) {
+  const root = galleryRoot(name);
+  const row = root && root.querySelector(".lib-filters");
+  const pill = root && (root.querySelector(".lib-pill") as HTMLElement | null);
   const on = row && (row.querySelector(".lib-filter.is-on") as HTMLElement | null);
   if (!row || !pill || !on) return;
   pill.style.width = on.offsetWidth + "px";
   pill.style.transform = "translateX(" + on.offsetLeft + "px)";
 }
 
-function paintCode(item: Lib | null) {
-  const host = document.querySelector("[data-lib-code]");
+function paintCode(name: string, item: Lib | null) {
+  const root = galleryRoot(name);
+  const host = root && root.querySelector("[data-lib-code]");
   if (!host || !item) return;
   host.innerHTML = tokensToHtml(highlightUra(item.code));
 }
 
-function bindEscape(close: () => void) {
+function bindEscape(name: string, close: () => void) {
   if (typeof window === "undefined" || globalThis.__URA_SSR__) return;
-  window.__uraLibClose = close;
+  if (!window.__uraLibClose) window.__uraLibClose = {};
+  window.__uraLibClose[name] = close;
   if (window.__uraLibKeys) return;
   window.__uraLibKeys = true;
   window.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && window.__uraLibClose) window.__uraLibClose();
+    if (event.key !== "Escape" || !window.__uraLibClose) return;
+    for (const closer of Object.values(window.__uraLibClose)) closer();
   });
+}
+
+function lockScroll() {
+  if (typeof document === "undefined") return;
+  document.body.style.overflow = document.querySelector(".lib-drawer") ? "hidden" : "";
 }
 
 function Shot(props: { code: string }) {
@@ -132,13 +145,15 @@ function Preview(props: { item: Lib }) {
   return <Shot code={item.shot || item.code} />;
 }
 
-export default function LibGallery() {
+export default function LibGallery(props: { gallery?: string }) {
+  const gallery = props.gallery === "projects" ? "projects" : "libraries";
   const [filter, setFilter] = State("all");
   const [openId, setOpenId] = State("");
   const [copied, setCopied] = State(false);
   const current = filter();
-  const items = libsFor(current);
+  const items = gallery === "projects" ? PROJECTS : libsFor(current);
   const open = libById(openId());
+  const filters = gallery === "libraries" ? FILTERS : [];
 
   const close = () => {
     setOpenId("");
@@ -157,23 +172,25 @@ export default function LibGallery() {
   };
 
   return (
-    <div className="lib-gallery">
-      <div className="lib-filters" role="tablist" aria-label="Library filters">
-        <span className="lib-pill" aria-hidden="true"></span>
-        <ura-loop on={FILTERS}>
-          {(item) => (
-            <button
-              type="button"
-              role="tab"
-              className={current === item.id ? "lib-filter is-on" : "lib-filter"}
-              aria-selected={current === item.id ? "true" : "false"}
-              onclick={() => setFilter(item.id)}
-            >
-              {item.label}
-            </button>
-          )}
-        </ura-loop>
-      </div>
+    <div className="lib-gallery" data-gallery={gallery}>
+      <ura-if cond={filters.length > 0}>
+        <div className="lib-filters" role="tablist" aria-label="Library filters">
+          <span className="lib-pill" aria-hidden="true"></span>
+          <ura-loop on={filters}>
+            {(item) => (
+              <button
+                type="button"
+                role="tab"
+                className={current === item.id ? "lib-filter is-on" : "lib-filter"}
+                aria-selected={current === item.id ? "true" : "false"}
+                onclick={() => setFilter(item.id)}
+              >
+                {item.label}
+              </button>
+            )}
+          </ura-loop>
+        </div>
+      </ura-if>
 
       <div className="lib-grid">
         <ura-loop on={items}>
@@ -202,12 +219,11 @@ export default function LibGallery() {
       </div>
 
       <ura-if cond={!!open}>
-        <div className="lib-drawer" role="dialog" aria-modal="true" aria-label={open ? open.name : "Library"}>
+        <div className="lib-drawer" role="dialog" aria-modal="true" aria-label={open ? open.name : gallery === "projects" ? "Project" : "Library"}>
           <button type="button" className="lib-scrim" aria-label="Close" onclick={close}></button>
           <aside className="lib-sheet">
             <header className="lib-sheet-head">
               <div>
-                <p className="kicker">{open ? open.group : ""}</p>
                 <h3>{open ? open.name : ""}</h3>
               </div>
               <button type="button" className="btn" onclick={close}>Close</button>
@@ -249,12 +265,10 @@ export default function LibGallery() {
 
       <exec
         call={() => {
-          placePill();
-          paintCode(open);
-          bindEscape(close);
-          if (typeof document !== "undefined") {
-            document.body.style.overflow = open ? "hidden" : "";
-          }
+          placePill(gallery);
+          paintCode(gallery, open);
+          bindEscape(gallery, close);
+          lockScroll();
         }}
       />
     </div>

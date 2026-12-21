@@ -1203,6 +1203,28 @@ a.chip:hover {
 .lib-block { margin-top: 2rem; }
 .lib-block h2 { margin: 0 0 0.35rem; font-size: 1.25rem; }
 .lib-block p { color: var(--muted); max-width: 46rem; }
+.flag-list {
+  margin: 0.9rem 0 1.1rem;
+  max-width: 46rem;
+  border-top: 1px solid var(--line);
+}
+.flag-row {
+  display: grid;
+  grid-template-columns: 8.2rem 1fr;
+  gap: 0.8rem 1rem;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.flag-row dt { margin: 0; }
+.flag-row dd { margin: 0; color: var(--muted); }
+.flag-row code {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.86rem;
+  color: var(--ink);
+}
+@media (max-width: 640px) {
+  .flag-row { grid-template-columns: 1fr; gap: 0.25rem; }
+}
 .docs-pager {
   display: grid;
   grid-template-columns: 1fr 1fr;

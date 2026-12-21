@@ -18,6 +18,23 @@ function sample(item) {
   );
 }
 
+function FlagList(props) {
+  return (
+    <ura-if cond={!!props.rows}>
+      <dl className="flag-list">
+        <ura-loop on={props.rows || []} by="name">
+          {(row) => (
+            <div className="flag-row">
+              <dt><code>{row.name}</code></dt>
+              <dd>{row.use}</dd>
+            </div>
+          )}
+        </ura-loop>
+      </dl>
+    </ura-if>
+  );
+}
+
 function Combined(props) {
   return (
     <ura-loop on={props.parts}>
@@ -27,6 +44,7 @@ function Combined(props) {
           <section className="lib-block" id={part.id} data-part={part.id}>
             <h2>{item.title}</h2>
             <p>{item.text}</p>
+            <FlagList rows={item.rows} />
             <ura-if cond={!!item.code}>{sample(item)}</ura-if>
           </section>
         );
@@ -103,6 +121,7 @@ function DocPage(props) {
         <p className="kicker">{page.kicker}</p>
         <h1>{page.title}</h1>
         <p>{page.text}</p>
+        <FlagList rows={page.rows} />
         <ura-if cond={!!page.github}>
           <p className="repo-link">
             <a href={page.github}>{(page.github || "").replace("https://", "")}</a>

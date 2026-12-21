@@ -7,3 +7,5 @@ fn main():
     io::out($"{name.upper()}\n")
     if name.contains("Love"):
         io::out("found\n")
+    text String = "-42"
+    io::out($"{text.to<i32>()}\n")

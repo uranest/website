@@ -1,8 +1,20 @@
-# Ura website
+<p align="center">
+  <img src="https://raw.githubusercontent.com/uranest/core/main/assets/logo.png" width="110" alt="Ura">
+</p>
 
-Official site for the [Ura](https://github.com/uranest/ura) programming language.
+<h1 align="center">Ura website</h1>
 
-Built with UraJS. Pages live in `src/`. Docs, examples, and showcase programs live in `content/`.
+<p align="center">
+  Official site for the <a href="https://github.com/uranest/ura">Ura</a> programming language.<br>
+  Built with <a href="https://github.com/uranest/ura-js">UraJS</a>.
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/ura-0.0.1-2F74E8" alt="ura 0.0.1">
+  <img src="https://img.shields.io/badge/frontend-UraJS-555" alt="UraJS">
+</p>
+
+Pages live in `src/`. Docs, examples, and showcase programs live in `content/`.
 
 ```
 npm run dev

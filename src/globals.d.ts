@@ -8,7 +8,7 @@ declare global {
     __uraFlatBoot?: boolean;
     __uraPipeStep?: number;
     __uraRail?: boolean;
-    __uraLibClose?: () => void;
+    __uraLibClose?: Record<string, () => void>;
     __uraLibKeys?: boolean;
     __uraFeatPick?: (id: string) => void;
     __uraFeatNow?: () => string;

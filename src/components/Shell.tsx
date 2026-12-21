@@ -1,7 +1,7 @@
 import Ura, { State, getCurrentRoute } from "ura";
 import Link from "./Link.js";
 
-const RAIL = ["hero", "ecosystem", "install", "language"];
+const RAIL = ["hero", "projects", "libraries", "install", "language"];
 
 function NavIcon(props) {
   const name = props.name;
@@ -82,7 +82,8 @@ export default function Shell(props, children) {
       <ura-if cond={!!props.rail}>
         <nav className="idea-rail" aria-label="On this page">
           <a href="#hero" className={here() === "hero" ? "is-here" : null} onclick={() => setHere("hero")}>top</a>
-          <a href="#ecosystem" className={here() === "ecosystem" ? "is-here" : null} onclick={() => setHere("ecosystem")}>ecosystem</a>
+          <a href="#projects" className={here() === "projects" ? "is-here" : null} onclick={() => setHere("projects")}>projects</a>
+          <a href="#libraries" className={here() === "libraries" ? "is-here" : null} onclick={() => setHere("libraries")}>libraries</a>
           <a href="#install" className={here() === "install" ? "is-here" : null} onclick={() => setHere("install")}>install</a>
           <a href="#language" className={here() === "language" ? "is-here" : null} onclick={() => setHere("language")}>language</a>
         </nav>

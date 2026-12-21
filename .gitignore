@@ -9,3 +9,16 @@ out/
 .codegraph/
 .vscode/
 .cavemanrc
+19-http
+20-board
+/db
+/docker
+/feat-types
+/fs
+/http
+/json
+/llvm
+/math
+/notes
+/sqlite
+/types

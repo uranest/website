@@ -1,0 +1,13 @@
+use "@/core"
+use "@/llvm"
+
+fn main():
+    llvm LLVM = LLVM::new("hello")
+    i32t LLVMType = llvm.intType(32)
+    params Array<LLVMType>
+    fty LLVMType = llvm.fnType(i32t, params, False)
+    mainFn LLVMValue = llvm.addFn("main", fty)
+    entry LLVMBlock = llvm.block(mainFn, "entry")
+    llvm.at(entry)
+    llvm.ret(llvm.constInt(i32t, 0))
+    io::out(llvm.print().chars())

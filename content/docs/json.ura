@@ -1,0 +1,14 @@
+use "@/core"
+use "@/json"
+
+fn main():
+    body Json = Json::object()
+    body.put("Image", Json::text("postgres:16"))
+    body.put("AttachStdout", Json::flag(True))
+    io::out($"{body.encode()}\n")
+    doc Json = match Json::parse(body.encode()):
+               case fail(why):
+                   io::err(why.chars())
+                   return
+               case ok(got): got
+    io::out($"{doc.field("Image").asText()}\n")

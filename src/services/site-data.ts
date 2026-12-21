@@ -474,9 +474,9 @@ export const PAGES = [
     "slug": "library/string",
     "kicker": "core",
     "title": "String",
-    "text": "String is text with a size. upper, find, trim, and + live on it.",
-    "code": "use \"@/core\"\n\nfn main():\n    raw String = \"  Ada Lovelace  \"\n    name String = raw.trim()\n    io::out($\"{name}\\n\")\n    io::out($\"{name.upper()}\\n\")\n    if name.contains(\"Love\"):\n        io::out(\"found\\n\")\n",
-    "output": "Ada Lovelace\nADA LOVELACE\nfound",
+    "text": "String is text with a size. upper, find, trim, to<T>(), and + live on it.",
+    "code": "use \"@/core\"\n\nfn main():\n    raw String = \"  Ada Lovelace  \"\n    name String = raw.trim()\n    io::out($\"{name}\\n\")\n    io::out($\"{name.upper()}\\n\")\n    if name.contains(\"Love\"):\n        io::out(\"found\\n\")\n    text String = \"-42\"\n    io::out($\"{text.to<i32>()}\\n\")\n",
+    "output": "Ada Lovelace\nADA LOVELACE\nfound\n-42",
     "label": "string.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/core"
@@ -641,6 +641,17 @@ export const PAGES = [
     "github": "https://github.com/uranest/http"
   },
   {
+    "slug": "library/json",
+    "kicker": "library",
+    "title": "json",
+    "text": "ura install json. Json::object builds a value. encode writes text. Json::parse reads it back.",
+    "code": "use \"@/core\"\nuse \"@/json\"\n\nfn main():\n    body Json = Json::object()\n    body.put(\"Image\", Json::text(\"postgres:16\"))\n    body.put(\"AttachStdout\", Json::flag(True))\n    io::out($\"{body.encode()}\\n\")\n    doc Json = match Json::parse(body.encode()):\n               case fail(why):\n                   io::err(why.chars())\n                   return\n               case ok(got): got\n    io::out($\"{doc.field(\"Image\").asText()}\\n\")\n",
+    "output": "{\"Image\":\"postgres:16\",\"AttachStdout\":true}\npostgres:16",
+    "label": "json.ura",
+    "lang": "ura",
+    "github": "https://github.com/uranest/json"
+  },
+  {
     "slug": "library/db",
     "kicker": "library",
     "title": "db",
@@ -661,6 +672,28 @@ export const PAGES = [
     "github": "https://github.com/uranest/sqlite"
   },
   {
+    "slug": "library/postgres",
+    "kicker": "library",
+    "title": "postgres",
+    "text": "ura install postgres. Postgres::open is the driver. App code should use db. This machine reports a refused connection on 127.0.0.1:5432.",
+    "code": "use \"@/core\"\nuse \"@/postgres\"\n\nfn main():\n    login Login = {\n        host: \"127.0.0.1\",\n        port: 5432,\n        user: \"ura\",\n        password: \"ura\",\n        name: \"ura\"\n    }\n    match Postgres::open(login):\n        case fail(why):\n            io::err(why.chars())\n        case ok(db):\n            io::out(\"postgres open\\n\")\n            db.close()\n",
+    "output": "postgres open 127.0.0.1:5432/ura: connection to server at \"127.0.0.1\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?",
+    "label": "postgres.ura",
+    "lang": "ura",
+    "github": "https://github.com/uranest/postgres"
+  },
+  {
+    "slug": "library/orm",
+    "kicker": "library",
+    "title": "orm",
+    "text": "ura install orm. Table models sit on db. Connect, add a table, migrate, insert, then read the rows.",
+    "code": "use \"@/core\"\nuse \"@/orm\"\n\nfn main():\n    db Orm = Orm::new(Driver::SQLITE)\n    match db.connect(\":memory:\"):\n        case fail(why):\n            io::err(why.chars())\n            return\n        case ok():\n            io::out(\"orm ready\\n\")\n\n    slot Table\n    slot.tableName = \"slots\"\n    slot.col(\"id\", Col::serial().primary())\n    slot.col(\"label\", Col::text().need())\n    match db.add(&slot):\n        case fail(why):\n            io::err(why.chars())\n            return\n        case ok():\n            io::out(\"table ready\\n\")\n\n    match db.migrate():\n        case fail(why):\n            io::err(why.chars())\n            return\n        case ok():\n            io::out(\"migrated\\n\")\n\n    match slot.insert(\"label\", \"Mon 10:00\"):\n        case fail(why):\n            io::err(why.chars())\n            return\n        case ok():\n            io::out(\"inserted\\n\")\n\n    rows Rows = match slot.all():\n                case fail(why):\n                    io::err(why.chars())\n                    return\n                case ok(got): got\n    for row in rows:\n        io::out($\"{row[0]} {row[1]}\\n\")\n\n    match db.close():\n        case fail(why):\n            io::err(why.chars())\n        case ok():\n            io::out(\"closed\\n\")\n",
+    "output": "orm ready\ntable ready\nmigrated\ninserted\n1 Mon 10:00\nclosed",
+    "label": "orm.ura",
+    "lang": "ura",
+    "github": "https://github.com/uranest/orm"
+  },
+  {
     "slug": "library/docker",
     "kicker": "library",
     "title": "docker",
@@ -670,6 +703,17 @@ export const PAGES = [
     "label": "docker.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/docker"
+  },
+  {
+    "slug": "library/llvm",
+    "kicker": "library",
+    "title": "llvm",
+    "text": "ura install llvm. LLVM::new builds a module. print writes the IR.",
+    "code": "use \"@/core\"\nuse \"@/llvm\"\n\nfn main():\n    llvm LLVM = LLVM::new(\"hello\")\n    i32t LLVMType = llvm.intType(32)\n    params Array<LLVMType>\n    fty LLVMType = llvm.fnType(i32t, params, False)\n    mainFn LLVMValue = llvm.addFn(\"main\", fty)\n    entry LLVMBlock = llvm.block(mainFn, \"entry\")\n    llvm.at(entry)\n    llvm.ret(llvm.constInt(i32t, 0))\n    io::out(llvm.print().chars())\n",
+    "output": "; ModuleID = 'hello'\nsource_filename = \"hello\"\ntarget triple = \"x86_64-pc-linux-gnu\"\n\ndefine i32 @main() {\nentry:\n  ret i32 0\n}",
+    "label": "llvm.ura",
+    "lang": "ura",
+    "github": "https://github.com/uranest/llvm"
   },
   {
     "slug": "library/vulkan",
@@ -798,7 +842,7 @@ export const PAGES = [
     "kicker": "tooling",
     "title": "CLI",
     "text": "ura builds a program. ura run builds and runs it. Flags take - or --. After ura run, -- starts the program's own arguments.",
-    "code": "ura main.ura\nura run main.ura\nura run main.ura -- a b",
+    "code": "ura main.ura\nura run main.ura\nura run main.ura -- a b\nura main.ura -live",
     "label": "cli",
     "lang": "bash"
   },
@@ -806,19 +850,99 @@ export const PAGES = [
     "slug": "tooling/flags",
     "kicker": "tooling",
     "title": "Flags",
-    "text": "Flags take - or --. -O2 and --O2 optimize. -san and --san turn on Address and Undefined sanitizers, with file and line. -o and --o set the executable name.",
-    "code": "ura main.ura -O2\nura main.ura --O2\nura main.ura -san\nura main.ura --san\nura main.ura -o hello\nura main.ura --o hello",
+    "text": "Each flag takes - or --. -san and --san are the same. The list below says what each flag is for.",
+    "code": "ura main.ura -O2\nura main.ura --O2\nura main.ura -O0\nura main.ura -Os\nura main.ura -san\nura main.ura --san\nura main.ura -o hello\nura main.ura --o hello\nura main.ura -live\nura main.ura --live\nura -help\nura --help\nura -h\nura -version\nura --version\nura -v",
     "label": "flags",
-    "lang": "bash"
+    "lang": "bash",
+    "rows": [
+      {
+        "name": "-san",
+        "use": "Build with AddressSanitizer and UndefinedBehaviorSanitizer. A crash prints the file and line. Use it while you hunt memory bugs."
+      },
+      {
+        "name": "-O",
+        "use": "Turn on optimize, same as -O2. LLVM runs the O2 passes, then clang links with -O2."
+      },
+      {
+        "name": "-O0",
+        "use": "Skip LLVM optimize passes and ask clang for -O0. Compile stays quick, and the binary stays close to the source."
+      },
+      {
+        "name": "-O1",
+        "use": "Light optimize. LLVM runs the O1 passes, then clang links with -O1."
+      },
+      {
+        "name": "-O2",
+        "use": "Default optimize once you pass -O. Balanced speed for the finished program."
+      },
+      {
+        "name": "-O3",
+        "use": "Heavier optimize. LLVM runs the O3 passes, then clang links with -O3."
+      },
+      {
+        "name": "-Os",
+        "use": "Optimize for a smaller binary. LLVM runs the Os passes, then clang links with -Os."
+      },
+      {
+        "name": "-Oz",
+        "use": "Optimize for the smallest binary. LLVM runs the Oz passes, then clang links with -Oz."
+      },
+      {
+        "name": "-o name",
+        "use": "Write the executable as name. Without -o, ura uses the first source file stem, so main.ura becomes ./main."
+      },
+      {
+        "name": "-live",
+        "use": "After the build, watch the .ura files in the compile. When one changes, ura rebuilds with the same command line."
+      },
+      {
+        "name": "-help",
+        "use": "Print usage and exit. --help and -h do the same."
+      },
+      {
+        "name": "-version",
+        "use": "Print the ura version and the LLVM version, then exit. --version and -v do the same."
+      }
+    ]
   },
   {
     "slug": "tooling/dumps",
     "kicker": "tooling",
     "title": "Dumps",
-    "text": "Look inside a compile with -tokens, -ast, -ucg, -ll, or the same names with --.",
-    "code": "ura main.ura -tokens\nura main.ura --ast\nura main.ura -ucg\nura main.ura --ll",
+    "text": "Dump flags print or save a compile step. Each name takes - or --.",
+    "code": "ura main.ura -tokens\nura main.ura --ast\nura main.ura -ucg\nura main.ura --ll\nura main.ura -oast\nura main.ura -oucg\nura main.ura -oll",
     "label": "dumps",
-    "lang": "bash"
+    "lang": "bash",
+    "rows": [
+      {
+        "name": "-tokens",
+        "use": "Print the tokens. Use it to see how the lexer split the source."
+      },
+      {
+        "name": "-ast",
+        "use": "Print the analyzed tree. Use it to see types, names, and structure after the parser."
+      },
+      {
+        "name": "-ucg",
+        "use": "Print the ucg instructions. Use it to see the compiler's own IR before LLVM."
+      },
+      {
+        "name": "-ll",
+        "use": "Print the LLVM IR. Use it to see the module clang will turn into machine code."
+      },
+      {
+        "name": "-oast",
+        "use": "Save the analyzed tree to main.ast."
+      },
+      {
+        "name": "-oucg",
+        "use": "Save the ucg instructions to main.ucg."
+      },
+      {
+        "name": "-oll",
+        "use": "Save the LLVM IR to main.ll."
+      }
+    ]
   },
   {
     "slug": "compiler/pipeline",
