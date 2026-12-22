@@ -6,9 +6,60 @@
   <url><loc>http://127.0.0.1:4321/docs/start/install</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/start/projects</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/language/syntax</loc></url>
-  <url><loc>http://127.0.0.1:4321/docs/language/packages</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/indent</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/script</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/meta</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/types</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/variables</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/casts</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/logic</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/bits</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/sizeof</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/format</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/dollar</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/if</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/while</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/for</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/break</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/match</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/assert</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/fn</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/return</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/poly</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/nested</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/fn-values</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/handlers</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/pack</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/fields</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/literals</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/unpack</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/methods</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/language/operators</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/static</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/pubvar</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/from</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/spec</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/maybe</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/promise</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/template</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/alias</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/mod</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/use</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/link</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/packages</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/refs</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/copy</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/clean</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/heap</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/language/enums</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/if-macro</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/heap-macro</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/pool</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/run</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/run-async</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/run-process</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/proto</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/raw</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/core</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/string</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/array</loc></url>
@@ -29,6 +80,7 @@
   <url><loc>http://127.0.0.1:4321/docs/library/postgres</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/orm</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/docker</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/library/ansible</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/llvm</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/vulkan</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/opencl</loc></url>
@@ -51,4 +103,9 @@
   <url><loc>http://127.0.0.1:4321/docs/language/macros</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/language/c</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/compiler/compiler</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/tooling/cli</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/tooling/flags</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/tooling/dumps</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/compiler/pipeline</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/compiler/llvm</loc></url>
 </urlset>

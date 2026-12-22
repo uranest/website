@@ -23,6 +23,8 @@
   --code-macro: #d19a66;
   --code-op: #56b6c2;
   --code-escape: #56b6c2;
+  --code-format: #6aa2f0;
+  --code-interp: #61afef;
   --code-punct: #d4d8e0;
   --code-line: #2c313c;
   --code-header: #21252b;
@@ -73,6 +75,8 @@
   --code-macro: #7a4e00;
   --code-op: #0a6570;
   --code-escape: #0a6570;
+  --code-format: #245dbe;
+  --code-interp: #1b4fad;
   --code-punct: #243040;
   --code-line: #d9d0c3;
   --code-header: #f3eee4;

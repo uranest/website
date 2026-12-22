@@ -14,36 +14,12 @@ const TABS = [
 const SCRIPT = `use "@/core"
 
 fn greet() String:
-    fn join(a String, b String) String:
-        if a.size == 0:
-            return b
-        if b.size == 0:
-            return a
-        return a + b
     quote String = "Will you"
     rest String = " be there?"
-    line String = join(quote, rest)
-    return line
+    return quote + rest
 
 fn main():
     line String = greet()
-    live String = "Life is a miracle we too often forget to live."
-    time String = "Time is a precious thing."
-    wave unic = '🌊'
-    n i32 = 1
-    ok bool = True
-    if wave == '🌊':
-        n += 1
-    else:
-        n = 0
-    if ok:
-        n += 1
-    if n < 1:
-        line = live
-    elif line.size == 0:
-        line = time
-    if line.size == 0:
-        line = live
     io::out($"\{line}\\n")
 `;
 
@@ -51,36 +27,14 @@ const BRANCH = `use "@/core"
 
 enum Role: writer, editor, reader
 
-struct Person:
-    name String
-    role Role
-
-fn pick(role Role, lines Array<String>) String:
-    line String
+fn pick(role Role) String:
     if role == Role::writer:
-        line = lines[0]
+        return "Life is a miracle we too often forget to live."
     elif role == Role::editor:
-        line = lines[1]
-    else:
-        line = lines[2]
-    return line
+        return "Will you be there?"
+    return "Time is a precious thing."
 
-lines Array<String> = [
-    "Life is a miracle we too often forget to live.",
-    "Will you be there?",
-    "Time is a precious thing. Do not waste it living someone else's life."
-]
-who Person = {
-    name: "ada",
-    role: Role::writer
-}
-line String = pick(who.role, lines)
-ready bool = who.name.size > 0
-if ready == False:
-    line = lines[2]
-if line.size == 0:
-    line = lines[1]
-io::out($"\{line}\\n")
+io::out($"\{pick(Role::writer)}\\n")
 `;
 
 const MATCH = `use "@/core"
@@ -91,140 +45,61 @@ spec Line:
     time()
 
 fn text(line Line) String:
-    spoken String
     match line:
         case ask():
-            spoken = "Will you be there?"
+            return "Will you be there?"
         case live():
-            spoken = "Life is a miracle we too often forget to live."
+            return "Life is a miracle we too often forget to live."
         case time():
-            spoken = "Time is a precious thing. Do not waste it living someone else's life."
-    return spoken
+            return "Time is a precious thing. Do not waste it living someone else's life."
 
-who Line = Line::time()
-
-line String = text(who)
-
-match who:
-    case ask():
-        io::out($"\{line}\\n")
-    case live():
-        io::out($"\{line}\\n")
-    case time():
-        io::out($"\{line}\\n")
-
-ready bool = line.size > 0
-
-if ready == False:
-    io::out("lost\\n")
+io::out($"\{text(Line::time())}\\n")
 `;
 
 const PACK = `use "@/core"
 
-fn greet() String:
-    fn join(...args) String:
-        fn add(text String, piece String) String:
-            if text.size == 0:
-                return piece
-            return text + " " + piece
-        out String
-        for arg in args:
-            if arg.type == typeof(String):
-                out = add(out, arg as String)
-            elif arg.type == typeof(i8[]):
-                out = add(out, String::new(arg as i8[]))
-        return out
-    return join("It's", "the", "possibility", "of", "having", "a", "dream", "come", "true", "that", "makes", "life", "interesting.")
+fn join(...args) String:
+    out String
+    for arg in args:
+        if out.size > 0:
+            out = out + " "
+        out = out + (arg as String)
+    return out
 
 fn main():
-    line String = greet()
-    asked String = line
-    ready bool = asked.size > 0
-    live String = "Life is a miracle we too often forget to live."
-    time String = "Time is a precious thing."
-    wave unic = '🌊'
-    n i32 = line.size
-    if wave == '🌊':
-        n += 1
-    if n == 0:
-        line = live
-    elif n < 4:
-        line = time
-    if line.size == 0:
-        line = live
+    line String = join(
+        "It's", "the", "possibility",
+        "of", "having", "a", "dream",
+        "come", "true", "that",
+        "makes", "life", "interesting."
+    )
     io::out($"\{line}\\n")
 `;
 
 const MAP = `use "@/core"
 
 quotes Map<String, String>
-
-quotes.put("ask", "Will you be there?")
-quotes.put("live", "Life is a miracle we too often forget to live.")
 quotes.put("love", "When we love, we always strive to become better than we are.")
-quotes.put("time", "Time is a precious thing. Do not waste it living someone else's life.")
 
 got Maybe<String> = quotes.get("love")
-
-lost String = "lost"
-
 line String = match got:
               case some(text): text
-              case none(): lost
+              case none(): "lost"
 
 io::out($"\{line}\\n")
-
-miss Maybe<String> = quotes.get("none")
-
-gone String = match miss:
-              case some(text): text
-              case none(): lost
-
-if quotes.contains("love"):
-    n i32 = quotes.size()
-    if n == 0:
-        io::out("lost\\n")
-
-keys Array<String> = quotes.keys()
-
-if keys.size == 0:
-    io::out("lost\\n")
 `;
 
 const CALL = `use "@/core"
 
-struct Line:
-    text String
-
-    pub fn of(text String) Line:
-        return {text: text}
-
 struct Stage:
-    fn say(who String, h fn(&String) Line):
-        said Line = h(&who)
-        io::out($"\{said.text}\\n")
+    fn say(who String, h fn(&String) String):
+        io::out($"\{h(&who)}\\n")
 
 fn main():
-    fn pick() String:
-        fn keep(text String) String:
-            if text.size == 0:
-                return "The secret of life is to fall seven times and to get up eight times."
-            return text
-        fn trim(text String) String:
-            if text.size == 0:
-                return keep(text)
-            return text
-        return trim("The secret of life is to fall seven times and to get up eight times.")
     stage Stage
     who String = "ada"
-    line String = pick()
-    ready bool = line.size > 0
-    n i32 = who.size
-    stage.say(who, said &String) Line:
-        spoken Line = Line::of("The secret of life is to fall seven times and to get up eight times.")
-        return {text: spoken.text}
-    if ready == False:
-        io::out("lost\\n")
+    stage.say(who, said &String) String:
+        return "The secret of life is to fall seven times and to get up eight times."
 `;
 
 const FORM = `use "@/core"
@@ -236,31 +111,9 @@ template<T>:
         fn get() T:
             return self.value
 
-struct Quote:
-    text String
-
-    fn show():
-        io::out($"\{self.text}\\n")
-
-struct Writer from Quote:
-    name String
-
-fn apply(f fn(&Quote), q &Quote):
-    f(q)
-
-fn show(q &Quote):
-    q.show()
-
 box Hold<String>
 box.value = "There is only one thing that makes a dream impossible to achieve: the fear of failure."
-who Writer
-who.name = "ada"
-who.text = box.get()
-apply(show, &who)
-ready bool = who.text.size > 0
-if ready == False:
-    io::out("lost\\n")
-n i32 = who.name.size
+io::out($"\{box.get()}\\n")
 `;
 
 const SOURCES = {

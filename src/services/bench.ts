@@ -119,8 +119,7 @@ export const BENCH_PANELS: BenchPanel[] = [
   },
 ];
 
-export const BENCH_NOTE =
-  "Same small backend for every stack. Throughput is Docker req/s with 16 clients. Cold start and memory are host process measurements. Longer bar means a larger number on that measure.";
+export const BENCH_NOTE = "req/s · cold start · memory";
 
 export function formatRps(n: number): string {
   return Math.round(n).toLocaleString("en-US");

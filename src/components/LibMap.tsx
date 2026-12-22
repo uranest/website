@@ -28,7 +28,6 @@ export default function LibMap(props: {
         </ura-loop>
       </div>
       <div className="lib-map-stage">
-        <p className="lib-map-hint">Hover to pause and see its links. Click to open it.</p>
         <svg className="lib-map-svg" aria-hidden="true">
           <circle className="lib-map-ring" data-ring="1"></circle>
           <circle className="lib-map-ring" data-ring="2"></circle>

@@ -17,27 +17,37 @@ export const PAGES = [
     "slug": "start/install",
     "kicker": "start",
     "title": "Installation",
-    "text": "The curl line downloads the release binary and adds ~/.local/bin to PATH. Source build needs git, clang, LLVM 12, Lua, and make.",
+    "text": "The curl line downloads the release binary and adds ~/.local/bin to PATH. Source build needs git, clang, LLVM 12 to 23, Lua, and make. The installer also copies editor support for VS Code, Cursor, Vim, Neovim, and Emacs.",
     "code": "",
     "label": "install",
     "lang": "bash",
     "notes": [
       "After a source build, bin/ura is the compiler. Put bin/ on PATH, or source config/config.sh.",
-      "ura -version prints the ura version and the LLVM version. ura -help prints the command list."
+      "ura -version prints the ura version and the LLVM version. ura -help prints the command list.",
+      "An AI agent uses ura init --agent, then ura install."
     ]
   },
   {
     "slug": "start/projects",
     "kicker": "start",
     "title": "Projects",
-    "text": "ura init writes a project once. ura install fetches packages from ura.lock. ura run builds and runs.",
+    "text": "ura init writes a project once. ura install fetches packages from ura.lock. ura run builds and runs. ura init --agent copies agent guides.",
     "code": "ura init hello && cd hello\nura install\nura run",
     "label": "project",
     "lang": "bash",
     "notes": [
       "ura init also writes tests/_.ura. ura tests compiles that folder file.",
       "ura init --backend writes an HTTP layout: backend/app.ura, settings, shared, and a health module.",
+      "An AI agent uses ura init --agent inside the project. That flag locks uranest/agent and copies AGENTS.md plus LANGUAGE.md, PACKAGES.md, CLI.md, and STYLE.md. ura install copies those files again.",
+      "ura backend/app.ura --live rebuilds when a .ura file changes. The listening server keeps the last binary until you start ./app again. Same idea as nodemon in Node.",
       "Flags take - or --. ura main.ura --O2 and ura main.ura -o hello are the same shape as the short form."
+    ],
+    "more": [
+      {
+        "code": "ura init --agent\nura install",
+        "label": "agent",
+        "lang": "bash"
+      }
     ]
   },
   {
@@ -51,26 +61,14 @@ export const PAGES = [
     "kicker": "syntax",
     "title": "Indent",
     "text": "A colon opens a block. The body is indented. Four spaces is the usual step. Closing the indent closes the block.",
-    "code": "use \"@/core\"\n\nfn main():\n    ready bool = True\n    if ready:  // colon opens the block\n        io::out(\"open\\n\")\n    else:\n        io::out(\"closed\\n\")\n",
+    "code": "use \"@/core\"\n\nfn main():\n    ready bool = True\n    if ready:  // colon opens the block\n        io::out(\"open\\n\")\n    else:\n        io::out(\"closed\\n\")\n    /* comments drop out before parse */\n}\n",
     "output": "open",
     "label": "indent.ura",
     "lang": "ura",
     "notes": [
       "if, while, for, match, fn, struct, spec, enum, and mod all use a colon, then an indented body.",
-      "A body can sit on the same line as the colon when the block is one statement."
-    ]
-  },
-  {
-    "slug": "language/comments",
-    "kicker": "syntax",
-    "title": "Comments",
-    "text": "// starts a line comment. /* ... */ is a block comment and can span lines.",
-    "code": "use \"@/core\"\n\n/* A block comment can span lines.\n   The compiler drops it before parse. */\n\nfn main():\n    // A line comment runs to the end of the line.\n    io::out(\"comments stay out of the program\\n\")\n",
-    "output": "comments stay out of the program",
-    "label": "comments.ura",
-    "lang": "ura",
-    "notes": [
-      "The compiler drops comments before parse. They do not change the program."
+      "A body can sit on the same line as the colon when the block is one statement.",
+      "// runs to the end of the line. /* ... */ can span lines. The compiler drops both before parse."
     ]
   },
   {
@@ -126,14 +124,18 @@ export const PAGES = [
     "slug": "language/types",
     "kicker": "values",
     "title": "Types",
-    "text": "Built in: i1–i256. Unsigned: u8, u16, u32, u64, u128, u256. Floats: f16, f32, f64, f80, f128. bool, char, unic, void. _ or a thousands space may sit between digits: 1_000 and 1 000 are 1000. String, Array, Map, Set, Maybe, Range come from core. Integer edges are max::i32Type and min::i32Type.",
-    "code": "use \"@/core\"\n\nfn main():\n    n i32 = 3          // whole number\n    many i32 = 100 000 000\n    edge i32 = max::i32Type\n    ok bool = True     // true or false\n    ch char = 'U'      // one character\n    x f32 = 1.5        // decimal\n    y f64 = 1.5\n    half f16 = 1.5f16\n    widef f80 = 1.5\n    ext f128 = 1.5\n    wide i128 = max::i128Type\n    huge i256 = max::i256Type\n    byte u8 = 255\n    short u16 = 65_535\n    word u32 = 4_294_967_295\n    big u64 = max::u64Type\n    wideu u128 = max::u128Type\n    hugue u256 = max::u256Type\n    wave unic = '🌊'\n    // {n} writes the value into the text\n    io::out($\"{n} {many} {edge} {ok} {ch} {x} {y} {half} {widef} {ext as f64} {wide} {huge} {byte} {short} {word} {big} {wideu as u256} {hugue} {wave}\\n\")\n",
+    "text": "A declaration names a type, then a value. Integers, floats, bool, char, unic, and void are built in. String, Array, Map, Set, Maybe, and Range come from core.",
+    "code": "use \"@/core\"\n\nfn main():\n    n      i32    = 3            // whole number\n    many   i32    = 100 000 000\n    packed i64    = 100\n                    200\n                    300          // 100200300\n    edge   i32    = max::i32Type\n    ok     bool   = True         // true or false\n    ch     char   = 'U'          // one character\n    x      f32    = 1.5          // decimal\n    y      f64    = 1.5\n    half   f16    = 1.5f16\n    widef  f80    = 1.5\n    ext    f128   = 1.5\n    wide   i128   = max::i128Type\n    huge   i256   = max::i256Type\n    byte   u8     = 255\n    short  u16    = 65_535\n    word   u32    = 4_294_967_295\n    big    u64    = max::u64Type\n    wideu  u128   = max::u128Type\n    hugeu  u256   = max::u256Type\n    wave   unic   = '🌊'\n    line   String = \"types \"\n                    \"and values\"\n    // {n} writes the value into the text\n    io::out($\"{n} {many} {packed} {edge} {ok} {ch} {x} {y} \"\n            \"{half} {widef} {ext as f64} {wide} {huge} \"\n            \"{byte} {short} {word} {big} {wideu as u256} \"\n            \"{hugeu} {wave} {line}\\n\")\n",
     "output": "3 100000000 2147483647 True U 1.500000 1.500000 1.500000 1.500000 1.500000 170141183460469231731687303715884105727 57896044618658097711785492504343953926634992332820282019728792003956564819967 255 65535 4294967295 18446744073709551615 340282366920938463463374607431768211455 115792089237316195423570985008687907853269984665640564039457584007913129639935 🌊",
     "label": "types.ura",
     "lang": "ura",
     "notes": [
+      "Built in: i1–i256. Unsigned: u8, u16, u32, u64, u128, u256. Floats: f16, f32, f64, f80, f128.",
       "True and False are the bool values. A char is one byte. unic holds a Unicode scalar, so '🌊' fits.",
+      "_ or a thousands space may sit between digits: 1_000 and 1 000 are 1000. Digits on a later line join the number.",
+      "A later line that starts with a quote joins the string. Integer edges are max::i32Type and min::i32Type.",
       "A number literal takes the type of its target when it fits. A value that does not fit is an error until you cast with as.",
+      "100 on one line and 200 on the next is 100200. \"types \" then \"and values\" is one string.",
       "i8[] is a raw C string or byte buffer. New code prefers String and Array<T>."
     ]
   },
@@ -375,7 +377,7 @@ export const PAGES = [
   {
     "slug": "language/handlers",
     "kicker": "functions",
-    "title": "Trailing handlers",
+    "title": "Caller",
     "text": "A call can take a trailing block. The block is the last argument.",
     "code": "use \"@/core\"\n\nstruct Req:\n    path String\n\nstruct Res:\n    data String\n    status i32\n\nstruct App:\n    fn get(path String, h fn(&Req) Res):\n        r Req = {path: path}\n        out Res = h(&r)\n        io::out($\"{out.status} {out.data}\\n\")\n\nfn main():\n    app App\n    app.get(\"/hello\", req &Req) Res:  // trailing block\n        return {data: \"hello\", status: 200}\n",
     "output": "200 hello",
@@ -448,6 +450,50 @@ export const PAGES = [
     "lang": "ura",
     "notes": [
       "Inside a method, a bare field or method name is an error. Write self.name. A method on a &Struct receiver can change the original."
+    ]
+  },
+  {
+    "slug": "language/operators",
+    "kicker": "structs",
+    "title": "Operators",
+    "text": "A struct can define +, ==, [], and other operators.",
+    "code": "use \"@/core\"\n\nstruct Vec:\n    x i32\n    y i32\n\noperator + (a &Vec, b &Vec) Vec:  // a + b calls this\n    return {x: a.x + b.x, y: a.y + b.y}\n\nfn main():\n    a Vec = {x: 1, y: 2}\n    b Vec = {x: 3, y: 4}\n    c Vec = a + b\n    io::out($\"{c.x} {c.y}\\n\")\n",
+    "output": "4 6",
+    "label": "operators.ura",
+    "lang": "ura",
+    "notes": [
+      "Overloads sit outside the struct: operator + (a &Vec, b &Vec) Vec. += needs its own operator.",
+      "operator [] must return an address, so an item can be read and written. operator == returns bool."
+    ],
+    "rows": [
+      {
+        "name": "+ - * / %",
+        "use": "Arithmetic on numbers, and overloads on structs."
+      },
+      {
+        "name": "== != < > <= >=",
+        "use": "Comparisons. is is the same as ==."
+      },
+      {
+        "name": "[] []=",
+        "use": "Index read and write. [] returns a ref."
+      },
+      {
+        "name": "=",
+        "use": "Copy. A plain struct copies field by field."
+      },
+      {
+        "name": "$",
+        "use": "Format a struct as String."
+      },
+      {
+        "name": "in",
+        "use": "Lets for walk a struct."
+      },
+      {
+        "name": "clean",
+        "use": "Runs when the value leaves, or when clean(x) is called."
+      }
     ]
   },
   {
@@ -674,50 +720,6 @@ export const PAGES = [
     "lang": "ura",
     "notes": [
       "Heap::new is a general heap. Array can reserve from a Heap. @heap sends growth to one Heap until @end."
-    ]
-  },
-  {
-    "slug": "language/operators",
-    "kicker": "language",
-    "title": "Operators",
-    "text": "A struct can define +, ==, [], and other operators.",
-    "code": "use \"@/core\"\n\nstruct Vec:\n    x i32\n    y i32\n\noperator + (a &Vec, b &Vec) Vec:  // a + b calls this\n    return {x: a.x + b.x, y: a.y + b.y}\n\nfn main():\n    a Vec = {x: 1, y: 2}\n    b Vec = {x: 3, y: 4}\n    c Vec = a + b\n    io::out($\"{c.x} {c.y}\\n\")\n",
-    "output": "4 6",
-    "label": "operators.ura",
-    "lang": "ura",
-    "notes": [
-      "Overloads sit outside the struct: operator + (a &Vec, b &Vec) Vec. += needs its own operator.",
-      "operator [] must return an address, so an item can be read and written. operator == returns bool."
-    ],
-    "rows": [
-      {
-        "name": "+ - * / %",
-        "use": "Arithmetic on numbers, and overloads on structs."
-      },
-      {
-        "name": "== != < > <= >=",
-        "use": "Comparisons. is is the same as ==."
-      },
-      {
-        "name": "[] []=",
-        "use": "Index read and write. [] returns a ref."
-      },
-      {
-        "name": "=",
-        "use": "Copy. A plain struct copies field by field."
-      },
-      {
-        "name": "$",
-        "use": "Format a struct as String."
-      },
-      {
-        "name": "in",
-        "use": "Lets for walk a struct."
-      },
-      {
-        "name": "clean",
-        "use": "Runs when the value leaves, or when clean(x) is called."
-      }
     ]
   },
   {
@@ -1118,7 +1120,8 @@ export const PAGES = [
       "app.get and app.post register a route. app.listen(port) returns Status. app.cors sets allowed origins.",
       "Http::Response::status(Http::Status::ok).text writes a reply. html, json, and file are the other body helpers.",
       "Http::Client::tcp, Http::Client::unix, and Http::Client::backend make a client. client.get(path) returns Promise of the reply.",
-      "req.param reads a path slot. req.query reads a query name. req.json parses the body."
+      "req.param reads a path slot. req.query reads a query name. req.json parses the body.",
+      "ura http.ura --live watches the compile. Edit a handler while the server stays up. ura rebuilds the binary. Start ./http again to serve the new build. Same idea as nodemon in Node."
     ],
     "rows": [
       {
@@ -1276,6 +1279,32 @@ export const PAGES = [
       {
         "name": "exec",
         "use": "Run a command inside and read stdout."
+      }
+    ]
+  },
+  {
+    "slug": "library/ansible",
+    "kicker": "library",
+    "title": "ansible",
+    "text": "ura install ansible. Ansible::Host::local is this machine. Ansible::Play::new starts a play. The package writes inventory and play.yml, then runs ansible-playbook.",
+    "code": "use \"@/core\"\nuse \"@/ansible\"\n\nfn main():\n    host Ansible::Host = Ansible::Host::local()\n    play Ansible::Play = Ansible::Play::new()\n    io::out(\"ansible ready\\n\")\n",
+    "output": "ansible ready",
+    "label": "ansible.ura",
+    "lang": "ura",
+    "run": false,
+    "github": "https://github.com/uranest/ansible",
+    "notes": [
+      "Host holds name, addr, user, keyPath, conn, and sshPort. Play holds title, hosts, tasks, becomeRoot, and checkMode. checkMode adds --check to ansible-playbook.",
+      "Needs ansible-playbook on PATH."
+    ],
+    "rows": [
+      {
+        "name": "Ansible::Host::local",
+        "use": "This machine as a host."
+      },
+      {
+        "name": "Ansible::Play::new",
+        "use": "Start a play."
       }
     ]
   },
@@ -1467,13 +1496,13 @@ export const PAGES = [
     "slug": "language/functions",
     "kicker": "language",
     "title": "Functions",
-    "text": "A function names its work. return, polymorphism, nested functions, function values, trailing handlers, and ...args packs belong here."
+    "text": "A function names its work. return, polymorphism, nested functions, function values, Caller, and ...args packs belong here."
   },
   {
     "slug": "language/structs",
     "kicker": "language",
     "title": "Structs",
-    "text": "A struct holds fields. A literal { x: 1, y: 2 } fills it with no cast. Unpack, methods, static calls, pub values, and from sit on it."
+    "text": "A struct holds fields. A literal { x: 1, y: 2 } fills it with no cast. Unpack, methods, operators, static calls, pub values, and from sit on it."
   },
   {
     "slug": "language/specs",
@@ -1538,7 +1567,8 @@ export const PAGES = [
     "label": "cli",
     "lang": "bash",
     "notes": [
-      "ura tests compiles tests/_.ura in a folder. ura init, ura install, ura update, ura list, and ura remove manage a project and its packages."
+      "ura tests compiles tests/_.ura in a folder. ura init, ura install, ura update, ura list, and ura remove manage a project and its packages.",
+      "ura init --agent copies AGENTS.md and LANGUAGE.md. ura install copies those files again."
     ]
   },
   {
@@ -1588,7 +1618,7 @@ export const PAGES = [
       },
       {
         "name": "-live",
-        "use": "After the build, watch the .ura files in the compile. When one changes, ura rebuilds with the same command line."
+        "use": "After the build, watch the .ura files in the compile. When one changes, ura rebuilds with the same command line. A listening server keeps the last binary until you start it again."
       },
       {
         "name": "-help",

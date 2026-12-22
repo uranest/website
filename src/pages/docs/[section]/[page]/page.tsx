@@ -3,8 +3,17 @@ import DocsShell from "@/components/DocsShell.js";
 import CodePane from "@/components/CodePane.js";
 import InstallBox from "@/components/InstallBox.js";
 import Link from "@/components/Link.js";
+import ChapterBench from "@/components/ChapterBench.js";
+import FactStage from "@/components/FactStage.js";
+import LibBench from "@/components/LibBench.js";
 import { PAGES } from "@/services/site-data.js";
-import { LIBS, canonSlug, groupOf, partOf, sectionNeighbors } from "@/services/docs-nav.js";
+import { LIBS, canonSlug, groupOf, ownerOf, sectionNeighbors } from "@/services/docs-nav.js";
+import { libBenchOf } from "@/services/lib-benches.js";
+
+function repoAbbrev(url: string): string {
+  if (!url) return "";
+  return url.replace("https://github.com/", "");
+}
 
 function sample(item) {
   const run = item.run !== false;
@@ -16,7 +25,7 @@ function sample(item) {
       label={item.label}
       lang={item.lang}
       run={run}
-      output={run && item.lang === "ura" ? item.output : undefined}
+      output={item.lang === "ura" ? item.output : undefined}
     />
   );
 }
@@ -24,67 +33,17 @@ function sample(item) {
 function FlagList(props) {
   return (
     <ura-if cond={!!props.rows}>
-      <dl className="flag-list">
+      <div className="flag-chips">
         <ura-loop on={props.rows || []} by="name">
-          {(row) => (
-            <div className="flag-row">
-              <dt><code>{row.name}</code></dt>
-              <dd>{row.use}</dd>
-            </div>
-          )}
+          {(row) => <code>{row.name}</code>}
         </ura-loop>
-      </dl>
+      </div>
     </ura-if>
-  );
-}
-
-function Notes(props) {
-  return (
-    <ura-if cond={!!props.notes}>
-      <ura-loop on={props.notes || []}>
-        {(line) => <p>{line}</p>}
-      </ura-loop>
-    </ura-if>
-  );
-}
-
-function Combined(props) {
-  return (
-    <ura-loop on={props.parts}>
-      {(part) => {
-        const item = PAGES.find((page) => page.slug === part.slug);
-        return (
-          <section className="lib-block" id={part.id} data-part={part.id}>
-            <h2>{item.title}</h2>
-            <p>{item.text}</p>
-            <Notes notes={item.notes} />
-            <FlagList rows={item.rows} />
-            <ura-if cond={!!item.code}>{sample(item)}</ura-if>
-          </section>
-        );
-      }}
-    </ura-loop>
   );
 }
 
 function pageItem(slug) {
   return PAGES.find((page) => page.slug === slug);
-}
-
-function showHash() {
-  const id = location.hash.slice(1);
-  if (!id) return;
-  let n = 0;
-  const go = () => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView();
-      return;
-    }
-    n += 1;
-    if (n < 30) requestAnimationFrame(go);
-  };
-  requestAnimationFrame(go);
 }
 
 function jumpTo(href) {
@@ -98,13 +57,30 @@ function jumpTo(href) {
   );
 }
 
+function sendHash(group) {
+  if (!group) return null;
+  return (
+    <exec
+      call={() => {
+        const id = location.hash.slice(1);
+        if (!id) return;
+        const part = group.parts.find((item) => item.id === id || item.slug.endsWith("/" + id));
+        if (!part) return;
+        history.replaceState({}, "", withBase(`/docs/${part.slug}`));
+        refresh();
+      }}
+    />
+  );
+}
+
 function DocPage(props) {
   const slug = `${props.section}/${props.page}`;
-  const item = pageItem(slug);
   const canon = canonSlug(slug);
-  const page = pageItem(canon) || item;
+  const page = pageItem(canon);
   const group = groupOf(canon);
+  const owner = ownerOf(canon);
   const near = sectionNeighbors(canon);
+  const lib = libBenchOf(canon);
 
   if (slug === "library/libraries") {
     const hash = typeof location !== "undefined" ? location.hash : "";
@@ -113,14 +89,12 @@ function DocPage(props) {
   }
 
   if (slug === "start/hello") return jumpTo("/docs/start/intro");
-
-  const hit = partOf(slug);
-  if (hit && hit.group.slug !== slug) return jumpTo(`/docs/${hit.group.slug}#${hit.part.id}`);
+  if (slug === "language/comments") return jumpTo("/docs/language/indent");
 
   if (!page) {
     return (
       <DocsShell slug={slug}>
-        <article className="docs-article" key={slug}>
+        <article className="docs-article indent-reveal" key={slug}>
           <h1>This docs path is empty</h1>
           <p>No page matches this path. Open the docs index.</p>
           <Link href="/docs">Docs</Link>
@@ -131,28 +105,36 @@ function DocPage(props) {
 
   return (
     <DocsShell slug={canon}>
-      <article className="docs-article page-in" key={canon}>
-        <p className="kicker">{page.kicker}</p>
+      <article className="docs-article page-in indent-reveal" key={canon}>
+        <div className="docs-head">
+          <p className="kicker">{owner ? owner.title : page.kicker}</p>
+          <ura-if cond={!!page.github}>
+            <a className="docs-repo" href={page.github} target="_blank" rel="noreferrer">
+              {repoAbbrev(page.github)} <span aria-hidden="true">↗</span>
+            </a>
+          </ura-if>
+        </div>
         <h1>{page.title}</h1>
-        <p>{page.text}</p>
-        <Notes notes={page.notes} />
-        <FlagList rows={page.rows} />
-        <ura-if cond={!!page.github}>
-          <p className="repo-link">
-            <a href={page.github}>{(page.github || "").replace("https://", "")}</a>
-          </p>
+        <ura-if cond={!!group}>
+          <ChapterBench title={page.title} parts={group ? group.parts : []} />
+        </ura-if>
+        <ura-if cond={!group && !!lib}>
+          <LibBench slug={canon} title={page.title} />
+        </ura-if>
+        <ura-if cond={!group && !lib}>
+          <FactStage slug={canon} />
         </ura-if>
         <ura-if cond={canon === "start/install"}>
           <InstallBox />
         </ura-if>
-        <ura-if cond={!!group}>
-          <Combined parts={group ? group.parts : []} />
-        </ura-if>
-        <ura-if cond={!group && !!page.code}>{sample(page)}</ura-if>
-        <ura-if cond={!group && !!page.more}>
+        <ura-if cond={!group && !lib && !!page.code}>{sample(page)}</ura-if>
+        <ura-if cond={!group && !lib && !!page.more}>
           <ura-loop on={page.more}>
             {(item) => sample(item)}
           </ura-loop>
+        </ura-if>
+        <ura-if cond={!lib}>
+          <FlagList rows={page.rows} />
         </ura-if>
         <nav className="docs-pager">
           {near.prev ? (
@@ -172,7 +154,7 @@ function DocPage(props) {
             <span></span>
           )}
         </nav>
-        <exec call={() => showHash()} />
+        {sendHash(group)}
       </article>
     </DocsShell>
   );

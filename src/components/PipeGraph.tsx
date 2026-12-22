@@ -83,7 +83,6 @@ export default function PipeGraph() {
           )}
         </ura-loop>
       </div>
-      <p className="pipe-note">{STEPS[at].note}</p>
     </div>
   );
 }

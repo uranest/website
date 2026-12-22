@@ -6,3 +6,5 @@ fn main():
         io::out("open\n")
     else:
         io::out("closed\n")
+    /* comments drop out before parse */
+}

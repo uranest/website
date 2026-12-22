@@ -1,24 +1,32 @@
 use "@/core"
 
 fn main():
-    n i32 = 3          // whole number
-    many i32 = 100 000 000
-    edge i32 = max::i32Type
-    ok bool = True     // true or false
-    ch char = 'U'      // one character
-    x f32 = 1.5        // decimal
-    y f64 = 1.5
-    half f16 = 1.5f16
-    widef f80 = 1.5
-    ext f128 = 1.5
-    wide i128 = max::i128Type
-    huge i256 = max::i256Type
-    byte u8 = 255
-    short u16 = 65_535
-    word u32 = 4_294_967_295
-    big u64 = max::u64Type
-    wideu u128 = max::u128Type
-    hugue u256 = max::u256Type
-    wave unic = '🌊'
+    n      i32    = 3            // whole number
+    many   i32    = 100 000 000
+    packed i64    = 100
+                    200
+                    300          // 100200300
+    edge   i32    = max::i32Type
+    ok     bool   = True         // true or false
+    ch     char   = 'U'          // one character
+    x      f32    = 1.5          // decimal
+    y      f64    = 1.5
+    half   f16    = 1.5f16
+    widef  f80    = 1.5
+    ext    f128   = 1.5
+    wide   i128   = max::i128Type
+    huge   i256   = max::i256Type
+    byte   u8     = 255
+    short  u16    = 65_535
+    word   u32    = 4_294_967_295
+    big    u64    = max::u64Type
+    wideu  u128   = max::u128Type
+    hugeu  u256   = max::u256Type
+    wave   unic   = '🌊'
+    line   String = "types "
+                    "and values"
     // {n} writes the value into the text
-    io::out($"{n} {many} {edge} {ok} {ch} {x} {y} {half} {widef} {ext as f64} {wide} {huge} {byte} {short} {word} {big} {wideu as u256} {hugue} {wave}\n")
+    io::out($"{n} {many} {packed} {edge} {ok} {ch} {x} {y} "
+            "{half} {widef} {ext as f64} {wide} {huge} "
+            "{byte} {short} {word} {big} {wideu as u256} "
+            "{hugeu} {wave} {line}\n")

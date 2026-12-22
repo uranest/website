@@ -1,4 +1,10 @@
-export const DOC_TREE = [
+type DocNode = {
+  title: string;
+  slug?: string;
+  children?: DocNode[];
+};
+
+export const DOC_TREE: DocNode[] = [
   {
     title: "Start",
     children: [
@@ -15,7 +21,6 @@ export const DOC_TREE = [
         slug: "language/syntax",
         children: [
           { slug: "language/indent", title: "Indent" },
-          { slug: "language/comments", title: "Comments" },
           { slug: "language/script", title: "Script" },
           { slug: "language/meta", title: "ura::" },
         ],
@@ -56,7 +61,7 @@ export const DOC_TREE = [
           { slug: "language/poly", title: "Polymorphism" },
           { slug: "language/nested", title: "Nested fn" },
           { slug: "language/fn-values", title: "Fn values" },
-          { slug: "language/handlers", title: "Trailing handlers" },
+          { slug: "language/handlers", title: "Caller" },
           { slug: "language/pack", title: "Pack" },
         ],
       },
@@ -68,6 +73,7 @@ export const DOC_TREE = [
           { slug: "language/literals", title: "Struct literal" },
           { slug: "language/unpack", title: "Unpack" },
           { slug: "language/methods", title: "Methods" },
+          { slug: "language/operators", title: "Operators" },
           { slug: "language/static", title: "Static" },
           { slug: "language/pubvar", title: "pub values" },
           { slug: "language/from", title: "from" },
@@ -95,7 +101,6 @@ export const DOC_TREE = [
           { slug: "language/alias", title: "Type alias" },
         ],
       },
-      { slug: "language/operators", title: "Operators" },
       { slug: "language/enums", title: "Enums" },
     ],
   },
@@ -142,12 +147,9 @@ export const DOC_TREE = [
     ],
   },
   {
-    title: "Packages",
-    slug: "language/packages",
-  },
-  {
     title: "Library",
     children: [
+      { slug: "language/packages", title: "Packages" },
       { slug: "library/core", title: "core" },
       {
         title: "Collections",
@@ -217,6 +219,7 @@ export const DOC_TREE = [
         ],
       },
       { slug: "library/docker", title: "docker" },
+      { slug: "library/ansible", title: "ansible" },
     ],
   },
   {
@@ -238,7 +241,6 @@ export const GROUPS = [
     title: "Syntax",
     parts: [
       { slug: "language/indent", id: "indent", title: "Indent" },
-      { slug: "language/comments", id: "comments", title: "Comments" },
       { slug: "language/script", id: "script", title: "Script" },
       { slug: "language/meta", id: "meta", title: "ura::" },
     ],
@@ -279,7 +281,7 @@ export const GROUPS = [
       { slug: "language/poly", id: "poly", title: "Polymorphism" },
       { slug: "language/nested", id: "nested", title: "Nested fn" },
       { slug: "language/fn-values", id: "fn-values", title: "Fn values" },
-      { slug: "language/handlers", id: "handlers", title: "Trailing handlers" },
+      { slug: "language/handlers", id: "handlers", title: "Caller" },
       { slug: "language/pack", id: "pack", title: "Pack" },
     ],
   },
@@ -291,6 +293,7 @@ export const GROUPS = [
       { slug: "language/literals", id: "literals", title: "Struct literal" },
       { slug: "language/unpack", id: "unpack", title: "Unpack" },
       { slug: "language/methods", id: "methods", title: "Methods" },
+      { slug: "language/operators", id: "operators", title: "Operators" },
       { slug: "language/static", id: "static", title: "Static" },
       { slug: "language/pubvar", id: "pubvar", title: "pub values" },
       { slug: "language/from", id: "from", title: "from" },
@@ -384,6 +387,7 @@ export const LIBS = [
   "postgres",
   "orm",
   "docker",
+  "ansible",
   "llvm",
   "vulkan",
   "opencl",
@@ -395,7 +399,7 @@ export const LIBS = [
   "test",
 ];
 
-export function leaves(nodes = DOC_TREE, trail = []) {
+export function leaves(nodes: DocNode[] = DOC_TREE, trail: string[] = []) {
   const out = [];
   for (const node of nodes) {
     if (node.slug && !(node.children && node.children.length)) {
@@ -424,16 +428,7 @@ export function leaves(nodes = DOC_TREE, trail = []) {
 
 const PAGES_NAV = leaves();
 
-export const DOC_NAV = PAGES_NAV.concat(
-  GROUPS.flatMap((group) =>
-    group.parts.map((part) => ({
-      slug: part.slug,
-      title: part.title,
-      group: group.title,
-      href: `/docs/${group.slug}#${part.id}`,
-    })),
-  ),
-);
+export const DOC_NAV = PAGES_NAV;
 
 export function groupOf(slug) {
   return GROUPS.find((group) => group.slug === slug) || null;
@@ -447,14 +442,17 @@ export function partOf(slug) {
   return null;
 }
 
+export function ownerOf(slug) {
+  return GROUPS.find((group) => group.parts.some((part) => part.slug === slug)) || null;
+}
+
 export function canonSlug(slug) {
   if (slug === "start/hello") return "start/intro";
   if (slug === "library/libraries") return "library/cstd";
   if (slug === "language/threads") return "language/jobs";
   if (slug === "language/process") return "language/jobs";
   if (slug === "language/fork") return "language/jobs";
-  const hit = partOf(slug);
-  if (hit) return hit.group.slug;
+  if (slug === "language/comments") return "language/indent";
   return slug;
 }
 
@@ -466,15 +464,14 @@ export function neighbors(slug) {
   };
 }
 
-function sectionPages(nodes = DOC_TREE, out = []) {
+function sectionPages(nodes: DocNode[] = DOC_TREE, out = []) {
   for (const node of nodes) {
     if (node.slug) {
       const slug = canonSlug(node.slug);
       if (!out.some((item) => item.slug === slug)) {
-        const group = groupOf(slug);
         out.push({
           slug,
-          title: group ? group.title : node.title,
+          title: node.title,
           href: `/docs/${slug}`,
         });
       }
@@ -498,11 +495,14 @@ export function sectionNeighbors(slug) {
   };
 }
 
-function findTrail(nodes, slug, trail) {
+function findTrail(nodes: DocNode[], slug, trail) {
   for (const node of nodes) {
     if (node.slug === slug) return trail.concat({ label: node.title, href: `/docs/${node.slug}` });
     if (!node.children) continue;
-    const hit = findTrail(node.children, slug, trail.concat({ label: node.title }));
+    const next = node.slug
+      ? trail.concat({ label: node.title, href: `/docs/${node.slug}` })
+      : trail.concat({ label: node.title });
+    const hit = findTrail(node.children, slug, next);
     if (hit) return hit;
   }
   return null;
@@ -515,40 +515,19 @@ export function crumbsOf(slug) {
   return findTrail(DOC_TREE, canon, root) || findTrail(DOC_TREE, slug, root) || root;
 }
 
-function sideItems(nodes) {
-  const out = [];
-  for (const node of nodes || []) {
-    if (node.children && node.children.length && !node.slug) {
-      out.push({ kind: "label", title: node.title });
-      out.push(...sideItems(node.children));
-      continue;
-    }
-    if (node.slug) {
-      const canon = canonSlug(node.slug);
-      if (!out.some((item) => item.kind !== "label" && item.slug === canon)) {
-        const group = groupOf(canon);
-        out.push({
-          kind: "link",
-          slug: canon,
-          title: group ? group.title : node.title,
-          href: `/docs/${canon}`,
-        });
-      }
-    }
-  }
-  return out;
+function sideNode(node: DocNode) {
+  const slug = node.slug ? canonSlug(node.slug) : "";
+  const items = (node.children || []).map(sideNode);
+  return {
+    title: node.title,
+    slug,
+    href: slug ? `/docs/${slug}` : "",
+    items,
+  };
 }
 
 export function sideNav() {
-  return DOC_TREE.map((group) => ({
-    title: group.title,
-    items: sideItems(group.slug ? [{ slug: group.slug, title: group.title, children: group.children }] : group.children),
-  }));
-}
-
-export function tocOf(slug) {
-  const group = groupOf(canonSlug(slug));
-  return group ? group.parts.map((part) => ({ id: part.id, title: part.title })) : [];
+  return DOC_TREE.map(sideNode);
 }
 
 export function indexGroups() {
@@ -558,10 +537,9 @@ export function indexGroups() {
     const push = (slug, title) => {
       const canon = canonSlug(slug);
       if (items.some((item) => item.slug === canon)) return;
-      const group = groupOf(canon);
       items.push({
         slug: canon,
-        title: group ? group.title : title,
+        title,
         href: `/docs/${canon}`,
       });
     };

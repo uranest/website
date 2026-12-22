@@ -3,24 +3,52 @@ import Link from "@/components/Link.js";
 import DocSearch from "@/components/DocSearch.js";
 import { canonSlug, sideNav } from "@/services/docs-nav.js";
 
-function hasSlug(items, slug) {
-  return (items || []).some((item) => item.slug === slug);
+function here(node, slug) {
+  if (node.slug === slug) return true;
+  return (node.items || []).some((child) => here(child, slug));
 }
 
-function SideEntry(props) {
-  const item = props.item;
+function holdToggle(event) {
+  if (event.target.closest && event.target.closest("a")) event.preventDefault();
+}
+
+function TreeNode(props) {
+  const node = props.node;
   const slug = props.slug;
-  if (item.kind === "label") {
-    return <div className="docs-side-label">{item.title}</div>;
+  const kids = node.items || [];
+  if (!kids.length) {
+    return (
+      <Link
+        href={node.href}
+        className={node.slug === slug ? "is-here" : ""}
+        current={node.slug === slug ? "page" : null}
+      >
+        {node.title}
+      </Link>
+    );
   }
   return (
-    <Link
-      href={item.href}
-      className={item.slug === slug ? "is-here" : ""}
-      current={item.slug === slug ? "page" : null}
-    >
-      {item.title}
-    </Link>
+    <details className={here(node, slug) ? "docs-tree is-here" : "docs-tree"} open={here(node, slug)}>
+      <summary onclick={node.href ? holdToggle : null}>
+        <ura-if cond={!!node.href}>
+          <Link
+            href={node.href}
+            className={node.slug === slug ? "docs-tree-link is-here" : "docs-tree-link"}
+            current={node.slug === slug ? "page" : null}
+          >
+            {node.title}
+          </Link>
+        </ura-if>
+        <ura-else>
+          <span className="docs-tree-name">{node.title}</span>
+        </ura-else>
+      </summary>
+      <div className="docs-tree-kids">
+        <ura-loop on={kids}>
+          {(child) => <TreeNode node={child} slug={slug} />}
+        </ura-loop>
+      </div>
+    </details>
   );
 }
 
@@ -31,16 +59,7 @@ export default function DocsSide(props) {
     <aside className="docs-side" aria-label="Documentation">
       <DocSearch />
       <ura-loop on={groups}>
-        {(group) => (
-          <details className="docs-branch" open={hasSlug(group.items, slug)}>
-            <summary>{group.title}</summary>
-            <div className="docs-kids">
-              <ura-loop on={group.items}>
-                {(item) => <SideEntry item={item} slug={slug} />}
-              </ura-loop>
-            </div>
-          </details>
-        )}
+        {(group) => <TreeNode node={group} slug={slug} />}
       </ura-loop>
     </aside>
   );

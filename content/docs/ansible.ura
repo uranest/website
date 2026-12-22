@@ -1,0 +1,7 @@
+use "@/core"
+use "@/ansible"
+
+fn main():
+    host Ansible::Host = Ansible::Host::local()
+    play Ansible::Play = Ansible::Play::new()
+    io::out("ansible ready\n")

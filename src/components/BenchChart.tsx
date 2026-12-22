@@ -132,7 +132,7 @@ export default function BenchChart() {
       </div>
 
       <p className="bench-foot">
-        Built with Ura <code>@/http</code> + <code>@/orm</code> + SQLite. Throughput from the Docker notes bench; cold start and memory from host process runs. Longer bar means a larger number on that measure.{" "}
+        <code>@/http</code> + <code>@/orm</code> + SQLite.{" "}
         <a
           href="/docs/library/http"
           onclick={(event) => {

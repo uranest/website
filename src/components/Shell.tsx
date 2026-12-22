@@ -115,7 +115,7 @@ export default function Shell(props, children) {
       </footer>
       <exec
         call={() => {
-          if (props.rail) bootIndentReveal();
+          bootIndentReveal();
         }}
       />
     </div>

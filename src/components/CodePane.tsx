@@ -86,6 +86,7 @@ export default function CodePane(props) {
   const lang = props.lang || "ura";
   const editable = lang === "ura";
   const runnable = props.run !== false && lang === "ura";
+  const showOut = lang === "ura" && (runnable || !!plain(props.output || ""));
   const host = typeof location !== "undefined" ? location.hostname : "";
   const canRun = runnable && !host.endsWith("github.io");
   const files = () => drafts();
@@ -159,7 +160,7 @@ export default function CodePane(props) {
   };
 
   return (
-    <div className={runnable ? "code-mount code-split" : "code-mount"}>
+    <div className={showOut ? "code-mount code-split" : "code-mount"}>
       <div className="code-block" data-ide={editable ? "" : null}>
         <header className="has-tabs">
           <div className="file-tabs" role="tablist">
@@ -201,7 +202,7 @@ export default function CodePane(props) {
           }}
         />
       </div>
-      <ura-if cond={runnable}>
+      <ura-if cond={showOut}>
         <div className="term-block">
           <header>
             <span>stdout</span>

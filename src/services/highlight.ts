@@ -1,6 +1,6 @@
 export const KEYWORDS = new Set([
   "fn", "return", "if", "elif", "else", "while", "for", "in", "struct", "spec", "match",
-  "case", "default", "use", "from", "operator", "pub", "mod",
+  "case", "default", "use", "link", "from", "operator", "pub", "mod",
   "break", "continue", "enum", "template", "proto", "as", "assert",
   "and", "or", "not", "is", "xor", "typeof", "sizeof",
 ]);
@@ -16,6 +16,23 @@ export const TYPES = new Set([
   "Http", "Request", "Response", "Handler", "Socket",
   "Db", "Driver", "Query", "Rows", "Sqlite",
 ]);
+
+export function looksLikeCall(src, i) {
+  if (src[i] === "(") return true;
+  if (src[i] !== "<") return false;
+  let depth = 0;
+  while (i < src.length) {
+    const c = src[i];
+    if (c === "\n") return false;
+    if (c === "<") depth++;
+    else if (c === ">") {
+      depth--;
+      if (depth === 0) return src[i + 1] === "(";
+    }
+    i++;
+  }
+  return false;
+}
 
 function skipQuoted(src, i) {
   const quote = src[i];
@@ -59,6 +76,17 @@ function skipInterp(src, i) {
   return i;
 }
 
+function joinQuoteAt(src, i) {
+  let j = i;
+  let below = false;
+  while (j < src.length && (src[j] === " " || src[j] === "\t" || src[j] === "\n" || src[j] === "\r")) {
+    if (src[j] === "\n") below = true;
+    j++;
+  }
+  if (below && src[j] === '"') return j;
+  return -1;
+}
+
 function scanQuoted(src, i, fmt, push) {
   const quote = src[i];
   push("tok-str", quote);
@@ -69,7 +97,18 @@ function scanQuoted(src, i, fmt, push) {
     push("tok-str", buf);
     buf = "";
   };
-  while (i < src.length && src[i] !== quote) {
+  while (i < src.length) {
+    if (src[i] === quote) {
+      const joinAt = fmt && quote === '"' ? joinQuoteAt(src, i + 1) : -1;
+      flush();
+      push("tok-str", quote);
+      i++;
+      if (joinAt < 0) return i;
+      if (joinAt > i) push("tok-id", src.slice(i, joinAt));
+      push("tok-str", src[joinAt]);
+      i = joinAt + 1;
+      continue;
+    }
     if (src[i] === "\\" && i + 1 < src.length) {
       flush();
       push("tok-esc", src.slice(i, i + 2));
@@ -78,13 +117,13 @@ function scanQuoted(src, i, fmt, push) {
     }
     if (fmt && src[i] === "{") {
       flush();
-      push("tok-punct", "{");
+      push("tok-interp", "{");
       i++;
       const start = i;
       i = skipInterp(src, i);
       for (const tok of highlightUra(src.slice(start, i))) push(tok.cls, tok.text);
       if (src[i] === "}") {
-        push("tok-punct", "}");
+        push("tok-interp", "}");
         i++;
       }
       continue;
@@ -93,10 +132,6 @@ function scanQuoted(src, i, fmt, push) {
     i++;
   }
   flush();
-  if (src[i] === quote) {
-    push("tok-str", quote);
-    i++;
-  }
   return i;
 }
 
@@ -122,10 +157,18 @@ export function highlightUra(src) {
       i = j;
       continue;
     }
-    if (c === "$" && src[i + 1] === '"') {
-      push("tok-punct", "$");
+    if (c === "/" && src[i + 1] === "*") {
+      let j = i + 2;
+      while (j < src.length && !(src[j] === "*" && src[j + 1] === "/")) j++;
+      if (j < src.length) j += 2;
+      push("tok-cm", src.slice(i, j));
+      i = j;
+      continue;
+    }
+    if (c === "$") {
+      push("tok-fmt", "$");
       i++;
-      i = scanQuoted(src, i, true, push);
+      if (src[i] === '"') i = scanQuoted(src, i, true, push);
       continue;
     }
     if (c === '"' || c === "'") {
@@ -165,7 +208,7 @@ export function highlightUra(src) {
       while (j < src.length && /[A-Za-z0-9_]/.test(src[j])) j++;
       const word = src.slice(i, j);
       if (inEnum && col === 0 && word !== "enum") inEnum = false;
-      const call = src[j] === "(";
+      const call = looksLikeCall(src, j);
       if ((KEYWORDS.has(word) || word === "type") && !afterDot) {
         push("tok-kw", word);
         if (word === "enum") sawEnum = true;
@@ -188,9 +231,12 @@ export function highlightUra(src) {
       afterColons = true;
       continue;
     }
-    if ("=+-*/<>!&|%".includes(c)) {
-      push("tok-op", c);
-      i++;
+    if ("=+-*/<>!&|^%~".includes(c)) {
+      let j = i + 1;
+      if ((c === "<" || c === ">") && src[j] === c) j++;
+      if (src[j] === "=" && "=!<>+-*/%&|^".includes(c)) j++;
+      push("tok-op", src.slice(i, j));
+      i = j;
       afterColons = false;
       continue;
     }

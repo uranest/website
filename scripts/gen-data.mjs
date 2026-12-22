@@ -59,20 +59,32 @@ const pages = [
     ],
   ),
   note(
-    bash("start/install", "start", "Installation", "The curl line downloads the release binary and adds ~/.local/bin to PATH. Source build needs git, clang, LLVM 12, Lua, and make.", "", "install"),
+    bash("start/install", "start", "Installation", "The curl line downloads the release binary and adds ~/.local/bin to PATH. Source build needs git, clang, LLVM 12 to 23, Lua, and make. The installer also copies editor support for VS Code, Cursor, Vim, Neovim, and Emacs.", "", "install"),
     [
       "After a source build, bin/ura is the compiler. Put bin/ on PATH, or source config/config.sh.",
       "ura -version prints the ura version and the LLVM version. ura -help prints the command list.",
+      "An AI agent uses ura init --agent, then ura install.",
     ],
   ),
-  note(
-    bash("start/projects", "start", "Projects", "ura init writes a project once. ura install fetches packages from ura.lock. ura run builds and runs.", "ura init hello && cd hello\nura install\nura run", "project"),
-    [
-      "ura init also writes tests/_.ura. ura tests compiles that folder file.",
-      "ura init --backend writes an HTTP layout: backend/app.ura, settings, shared, and a health module.",
-      "Flags take - or --. ura main.ura --O2 and ura main.ura -o hello are the same shape as the short form.",
+  {
+    ...note(
+      bash("start/projects", "start", "Projects", "ura init writes a project once. ura install fetches packages from ura.lock. ura run builds and runs. ura init --agent copies agent guides.", "ura init hello && cd hello\nura install\nura run", "project"),
+      [
+        "ura init also writes tests/_.ura. ura tests compiles that folder file.",
+        "ura init --backend writes an HTTP layout: backend/app.ura, settings, shared, and a health module.",
+        "An AI agent uses ura init --agent inside the project. That flag locks uranest/agent and copies AGENTS.md plus LANGUAGE.md, PACKAGES.md, CLI.md, and STYLE.md. ura install copies those files again.",
+        "ura backend/app.ura --live rebuilds when a .ura file changes. The listening server keeps the last binary until you start ./app again. Same idea as nodemon in Node.",
+        "Flags take - or --. ura main.ura --O2 and ura main.ura -o hello are the same shape as the short form.",
+      ],
+    ),
+    more: [
+      {
+        code: "ura init --agent\nura install",
+        label: "agent",
+        lang: "bash",
+      },
     ],
-  ),
+  },
   {
     slug: "language/syntax",
     kicker: "language",
@@ -84,11 +96,8 @@ const pages = [
     [
       "if, while, for, match, fn, struct, spec, enum, and mod all use a colon, then an indented body.",
       "A body can sit on the same line as the colon when the block is one statement.",
+      "// runs to the end of the line. /* ... */ can span lines. The compiler drops both before parse.",
     ],
-  ),
-  note(
-    page("language/comments", "syntax", "Comments", "// starts a line comment. /* ... */ is a block comment and can span lines.", "comments"),
-    ["The compiler drops comments before parse. They do not change the program."],
   ),
   note(
     page("language/script", "syntax", "Script", "A file with no fn main is a script. Top-level lines run in order, like a small program.", "script"),
@@ -109,10 +118,20 @@ const pages = [
     ],
   ),
   note(
-    page("language/types", "values", "Types", "Built in: i1–i256. Unsigned: u8, u16, u32, u64, u128, u256. Floats: f16, f32, f64, f80, f128. bool, char, unic, void. _ or a thousands space may sit between digits: 1_000 and 1 000 are 1000. String, Array, Map, Set, Maybe, Range come from core. Integer edges are max::i32Type and min::i32Type.", "types"),
+    page(
+      "language/types",
+      "values",
+      "Types",
+      "A declaration names a type, then a value. Integers, floats, bool, char, unic, and void are built in. String, Array, Map, Set, Maybe, and Range come from core.",
+      "types",
+    ),
     [
+      "Built in: i1–i256. Unsigned: u8, u16, u32, u64, u128, u256. Floats: f16, f32, f64, f80, f128.",
       "True and False are the bool values. A char is one byte. unic holds a Unicode scalar, so '🌊' fits.",
+      "_ or a thousands space may sit between digits: 1_000 and 1 000 are 1000. Digits on a later line join the number.",
+      "A later line that starts with a quote joins the string. Integer edges are max::i32Type and min::i32Type.",
       "A number literal takes the type of its target when it fits. A value that does not fit is an error until you cast with as.",
+      "100 on one line and 200 on the next is 100200. \"types \" then \"and values\" is one string.",
       "i8[] is a raw C string or byte buffer. New code prefers String and Array<T>.",
     ],
   ),
@@ -206,7 +225,7 @@ const pages = [
     page("language/fn-values", "functions", "Fn values", "fn(i32) i32 is a function type. Pass a function and call it.", "fn-values"),
   ),
   note(
-    page("language/handlers", "functions", "Trailing handlers", "A call can take a trailing block. The block is the last argument.", "handlers"),
+    page("language/handlers", "functions", "Caller", "A call can take a trailing block. The block is the last argument.", "handlers"),
     ["HTTP routes use the same shape: app.get(\"/\", req &Http::Request) Http::Response: then the handler body."],
   ),
   note(
@@ -228,6 +247,22 @@ const pages = [
   note(
     page("language/methods", "structs", "Methods", "A method lives on the struct. self is the receiver.", "methods"),
     ["Inside a method, a bare field or method name is an error. Write self.name. A method on a &Struct receiver can change the original."],
+  ),
+  note(
+    page("language/operators", "structs", "Operators", "A struct can define +, ==, [], and other operators.", "operators"),
+    [
+      "Overloads sit outside the struct: operator + (a &Vec, b &Vec) Vec. += needs its own operator.",
+      "operator [] must return an address, so an item can be read and written. operator == returns bool.",
+    ],
+    [
+      { name: "+ - * / %", use: "Arithmetic on numbers, and overloads on structs." },
+      { name: "== != < > <= >=", use: "Comparisons. is is the same as ==." },
+      { name: "[] []=", use: "Index read and write. [] returns a ref." },
+      { name: "=", use: "Copy. A plain struct copies field by field." },
+      { name: "$", use: "Format a struct as String." },
+      { name: "in", use: "Lets for walk a struct." },
+      { name: "clean", use: "Runs when the value leaves, or when clean(x) is called." },
+    ],
   ),
   note(
     page("language/static", "structs", "Static", "pub fn has no self. Call it with Type::name.", "static"),
@@ -329,22 +364,6 @@ const pages = [
   note(
     page("language/heap", "arena", "Heap", "Heap::arena is a bump allocator. Use it for a batch of short-lived bytes.", "heap"),
     ["Heap::new is a general heap. Array can reserve from a Heap. @heap sends growth to one Heap until @end."],
-  ),
-  note(
-    page("language/operators", "language", "Operators", "A struct can define +, ==, [], and other operators.", "operators"),
-    [
-      "Overloads sit outside the struct: operator + (a &Vec, b &Vec) Vec. += needs its own operator.",
-      "operator [] must return an address, so an item can be read and written. operator == returns bool.",
-    ],
-    [
-      { name: "+ - * / %", use: "Arithmetic on numbers, and overloads on structs." },
-      { name: "== != < > <= >=", use: "Comparisons. is is the same as ==." },
-      { name: "[] []=", use: "Index read and write. [] returns a ref." },
-      { name: "=", use: "Copy. A plain struct copies field by field." },
-      { name: "$", use: "Format a struct as String." },
-      { name: "in", use: "Lets for walk a struct." },
-      { name: "clean", use: "Runs when the value leaves, or when clean(x) is called." },
-    ],
   ),
   note(
     page("language/enums", "language", "Enums", "An enum is a named set of variants. Match with Enum::variant.", "enums"),
@@ -483,6 +502,7 @@ const pages = [
       "Http::Response::status(Http::Status::ok).text writes a reply. html, json, and file are the other body helpers.",
       "Http::Client::tcp, Http::Client::unix, and Http::Client::backend make a client. client.get(path) returns Promise of the reply.",
       "req.param reads a path slot. req.query reads a query name. req.json parses the body.",
+      "ura http.ura --live watches the compile. Edit a handler while the server stays up. ura rebuilds the binary. Start ./http again to serve the new build. Same idea as nodemon in Node.",
     ],
     [
       { name: "Http::new", use: "Build a server." },
@@ -533,6 +553,17 @@ const pages = [
     [
       { name: "start / stop", use: "Create and run, or stop the container." },
       { name: "exec", use: "Run a command inside and read stdout." },
+    ],
+  ),
+  note(
+    repo({ ...page("library/ansible", "library", "ansible", "ura install ansible. Ansible::Host::local is this machine. Ansible::Play::new starts a play. The package writes inventory and play.yml, then runs ansible-playbook.", "ansible"), run: false }, "ansible"),
+    [
+      "Host holds name, addr, user, keyPath, conn, and sshPort. Play holds title, hosts, tasks, becomeRoot, and checkMode. checkMode adds --check to ansible-playbook.",
+      "Needs ansible-playbook on PATH.",
+    ],
+    [
+      { name: "Ansible::Host::local", use: "This machine as a host." },
+      { name: "Ansible::Play::new", use: "Start a play." },
     ],
   ),
   note(
@@ -602,13 +633,13 @@ const pages = [
     slug: "language/functions",
     kicker: "language",
     title: "Functions",
-    text: "A function names its work. return, polymorphism, nested functions, function values, trailing handlers, and ...args packs belong here.",
+    text: "A function names its work. return, polymorphism, nested functions, function values, Caller, and ...args packs belong here.",
   },
   {
     slug: "language/structs",
     kicker: "language",
     title: "Structs",
-    text: "A struct holds fields. A literal { x: 1, y: 2 } fills it with no cast. Unpack, methods, static calls, pub values, and from sit on it.",
+    text: "A struct holds fields. A literal { x: 1, y: 2 } fills it with no cast. Unpack, methods, operators, static calls, pub values, and from sit on it.",
   },
   {
     slug: "language/specs",
@@ -668,6 +699,7 @@ const pages = [
     bash("tooling/cli", "tooling", "CLI", "ura builds a program. ura run builds and runs it. Flags take - or --. After ura run, -- starts the program's own arguments.", "ura main.ura\nura run main.ura\nura run main.ura -- a b\nura main.ura -live", "cli"),
     [
       "ura tests compiles tests/_.ura in a folder. ura init, ura install, ura update, ura list, and ura remove manage a project and its packages.",
+      "ura init --agent copies AGENTS.md and LANGUAGE.md. ura install copies those files again.",
     ],
   ),
   {
@@ -682,7 +714,7 @@ const pages = [
       { name: "-Os", use: "Optimize for a smaller binary. LLVM runs the Os passes, then clang links with -Os." },
       { name: "-Oz", use: "Optimize for the smallest binary. LLVM runs the Oz passes, then clang links with -Oz." },
       { name: "-o name", use: "Write the executable as name. Without -o, ura uses the first source file stem, so main.ura becomes ./main." },
-      { name: "-live", use: "After the build, watch the .ura files in the compile. When one changes, ura rebuilds with the same command line." },
+      { name: "-live", use: "After the build, watch the .ura files in the compile. When one changes, ura rebuilds with the same command line. A listening server keeps the last binary until you start it again." },
       { name: "-help", use: "Print usage and exit. --help and -h do the same." },
       { name: "-version", use: "Print the ura version and the LLVM version, then exit. --version and -v do the same." },
     ],
@@ -741,67 +773,8 @@ fs.mkdirSync(path.join(root, "src/services"), { recursive: true });
 fs.writeFileSync(path.join(root, "src/services/site-data.ts"), out);
 console.log("wrote src/services/site-data.ts");
 
-const folded = new Set([
-  "language/indent",
-  "language/comments",
-  "language/script",
-  "language/meta",
-  "language/types",
-  "language/variables",
-  "language/casts",
-  "language/logic",
-  "language/bits",
-  "language/sizeof",
-  "language/format",
-  "language/if",
-  "language/while",
-  "language/for",
-  "language/break",
-  "language/match",
-  "language/assert",
-  "language/fn",
-  "language/return",
-  "language/poly",
-  "language/nested",
-  "language/fn-values",
-  "language/handlers",
-  "language/pack",
-  "language/dollar",
-  "language/fields",
-  "language/literals",
-  "language/unpack",
-  "language/methods",
-  "language/static",
-  "language/pubvar",
-  "language/from",
-  "language/spec",
-  "language/maybe",
-  "language/promise",
-  "language/template",
-  "language/alias",
-  "language/mod",
-  "language/use",
-  "language/link",
-  "language/refs",
-  "language/copy",
-  "language/clean",
-  "language/heap",
-  "language/if-macro",
-  "language/heap-macro",
-  "language/pool",
-  "language/run",
-  "language/run-async",
-  "language/run-process",
-  "language/proto",
-  "language/raw",
-  "tooling/cli",
-  "tooling/flags",
-  "tooling/dumps",
-  "compiler/pipeline",
-  "compiler/llvm",
-]);
 const site = process.env.SITE_URL || "http://127.0.0.1:4321";
-const urls = ["/", "/docs", ...pages.filter((item) => !folded.has(item.slug)).map((item) => `/docs/${item.slug}`)];
+const urls = ["/", "/docs", ...pages.map((item) => `/docs/${item.slug}`)];
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((href) => `  <url><loc>${site}${href === "/" ? "/" : href}</loc></url>`).join("\n")}

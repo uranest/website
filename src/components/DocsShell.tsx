@@ -1,7 +1,6 @@
 import Ura, { State } from "ura";
 import Link from "@/components/Link.js";
 import DocsSide from "@/components/DocsSide.js";
-import DocsToc from "@/components/DocsToc.js";
 import { crumbsOf } from "@/services/docs-nav.js";
 
 const NARROW = "(max-width: 959px)";
@@ -85,7 +84,6 @@ export default function DocsShell(props, children) {
         </nav>
         {children}
       </div>
-      <DocsToc slug={here} />
     </div>
   );
 }

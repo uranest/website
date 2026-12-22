@@ -1,5 +1,5 @@
 import { HighlightStyle, StreamLanguage, Tag, syntaxHighlighting } from "@/vendor/codemirror.js";
-import { KEYWORDS, MACROS, TYPES } from "@/services/highlight.js";
+import { KEYWORDS, MACROS, TYPES, looksLikeCall } from "@/services/highlight.js";
 
 const tokKw = Tag.define();
 const tokStr = Tag.define();
@@ -14,6 +14,8 @@ const tokOp = Tag.define();
 const tokPunct = Tag.define();
 const tokCm = Tag.define();
 const tokId = Tag.define();
+const tokFmt = Tag.define();
+const tokInterp = Tag.define();
 
 const uraHighlight = HighlightStyle.define([
   { tag: tokKw, class: "tok-kw" },
@@ -29,6 +31,8 @@ const uraHighlight = HighlightStyle.define([
   { tag: tokPunct, class: "tok-punct" },
   { tag: tokCm, class: "tok-cm" },
   { tag: tokId, class: "tok-id" },
+  { tag: tokFmt, class: "tok-fmt" },
+  { tag: tokInterp, class: "tok-interp" },
 ]);
 
 function scanQuoted(stream, quote, fmt) {
@@ -38,9 +42,8 @@ function scanQuoted(stream, quote, fmt) {
   }
   if (fmt && stream.peek() === "{") {
     stream.next();
-    return "tok-punct";
+    return "tok-interp";
   }
-  if (fmt && stream.eat("}")) return "tok-punct";
   if (stream.eat(quote)) return "tok-str";
   stream.next();
   return "tok-str";
@@ -48,44 +51,97 @@ function scanQuoted(stream, quote, fmt) {
 
 export const uraLanguage = StreamLanguage.define({
   startState() {
-    return { sawEnum: false, inEnum: false, afterColons: false, quote: "", fmt: false, interp: 0 };
+    return { sawEnum: false, inEnum: false, afterColons: false, quote: "", fmt: false, interp: 0, dollar: false, block: false, fmtJoin: false, fmtJoinNl: false, holdQuote: "", holdFmt: false };
   },
   copyState(state) {
     return { ...state };
   },
   token(stream, state) {
-    if (state.quote && state.interp === 0) {
+    if (stream.sol() && state.fmtJoin) state.fmtJoinNl = true;
+
+    if (state.quote && !(state.fmt && state.interp > 0)) {
       const kind = scanQuoted(stream, state.quote, state.fmt);
       if (kind === "tok-str" && stream.current() === state.quote) {
-        state.quote = "";
-        state.fmt = false;
+        if (state.holdQuote) {
+          state.quote = state.holdQuote;
+          state.fmt = state.holdFmt;
+          state.holdQuote = "";
+          state.holdFmt = false;
+        } else {
+          if (state.fmt && state.quote === '"' && state.interp === 0) {
+            state.fmtJoin = true;
+            state.fmtJoinNl = false;
+          }
+          state.quote = "";
+          state.fmt = false;
+        }
       }
-      if (state.fmt && kind === "tok-punct" && stream.current() === "{") state.interp = 1;
+      if (state.fmt && kind === "tok-interp" && stream.current() === "{") state.interp = 1;
       return kind;
     }
-    if (state.interp > 0 && stream.peek() === "}") {
-      stream.next();
-      state.interp -= 1;
-      return "tok-punct";
+
+    if (state.interp > 0) {
+      if (stream.peek() === "{") {
+        stream.next();
+        state.interp += 1;
+        return "tok-interp";
+      }
+      if (stream.peek() === "}") {
+        stream.next();
+        state.interp -= 1;
+        return "tok-interp";
+      }
+    }
+
+    if (state.block) {
+      if (stream.skipTo("*/")) {
+        stream.match("*/");
+        state.block = false;
+      } else {
+        stream.skipToEnd();
+      }
+      return "tok-cm";
     }
 
     if (stream.eatSpace()) return null;
+
+    if (state.fmtJoin && !stream.eol() && stream.peek() !== '"') {
+      state.fmtJoin = false;
+      state.fmtJoinNl = false;
+    }
 
     if (stream.match("//")) {
       stream.skipToEnd();
       return "tok-cm";
     }
+    if (stream.match("/*")) {
+      if (stream.skipTo("*/")) stream.match("*/");
+      else {
+        stream.skipToEnd();
+        state.block = true;
+      }
+      return "tok-cm";
+    }
 
-    if (stream.match('$"')) {
-      state.quote = '"';
-      state.fmt = true;
-      return "tok-str";
+    if (stream.eat("$")) {
+      state.dollar = true;
+      return "tok-fmt";
     }
     if (stream.eat('"') || stream.eat("'")) {
+      if (state.interp > 0) {
+        state.holdQuote = state.quote;
+        state.holdFmt = state.fmt;
+      }
       state.quote = stream.current();
-      state.fmt = false;
+      state.fmt = stream.current() === '"' && (state.dollar || (state.fmtJoin && state.fmtJoinNl));
+      state.dollar = false;
+      state.fmtJoin = false;
+      state.fmtJoinNl = false;
       return "tok-str";
     }
+    state.dollar = false;
+    state.fmtJoin = false;
+    state.fmtJoinNl = false;
 
     if (stream.match(/^[0-9](?:_?[0-9])*(?: [0-9]{3}(?![0-9]))*(?:\.[0-9](?:_?[0-9])*(?: [0-9]{3}(?![0-9]))*)*/)) {
       state.afterColons = false;
@@ -96,7 +152,7 @@ export const uraLanguage = StreamLanguage.define({
       const word = stream.current();
       const col = stream.column();
       if (state.inEnum && col === 0 && word !== "enum") state.inEnum = false;
-      const call = stream.peek() === "(";
+      const call = looksLikeCall(stream.string, stream.pos);
       let kind = "tok-id";
       if (KEYWORDS.has(word) || word === "type") {
         kind = "tok-kw";
@@ -116,7 +172,7 @@ export const uraLanguage = StreamLanguage.define({
       state.afterColons = true;
       return "tok-punct";
     }
-    if (stream.eat(/[=+\-*/<>!&|%]/)) {
+    if (stream.eat(/[=+\-*/<>!&|^%~]/)) {
       state.afterColons = false;
       return "tok-op";
     }
@@ -134,7 +190,7 @@ export const uraLanguage = StreamLanguage.define({
     state.afterColons = false;
     return "tok-id";
   },
-  languageData: { commentTokens: { line: "//" } },
+  languageData: { commentTokens: { line: "//", block: { open: "/*", close: "*/" } } },
   tokenTable: {
     "tok-kw": tokKw,
     "tok-str": tokStr,
@@ -149,6 +205,8 @@ export const uraLanguage = StreamLanguage.define({
     "tok-punct": tokPunct,
     "tok-cm": tokCm,
     "tok-id": tokId,
+    "tok-fmt": tokFmt,
+    "tok-interp": tokInterp,
   },
 });
 
