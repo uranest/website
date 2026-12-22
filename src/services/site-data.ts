@@ -39,12 +39,17 @@ export const PAGES = [
     "lang": "bash",
     "notes": [
       "ura init also writes tests/_.ura. ura tests compiles that folder file.",
-      "ura init --backend writes an HTTP layout: backend/app.ura, settings, shared, and a health module.",
+      "ura init --backend hello writes hello/app.ura, settings, shared, and modules/health. Compile with ura app.ura -o app.",
       "An AI agent uses ura init --agent inside the project. That flag locks uranest/agent and copies AGENTS.md plus LANGUAGE.md, PACKAGES.md, CLI.md, and STYLE.md. ura install copies those files again.",
-      "ura backend/app.ura --live rebuilds when a .ura file changes. The listening server keeps the last binary until you start ./app again. Same idea as nodemon in Node.",
+      "ura app.ura --live rebuilds when a .ura file changes. The listening server keeps the last binary until you start ./app again. Same idea as nodemon in Node.",
       "Flags take - or --. ura main.ura --O2 and ura main.ura -o hello are the same shape as the short form."
     ],
     "more": [
+      {
+        "code": "ura init --backend hello\ncd hello\nura install\nura app.ura -o app\n./app",
+        "label": "backend",
+        "lang": "bash"
+      },
       {
         "code": "ura init --agent\nura install",
         "label": "agent",
@@ -1564,12 +1569,13 @@ export const PAGES = [
     "slug": "tooling/cli",
     "kicker": "tooling",
     "title": "CLI",
-    "text": "ura builds a program. ura run builds and runs it. Flags take - or --. After ura run, -- starts the program's own arguments.",
-    "code": "ura main.ura\nura run main.ura\nura run main.ura -- a b\nura main.ura -live",
+    "text": "ura builds a program. Run ./main after the compile. ura run compiles and runs in one step. Flags take - or --. After ura run, -- starts the program's own arguments.",
+    "code": "ura main.ura\n./main\nura run main.ura\nura run main.ura -- a b\nura main.ura -live",
     "label": "cli",
     "lang": "bash",
     "notes": [
-      "ura tests compiles tests/_.ura in a folder. ura init, ura install, ura update, ura list, and ura remove manage a project and its packages.",
+      "ura tests compiles tests/_.ura in a folder. ura init, ura install, ura update, ura list, and ura remove manage a project and its packages. ura upgrade replaces this ura with the latest release.",
+      "ura init --backend writes app.ura, settings, shared, and modules/health. Compile with ura app.ura -o app.",
       "ura init --agent copies AGENTS.md and LANGUAGE.md. ura install copies those files again."
     ]
   },

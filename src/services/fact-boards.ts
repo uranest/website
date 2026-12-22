@@ -36,6 +36,7 @@ export const BOARDS: Record<string, Board> = {
       { id: "init", label: "init", flow: ["ura init hello", "cd hello"], out: "hello/" },
       { id: "get", label: "install", flow: ["ura.lock", "~/.ura/deps", "@/"], out: "deps" },
       { id: "run", label: "run", flow: ["ura run", "build", "./hello"], out: "run" },
+      { id: "backend", label: "--backend", flow: ["ura init --backend hello", "app.ura", "ura app.ura -o app"], out: "hello/" },
       { id: "agent", label: "--agent", flow: ["ura init --agent", "uranest/agent", "AGENTS.md"], out: "LANGUAGE.md" },
       { id: "live", label: "--live", flow: ["watch .ura", "rebuild", "start ./app"], out: "--live" },
     ],
@@ -626,7 +627,8 @@ export const BOARDS: Record<string, Board> = {
 
   "tooling/cli": one("cli", "ura", [
     { k: "ura main.ura", v: "build" },
-    { k: "ura run", v: "run" },
+    { k: "./main", v: "run" },
+    { k: "ura run", v: "build + run" },
     { k: "--", v: "args" },
     { k: "-live", v: "watch" },
   ]),
