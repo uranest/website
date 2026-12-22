@@ -1238,7 +1238,7 @@ export const PAGES = [
     "lang": "ura",
     "github": "https://github.com/uranest/orm",
     "notes": [
-      "Orm::new takes Db::Driver::SQLITE or Db::Driver::POSTGRES. Orm::Table::named starts a table. col adds a column. add registers a table. migrate creates it. insert writes a row. all reads rows. The sample uses a file path so SQLite reads see the table."
+      "Orm::new takes Driver::SQLITE or Driver::POSTGRES. Table::named starts a table. col adds a column. add registers a table. migrate creates it. insert writes a row. all reads rows. The sample uses a file path so SQLite reads see the table."
     ],
     "rows": [
       {
@@ -1357,18 +1357,18 @@ export const PAGES = [
     "slug": "library/mongo",
     "kicker": "library",
     "title": "mongo",
-    "text": "ura install mongo. Mongo::Db::open needs MongoDB on 27017. Documents go in and out as JSON. This machine reports a refused connection on 127.0.0.1:27017.",
+    "text": "ura install mongo. Mongo::open needs MongoDB on 27017. Documents go in and out as JSON. This machine reports a refused connection on 127.0.0.1:27017.",
     "code": "use \"@/core\"\nuse \"@/mongo\"\n\nfn main():\n    opened Promise<Mongo::Db> = Mongo::Db::open(\"mongodb://127.0.0.1:27017\", \"app\")\n    match opened:\n        case fail(why):\n            io::err(why.chars())\n            return\n        case pending():\n            return\n        case ok(db):\n            io::out(\"mongo ready\\n\")\n            db.close()\n",
     "output": "No suitable servers found (`serverSelectionTryOnce` set): [connection refused calling hello on '127.0.0.1:27017']",
     "label": "mongo.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/mongo",
     "notes": [
-      "Mongo::Db::open takes a URI and a database name. find and insert take a collection. Documents are JSON. close ends the client."
+      "Mongo::open takes a URI and a database name. find and insert take a collection. Documents are JSON. close ends the client."
     ],
     "rows": [
       {
-        "name": "Mongo::Db::open",
+        "name": "Mongo::open",
         "use": "Connect to a URI and a database name."
       },
       {
@@ -1717,7 +1717,7 @@ export const PROGRAMS = [
       },
       {
         "file": "books.ura",
-        "code": "use \"@/core\"\nuse \"@/db\"\n\nfn pad(text String, width i32) String:\n    out String = text\n\n    while out.size < width:\n        out.push(' ')\n\n    return out\n\nfn show(tag String, rows Rows):\n    io::out($\"{tag}\\n\")\n\n    idh String = pad(\"id\", 4)\n    titleh String = pad(\"title\", 28)\n    dash String = pad(\"--\", 4)\n    tdash String = pad(\"-----\", 28)\n    io::out($\"{idh}{titleh}copies\\n\")\n    io::out($\"{dash}{tdash}------\\n\")\n\n    for row in rows:\n        id String = pad(row[0], 4)\n        title String = pad(row[1], 28)\n        io::out($\"{id}{title}{row[2]}\\n\")\n\n    io::out($\"rows {rows.size()}\\n\\n\")\n\nfn run(db Db, q Query) Rows:\n    empty Rows\n\n    match db.execute(q):\n        case fail(e):\n            io::err(e.chars())\n            return empty\n        case pending():\n            return empty\n        case ok(rows):\n            return rows\n\nfn add(db Db, title String, copies i32):\n    run(db, {\n        cmd: \"insert\",\n        table: \"books\",\n        cols: [\"title\", \"copies\"],\n        values: $\"('{title}', {copies})\"\n    })\n\nfn list(db Db, where String, order String) Rows:\n    return run(db, {\n        cmd: \"select\",\n        table: \"books\",\n        cols: [\"id\", \"title\", \"copies\"],\n        where: where,\n        order: order\n    })\n\nfn patch(db Db, set String, where String):\n    run(db, {\n        cmd: \"update\",\n        table: \"books\",\n        set: set,\n        where: where\n    })\n"
+        "code": "use \"@/core\"\nuse \"@/db\"\n\nfn pad(text String, width i32) String:\n    out String = text\n\n    while out.size < width:\n        out.push(' ')\n\n    return out\n\nfn show(tag String, rows Rows):\n    io::out($\"{tag}\\n\")\n\n    idh String = pad(\"id\", 4)\n    titleh String = pad(\"title\", 28)\n    dash String = pad(\"--\", 4)\n    tdash String = pad(\"-----\", 28)\n    io::out($\"{idh}{titleh}copies\\n\")\n    io::out($\"{dash}{tdash}------\\n\")\n\n    for row in rows:\n        id String = pad(row[0], 4)\n        title String = pad(row[1], 28)\n        io::out($\"{id}{title}{row[2]}\\n\")\n\n    io::out($\"rows {rows.size()}\\n\\n\")\n\nfn run(db Db, q Db::Query) Rows:\n    empty Rows\n\n    match db.execute(q):\n        case fail(e):\n            io::err(e.chars())\n            return empty\n        case pending():\n            return empty\n        case ok(rows):\n            return rows\n\nfn add(db Db, title String, copies i32):\n    run(db, {\n        cmd: \"insert\",\n        table: \"books\",\n        cols: [\"title\", \"copies\"],\n        values: $\"('{title}', {copies})\"\n    })\n\nfn list(db Db, where String, order String) Rows:\n    return run(db, {\n        cmd: \"select\",\n        table: \"books\",\n        cols: [\"id\", \"title\", \"copies\"],\n        where: where,\n        order: order\n    })\n\nfn patch(db Db, set String, where String):\n    run(db, {\n        cmd: \"update\",\n        table: \"books\",\n        set: set,\n        where: where\n    })\n"
       }
     ],
     "output": "catalog\nid  title                       copies\n--  -----                       ------\n1   Dune                        3\n2   Neuromancer                 1\n3   The Left Hand of Darkness   2\n4   Snow Crash                  5\n5   Hyperion                    2\n6   Foundation                  4\n7   Kindred                     1\n8   Blindsight                  3\nrows 8\n\nafter stock edits\nid  title                       copies\n--  -----                       ------\n9   Ancillary Justice           2\n8   Blindsight                  3\n1   Dune                        5\n6   Foundation                  4\n5   Hyperion                    2\n2   Neuromancer                 1\n4   Snow Crash                  5\n10  The Dispossessed            6\n3   The Left Hand of Darkness   2\nrows 9\n\nlow stock\nid  title                       copies\n--  -----                       ------\n2   Neuromancer                 1\n3   The Left Hand of Darkness   2\n5   Hyperion                    2\n9   Ancillary Justice           2\nrows 4\n"
@@ -1735,7 +1735,7 @@ export const PROGRAMS = [
       },
       {
         "file": "notes.ura",
-        "code": "use \"@/db\"\nuse \"@/http\"\n\nfn query(q Query) Rows:\n    empty Rows\n\n    match api.db.execute(q):\n        case fail(e):\n            io::err(e.chars())\n            return empty\n        case pending():\n            return empty\n        case ok(rows):\n            return rows\n\nfn title_of(body String) String:\n    cut i32 = body.find(\"|\")\n\n    if cut < 0:\n        return body\n    return body.substr(0, cut)\n\nfn tag_of(body String) String:\n    cut i32 = body.find(\"|\")\n\n    if cut < 0:\n        return String::new(\"misc\")\n    return body.substr(cut + 1, body.size - cut - 1)\n\nfn health(req &Http::Request) Http::Response:\n    return Http::Response::status(Http::Status::ok).json(\"{\\\"ok\\\":true}\")\n\nfn list(req &Http::Request) Http::Response:\n    rows Rows = query({\n        cmd: \"select\",\n        table: \"notes\",\n        cols: [\"id\", \"title\", \"tag\"],\n        order: \"id\"\n    })\n    body String = $\"notes {rows.size()}\\n\"\n\n    for row in rows:\n        body += $\"{row[0]}  {row[1]}  [{row[2]}]\\n\"\n\n    return Http::Response::status(Http::Status::ok).text(body)\n"
+        "code": "use \"@/db\"\nuse \"@/http\"\n\nfn query(q Db::Query) Rows:\n    empty Rows\n\n    match api.db.execute(q):\n        case fail(e):\n            io::err(e.chars())\n            return empty\n        case pending():\n            return empty\n        case ok(rows):\n            return rows\n\nfn title_of(body String) String:\n    cut i32 = body.find(\"|\")\n\n    if cut < 0:\n        return body\n    return body.substr(0, cut)\n\nfn tag_of(body String) String:\n    cut i32 = body.find(\"|\")\n\n    if cut < 0:\n        return String::new(\"misc\")\n    return body.substr(cut + 1, body.size - cut - 1)\n\nfn health(req &Http::Request) Http::Response:\n    return Http::Response::status(Http::Status::ok).json(\"{\\\"ok\\\":true}\")\n\nfn list(req &Http::Request) Http::Response:\n    rows Rows = query({\n        cmd: \"select\",\n        table: \"notes\",\n        cols: [\"id\", \"title\", \"tag\"],\n        order: \"id\"\n    })\n    body String = $\"notes {rows.size()}\\n\"\n\n    for row in rows:\n        body += $\"{row[0]}  {row[1]}  [{row[2]}]\\n\"\n\n    return Http::Response::status(Http::Status::ok).text(body)\n"
       },
       {
         "file": "write.ura",

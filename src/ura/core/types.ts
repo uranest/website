@@ -10,6 +10,7 @@ export type Frame = {
   props?: Props;
   children?: any;
   nodes: Node[];
+  key?: string | number;
 };
 
 export type Comp = {

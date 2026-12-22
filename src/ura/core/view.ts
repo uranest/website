@@ -88,16 +88,19 @@ export function materialize(value: any): Node[] {
 
 function runComp(comp: Comp): Node[] {
   const owner = curr;
+  const key = comp.key ?? comp.props?.key;
   let frame: Frame;
   if (owner) {
     const i = owner.childIndex++;
     frame = owner.kids[i];
-    if (!frame || frame.func !== comp.fn) {
+    if (!frame || frame.func !== comp.fn || frame.key !== key) {
       frame = blankFrame(comp.fn);
       owner.kids[i] = frame;
     }
+    frame.key = key;
   } else {
     frame = blankFrame(comp.fn);
+    frame.key = key;
   }
   return runFrame(frame, comp.props, comp.children);
 }

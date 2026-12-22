@@ -10,6 +10,7 @@ function sample(item) {
   const run = item.run !== false;
   return (
     <CodePane
+      key={item.slug || item.label}
       files={item.files}
       code={item.code}
       label={item.label}
