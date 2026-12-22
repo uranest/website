@@ -3,7 +3,7 @@ import { PAGES } from "@/services/site-data.js";
 import { canonSlug } from "@/services/docs-nav.js";
 
 const HOME =
-  "Ura is a compiled, statically typed language. Indentation instead of braces. Machine code through LLVM 12.";
+  "Ura is a compiled, statically typed language. Indentation instead of braces. Explicit memory. Machine code through LLVM 12.";
 function setMeta(attr, key, value) {
   let el = document.head.querySelector(`meta[${attr}="${key}"]`);
   if (!el) {
@@ -57,7 +57,7 @@ function pageInfo(path) {
   }
   return {
     title: "Not found",
-    desc: "This path is not on the Ura site.",
+    desc: "This path is not a page on the Ura site.",
     robots: "noindex,follow",
   };
 }

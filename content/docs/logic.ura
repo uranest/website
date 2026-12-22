@@ -1,0 +1,13 @@
+use "@/core"
+
+fn main():
+    ready bool = True
+    closed bool = False
+    if ready and not closed:
+        io::out("and\n")
+    if ready or closed:
+        io::out("or\n")
+    if ready is True:
+        io::out("is\n")
+    if not closed:
+        io::out("not\n")

@@ -7,14 +7,14 @@ struct Api:
     docs Http
     db   Db
 
-    fn miss() Response:
-        return Response::status(HttpStatus::notFound).json("{\"error\":\"no route\"}")
+    fn miss() Http::Response:
+        return Http::Response::status(Http::Status::notFound).json("{\"error\":\"no route\"}")
 
     fn hit(method String, path String, body String):
         sock Socket
         raw String = $"{method} {path} HTTP/1.1\r\nHost: notes\r\n\r\n{body}"
 
-        match Request::parse(raw, sock):
+        match Http::Request::parse(raw, sock):
             case fail(e):
                 io::err(e.chars())
                 return
@@ -22,7 +22,7 @@ struct Api:
                 return
             case ok(req):
                 at i32 = self.app.find(req.method, req.path)
-                res Response = self.miss()
+                res Http::Response = self.miss()
 
                 if at >= 0:
                     h Handler = self.app.routes[at].h

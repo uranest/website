@@ -5,6 +5,8 @@ import { source, output, root } from "./paths.ts";
 import { render } from "./template.ts";
 import { ura } from "./logger.ts";
 
+export const TAILWIND_OUT = "/pages/tailwind.css";
+
 export async function handleSass(srcFile: string) {
   try {
     const sass = await import("sass");
@@ -32,10 +34,12 @@ export async function handleTailwind() {
     const tailwindConfig = (
       await import(confPath + `?t=${statSync(confPath).mtimeMs}`)
     ).default;
-    const input =
-      "@tailwind base;\n@tailwind components;\n@tailwind utilities;\n";
+    const inputFile = join(source, "css", "tailwind.css");
+    const input = existsSync(inputFile)
+      ? await fs.readFile(inputFile, "utf8")
+      : "@tailwind base;\n@tailwind components;\n@tailwind utilities;\n";
     const result = await postcss([tailwindcss(tailwindConfig)]).process(input, {
-      from: undefined,
+      from: existsSync(inputFile) ? inputFile : undefined,
     });
     const outFile = join(output, "pages", "tailwind.css");
     await fs.mkdir(dirname(outFile), { recursive: true });

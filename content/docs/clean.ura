@@ -8,3 +8,5 @@ operator clean (note &Note):  // runs when note leaves
 
 fn main():
     a Note = { n: 3 }
+    clean(a)  // clean now, then the slot is empty
+    io::out("after\n")

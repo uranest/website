@@ -2,7 +2,8 @@ use "@/core"
 use "@/docker"
 
 fn main():
-    box Container = Container::new("alpine:3.20")
+    box Docker::Container = Docker::Container::new()
+    box.image = "alpine:3.20"
     box.name = "ura-docs"
     box.cmd("sleep 30")
 
@@ -16,17 +17,18 @@ fn main():
         case ok():
             io::out("started\n")
 
-    text String = match box.exec("echo docker ready"):
-                  case fail(why):
-                      io::err(why.chars())
-                      box.stop()
-                      return
-                  case pending():
-                      io::err("docker: exec pending\n")
-                      box.stop()
-                      return
-                  case ok(got): got
-    io::out(text.chars())
+    ran Promise<String> = box.exec("echo docker ready")
+    match ran:
+        case fail(why):
+            io::err(why.chars())
+            box.stop()
+            return
+        case pending():
+            io::err("docker: exec pending\n")
+            box.stop()
+            return
+        case ok(got):
+            io::out(got.chars())
 
     match box.stop():
         case fail(why):

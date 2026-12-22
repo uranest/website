@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Ura</title>
-  <meta name="description" content="Ura is a compiled, statically typed language. Indentation instead of braces. Machine code through LLVM 12." />
+  <meta name="description" content="Ura is a compiled, statically typed language. Indentation instead of braces. Explicit memory. Machine code through LLVM 12." />
   <meta name="robots" content="index,follow" />
   <meta name="author" content="Mohammed Hrima" />
   <meta name="theme-color" content="#0e1116" />
@@ -15,12 +15,12 @@
   <meta property="og:site_name" content="Ura" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Ura" />
-  <meta property="og:description" content="Ura is a compiled, statically typed language. Indentation instead of braces. Machine code through LLVM 12." />
+  <meta property="og:description" content="Ura is a compiled, statically typed language. Indentation instead of braces. Explicit memory. Machine code through LLVM 12." />
   <meta property="og:image" content="/assets/logo.png" />
   <meta property="og:locale" content="en_US" />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="Ura" />
-  <meta name="twitter:description" content="Ura is a compiled, statically typed language. Indentation instead of braces. Machine code through LLVM 12." />
+  <meta name="twitter:description" content="Ura is a compiled, statically typed language. Indentation instead of braces. Explicit memory. Machine code through LLVM 12." />
   <meta name="twitter:image" content="/assets/logo.png" />
   <script type="application/ld+json">
     {
@@ -29,7 +29,7 @@
       "name": "Ura",
       "applicationCategory": "DeveloperApplication",
       "operatingSystem": "Linux, macOS, Windows",
-      "description": "Ura is a compiled, statically typed language. Indentation instead of braces. Machine code through LLVM 12.",
+      "description": "Ura is a compiled, statically typed language. Indentation instead of braces. Explicit memory. Machine code through LLVM 12.",
       "softwareVersion": "0.0.1",
       "license": "https://opensource.org/licenses/MIT",
       "codeRepository": "https://github.com/uranest/ura",
@@ -40,6 +40,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/pages/tailwind.css" />
   <link rel="stylesheet" href="/css/site.css" />
   <script>
     (function () {
@@ -48,7 +50,7 @@
         if (m !== "light" && m !== "dark") m = "dark";
         document.documentElement.setAttribute("data-mode", m);
         var theme = document.querySelector('meta[name="theme-color"]');
-        if (theme) theme.setAttribute("content", m === "light" ? "#e6ebf1" : "#0e1116");
+        if (theme) theme.setAttribute("content", m === "light" ? "#f6f1e8" : "#0e1116");
       } catch (e) {
         document.documentElement.setAttribute("data-mode", "dark");
       }
@@ -67,7 +69,7 @@
   <div id="root"></div>
   <noscript>
     <h1>Ura</h1>
-    <p>Ura is a compiled, statically typed language. Indentation instead of braces. Machine code through LLVM 12.</p>
+    <p>Ura is a compiled, statically typed language. Indentation instead of braces. Explicit memory. Machine code through LLVM 12.</p>
     <p><a href="https://github.com/uranest/ura">Source on GitHub</a></p>
   </noscript>
   <script type="importmap">

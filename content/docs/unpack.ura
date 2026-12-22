@@ -1,0 +1,8 @@
+use "@/core"
+
+fn pair() {name String, age i32}:
+    return {name: "ada", age: 36}
+
+fn main():
+    {name, age} = pair()
+    io::out($"{name} {age}\n")

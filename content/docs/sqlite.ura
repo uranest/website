@@ -1,9 +1,11 @@
 use "@/core"
-use "@/sqlite"  // libsqlite3 driver
+use "@/sqlite"
 
 fn main():
     match Sqlite::open(":memory:"):
         case fail(why):
             io::err(why.chars())
+        case pending():
+            io::err("sqlite pending\n")
         case ok(db):
             io::out("sqlite open\n")

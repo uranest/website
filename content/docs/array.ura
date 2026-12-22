@@ -3,8 +3,10 @@ use "@/core"
 fn main():
     scores Array<i32> = [10, 20]
     scores.push(30)
+    scores.insert(1, 15)
+    last i32 = scores.pop()
     slots Array<i32>
     slots.resize(4)
     slots[1] = 20
     slots[3] = 40
-    io::out($"{scores.size()} {slots[1]} {slots[2]} {slots.size()}\n")
+    io::out($"{scores.size()} {scores[1]} {last} {slots[1]} {slots[2]} {slots.size()}\n")

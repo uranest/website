@@ -1,5 +1,9 @@
-use "@/cstd"  // C calls live in mod cstd
+use "@/cstd"
 
 fn main():
     // fd 1 is stdout
     cstd::dprintf(1, "hello from cstd\n")
+    mem i8[] = cstd::malloc(8)
+    cstd::free(mem)
+    cstd::dprintf(1, "sqrt %.0f\n", cstd::sqrt(9.0))
+    return

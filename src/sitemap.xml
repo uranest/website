@@ -5,6 +5,7 @@
   <url><loc>http://127.0.0.1:4321/docs/start/intro</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/start/install</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/start/projects</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/language/syntax</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/language/packages</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/language/operators</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/language/enums</loc></url>
@@ -19,7 +20,6 @@
   <url><loc>http://127.0.0.1:4321/docs/library/pool</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/os</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/cstd</loc></url>
-  <url><loc>http://127.0.0.1:4321/docs/library/math</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/fs</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/graphics</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/http</loc></url>
@@ -34,6 +34,10 @@
   <url><loc>http://127.0.0.1:4321/docs/library/opencl</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/cuda</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/gpu</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/library/mongo</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/library/ai</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/library/llama</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/library/test</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/language/values</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/language/control</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/language/functions</loc></url>

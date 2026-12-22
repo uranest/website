@@ -3,10 +3,10 @@ use "@/http"
 
 fn main():
     app Http
-    app.get("/", req &Request) Response:  // path -> handler
-        return Response::status(HttpStatus::ok).html("<h1>ura</h1>")
-    app.get("/health", req &Request) Response:
-        return Response::status(HttpStatus::ok).text("ok")
+    app.get("/", req &Http::Request) Http::Response:  // path -> handler
+        return Http::Response::status(Http::Status::ok).html("<h1>ura</h1>")
+    app.get("/health", req &Http::Request) Http::Response:
+        return Http::Response::status(Http::Status::ok).text("ok")
     match app.listen(8080):  // start the server
         case fail(e):
             io::err(e.chars())

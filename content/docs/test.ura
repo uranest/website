@@ -1,0 +1,7 @@
+use "@/core"
+use "@/test"
+
+fn main() i32:
+    test::same("two", "2", "2")
+    test::holds("hello", "hello ura", "ura")
+    return test::finish()

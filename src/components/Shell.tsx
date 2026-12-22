@@ -1,17 +1,18 @@
 import Ura, { State, getCurrentRoute } from "ura";
 import Link from "@/components/Link.js";
+import { bootIndentReveal } from "@/services/motion.js";
 
-const RAIL = ["hero", "projects", "libraries", "install", "language"];
+const RAIL = ["hero", "libraries", "speed", "projects", "install"];
 
 function NavIcon(props) {
   const name = props.name;
   if (name === "home") {
-    return <svg className="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>;
+    return <svg className="nav-ico h-[1.05rem] w-[1.05rem] flex-none" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11.5 12 4l8 7.5V20a1 1 0 0 1-1 1h-5v-6H10v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>;
   }
   if (name === "docs") {
-    return <svg className="nav-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h8l4 4v12H7z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15 4v4h4M9 12h6M9 16h6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>;
+    return <svg className="nav-ico h-[1.05rem] w-[1.05rem] flex-none" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h8l4 4v12H7z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M15 4v4h4M9 12h6M9 16h6" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>;
   }
-  return <svg className="nav-ico nav-ico-github" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.48 2 2 6.58 2 12.26c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.48 0-.24-.01-.87-.01-1.7-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.36-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.7 0 0 .84-.27 2.75 1.05A9.3 9.3 0 0 1 12 6.84c.85 0 1.71.12 2.51.34 1.91-1.32 2.75-1.05 2.75-1.05.55 1.4.2 2.44.1 2.7.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.8-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.59.69.48A10.03 10.03 0 0 0 22 12.26C22 6.58 17.52 2 12 2z"/></svg>;
+  return <svg className="nav-ico nav-ico-github h-[1.2rem] w-[1.2rem] flex-none" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.48 2 2 6.58 2 12.26c0 4.52 2.87 8.35 6.84 9.7.5.1.68-.22.68-.48 0-.24-.01-.87-.01-1.7-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.5-1.11-1.5-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.36-2.22-.26-4.56-1.14-4.56-5.07 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.7 0 0 .84-.27 2.75 1.05A9.3 9.3 0 0 1 12 6.84c.85 0 1.71.12 2.51.34 1.91-1.32 2.75-1.05 2.75-1.05.55 1.4.2 2.44.1 2.7.64.72 1.03 1.63 1.03 2.75 0 3.94-2.34 4.8-4.57 5.06.36.32.68.94.68 1.9 0 1.37-.01 2.47-.01 2.81 0 .27.18.59.69.48A10.03 10.03 0 0 0 22 12.26C22 6.58 17.52 2 12 2z"/></svg>;
 }
 
 function railNow() {
@@ -49,51 +50,74 @@ export default function Shell(props, children) {
       /* ignore */
     }
     const theme = document.querySelector('meta[name="theme-color"]');
-    if (theme) theme.setAttribute("content", next === "light" ? "#e6ebf1" : "#0e1116");
+    if (theme) theme.setAttribute("content", next === "light" ? "#f6f1e8" : "#0e1116");
     setMode(next);
   };
 
   const path = getCurrentRoute();
+  const railLink = (id, label) => (
+    <a
+      href={"#" + id}
+      className={here() === id
+        ? "relative rounded-md px-2.5 py-1.5 text-accent-hi no-underline"
+        : "relative rounded-md px-2.5 py-1.5 text-muted no-underline hover:text-ink"}
+      onclick={() => setHere(id)}
+    >
+      {label}
+    </a>
+  );
+
   return (
-    <div className={path.startsWith("/docs") ? "site-frame is-docs" : "site-frame"}>
+    <div className={path.startsWith("/docs") ? "site-frame is-docs flex min-h-dvh flex-col" : "site-frame flex min-h-dvh flex-col"}>
       <a className="skip" href="#content">Skip to content</a>
-      <header className="site-header">
-        <div className="wrap bar">
-          <Link className="brand" href="/">Ura</Link>
-          <ul className="nav-links">
-            <li><Link href="/" current={path === "/" || path === "/home" ? "page" : null}><NavIcon name="home" /><span className="nav-label">Home</span></Link></li>
-            <li><Link href="/docs" current={path.startsWith("/docs") ? "page" : null}><NavIcon name="docs" /><span className="nav-label">Docs</span></Link></li>
-            <li><a href="https://github.com/uranest/ura" aria-label="GitHub"><NavIcon name="github" /><span className="nav-label">GitHub</span></a></li>
+      <header className="site-header sticky top-0 z-40 border-b border-line bg-[color-mix(in_srgb,var(--raised)_86%,var(--bg))] backdrop-blur-md">
+        <div className="wrap-code bar flex h-[var(--nav-h)] items-center gap-4">
+          <Link className="brand inline-flex items-center gap-2 font-semibold text-ink no-underline" href="/">Ura</Link>
+          <ul className="nav-links m-0 ml-auto hidden list-none gap-0.5 p-0 min-[720px]:flex">
+            <li><Link href="/" className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[0.9rem] text-muted no-underline hover:text-accent-hi" current={path === "/" || path === "/home" ? "page" : null}><NavIcon name="home" /><span className="nav-label min-[720px]:max-[979px]:hidden">Home</span></Link></li>
+            <li><Link href="/docs" className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[0.9rem] text-muted no-underline hover:text-accent-hi" current={path.startsWith("/docs") ? "page" : null}><NavIcon name="docs" /><span className="nav-label min-[720px]:max-[979px]:hidden">Docs</span></Link></li>
+            <li><a href="https://github.com/uranest/ura" className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[0.9rem] text-muted no-underline hover:text-accent-hi" aria-label="GitHub"><NavIcon name="github" /><span className="nav-label min-[720px]:max-[979px]:hidden">GitHub</span></a></li>
           </ul>
-          <div className="nav-actions">
+          <div className="nav-actions flex items-center gap-1.5">
             <button type="button" className="btn mode-toggle" aria-label={mode() === "dark" ? "Switch to day" : "Switch to night"} onclick={toggle}>
               <svg className="icon-moon" viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="ura-moon-cut"><rect width="24" height="24" fill="#fff"/><circle cx="16.4" cy="8.8" r="7.2" fill="#000"/></mask></defs><circle cx="12" cy="12" r="8" fill="currentColor" mask="url(#ura-moon-cut)"/></svg>
               <svg className="icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.3M12 19.2v2.3M2.5 12h2.3M19.2 12h2.3M5.2 5.2l1.6 1.6M17.2 17.2l1.6 1.6M18.8 5.2l-1.6 1.6M6.8 17.2l-1.6 1.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
             </button>
-            <button type="button" className="btn nav-burger" aria-expanded={open() ? "true" : "false"} aria-label="Menu" style={{ padding: "0.4rem 0.7rem" }} onclick={() => setOpen(!open())}>Menu</button>
+            <button type="button" className="btn nav-burger min-[720px]:hidden" aria-expanded={open() ? "true" : "false"} aria-label="Menu" style={{ padding: "0.4rem 0.7rem" }} onclick={() => setOpen(!open())}>Menu</button>
           </div>
         </div>
-        <ul className="mobile-nav wrap" hidden={!open()}>
-          <li><Link href="/"><NavIcon name="home" /><span>Home</span></Link></li>
-          <li><Link href="/docs"><NavIcon name="docs" /><span>Docs</span></Link></li>
-          <li><a href="https://github.com/uranest/ura"><NavIcon name="github" /><span>GitHub</span></a></li>
+        <ul className="mobile-nav wrap-code m-0 list-none border-t border-line px-0 py-2 min-[720px]:hidden" hidden={!open()}>
+          <li><Link href="/" className="flex items-center gap-2 py-2 text-ink no-underline"><NavIcon name="home" /><span>Home</span></Link></li>
+          <li><Link href="/docs" className="flex items-center gap-2 py-2 text-ink no-underline"><NavIcon name="docs" /><span>Docs</span></Link></li>
+          <li><a href="https://github.com/uranest/ura" className="flex items-center gap-2 py-2 text-ink no-underline"><NavIcon name="github" /><span>GitHub</span></a></li>
         </ul>
       </header>
       <ura-if cond={!!props.rail}>
-        <nav className="idea-rail" aria-label="On this page">
-          <a href="#hero" className={here() === "hero" ? "is-here" : null} onclick={() => setHere("hero")}>top</a>
-          <a href="#projects" className={here() === "projects" ? "is-here" : null} onclick={() => setHere("projects")}>projects</a>
-          <a href="#libraries" className={here() === "libraries" ? "is-here" : null} onclick={() => setHere("libraries")}>libraries</a>
-          <a href="#install" className={here() === "install" ? "is-here" : null} onclick={() => setHere("install")}>install</a>
-          <a href="#language" className={here() === "language" ? "is-here" : null} onclick={() => setHere("language")}>language</a>
+        <nav className="idea-rail sticky top-[var(--nav-h)] z-[8] flex w-full flex-wrap items-center gap-0.5 border-b border-line bg-[color-mix(in_srgb,var(--raised)_88%,var(--bg))] px-[max(0.7rem,calc((100%-min(1320px,calc(100%-1.5rem)))/2))] py-1.5 text-[0.84rem] backdrop-blur-md" aria-label="On this page">
+          {railLink("hero", "Language")}
+          {railLink("libraries", "Libraries")}
+          {railLink("speed", "Benchmark")}
+          {railLink("projects", "Projects")}
+          {railLink("install", "Install")}
         </nav>
       </ura-if>
-      <main id="content">{children}</main>
-      <footer className="site-footer">
-        <div className="wrap">
-          <span>© 2026 Mohammed Hrima · uranest · Ura 0.0.1 · built with UraJS</span>
+      <main id="content" className="flex-1">{children}</main>
+      <footer className="site-footer mt-auto border-t border-line py-8 text-[0.9rem] text-muted">
+        <div className="wrap-code flex flex-wrap items-center justify-between gap-4">
+          <nav className="flex flex-wrap gap-4" aria-label="Footer">
+            <Link href="/" className="text-muted no-underline hover:text-accent-hi">Home</Link>
+            <Link href="/docs" className="text-muted no-underline hover:text-accent-hi">Docs</Link>
+            <a href="https://github.com/uranest/ura" className="text-muted no-underline hover:text-accent-hi">GitHub</a>
+            <Link href="/docs/start/install" className="text-muted no-underline hover:text-accent-hi">Install</Link>
+          </nav>
+          <span>© 2026 Mohammed Hrima · Ura 0.0.1 · UraJS</span>
         </div>
       </footer>
+      <exec
+        call={() => {
+          if (props.rail) bootIndentReveal();
+        }}
+      />
     </div>
   );
 }

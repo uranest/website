@@ -1,0 +1,8 @@
+use "@/core"
+
+/* A block comment can span lines.
+   The compiler drops it before parse. */
+
+fn main():
+    // A line comment runs to the end of the line.
+    io::out("comments stay out of the program\n")

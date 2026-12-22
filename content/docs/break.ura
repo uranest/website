@@ -1,0 +1,11 @@
+use "@/core"
+
+fn main():
+    i i32 = 0
+    while True:
+        i += 1
+        if i == 2:
+            continue  // skip the rest of this turn
+        io::out($"{i}\n")
+        if i == 3:
+            break  // leave the loop

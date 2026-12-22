@@ -1,0 +1,6 @@
+use "@/core"
+
+fn main():
+    n i32 = 12
+    io::out($"{n & 10} {n | 10} {n ^ 10}\n")
+    io::out($"{n << 1} {n >> 1} {~n}\n")

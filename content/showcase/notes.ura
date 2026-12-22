@@ -3,7 +3,7 @@ use "@/db"
 use "@/http"
 
 fn open() Db:
-    db Db = Db::new(Driver::SQLITE)
+    db Db = Db::new(Db::Driver::SQLITE)
 
     match db.connect("notes.db"):
         case fail(e):
@@ -31,7 +31,7 @@ fn boot():
 
     db.shutdown()
 
-fn list(req &Request) Response:
+fn list(req &Http::Request) Http::Response:
     db Db = open()
     body String
 
@@ -43,19 +43,19 @@ fn list(req &Request) Response:
     }):
         case fail(e):
             db.shutdown()
-            return Response::status(HttpStatus::internalError).text(e)
+            return Http::Response::status(Http::Status::internalError).text(e)
         case pending():
             db.shutdown()
-            return Response::status(HttpStatus::internalError).text("pending\n")
+            return Http::Response::status(Http::Status::internalError).text("pending\n")
         case ok(rows):
             body += $"notes {rows.size()}\n"
             for row in rows:
                 body += $"{row[0]}  {row[1]}  [{row[2]}]\n"
 
     db.shutdown()
-    return Response::status(HttpStatus::ok).text(body)
+    return Http::Response::status(Http::Status::ok).text(body)
 
-fn add(req &Request) Response:
+fn add(req &Http::Request) Http::Response:
     db Db = open()
     cut i32 = req.body.find("|")
     title String = req.body
@@ -70,25 +70,25 @@ fn add(req &Request) Response:
     match db.exec(sql):
         case fail(e):
             db.shutdown()
-            return Response::status(HttpStatus::internalError).text(e)
+            return Http::Response::status(Http::Status::internalError).text(e)
         case pending():
             db.shutdown()
-            return Response::status(HttpStatus::internalError).text("pending\n")
+            return Http::Response::status(Http::Status::internalError).text("pending\n")
 
     db.shutdown()
-    return Response::status(HttpStatus::created).text($"saved {title}\n")
+    return Http::Response::status(Http::Status::created).text($"saved {title}\n")
 
-fn health(req &Request) Response:
-    return Response::status(HttpStatus::ok).json("{\"ok\":true}\n")
+fn health(req &Http::Request) Http::Response:
+    return Http::Response::status(Http::Status::ok).json("{\"ok\":true}\n")
 
-fn miss() Response:
-    return Response::status(HttpStatus::notFound).text("no route\n")
+fn miss() Http::Response:
+    return Http::Response::status(Http::Status::notFound).text("no route\n")
 
 fn hit(app &Http, method String, path String, body String):
     sock Socket
     raw String = $"{method} {path} HTTP/1.1\r\nHost: notes\r\n\r\n{body}"
 
-    match Request::parse(raw, sock):
+    match Http::Request::parse(raw, sock):
         case fail(e):
             io::err(e.chars())
             return
@@ -96,7 +96,7 @@ fn hit(app &Http, method String, path String, body String):
             return
         case ok(req):
             at i32 = app.find(req.method, req.path)
-            res Response = miss()
+            res Http::Response = miss()
 
             if at >= 0:
                 h Handler = app.routes[at].h

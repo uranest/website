@@ -3,7 +3,7 @@ import { extname, join } from "node:path";
 import { loadConfig, isConfigComplete, config } from "../core/config.ts";
 import { ensureDirs, source, output, outKeyForSource } from "../core/paths.ts";
 import { handleCopy, handleDelete } from "../core/pipeline.ts";
-import { handleTailwind } from "../core/styles.ts";
+import { handleTailwind, TAILWIND_OUT } from "../core/styles.ts";
 import { updateRoutes } from "../core/routes.ts";
 import {
   served,
@@ -27,6 +27,7 @@ let tsc: ChildProcess | null = null;
 async function flush(batch: string[]) {
   let structural = false;
   let reload = false;
+  let tailwind = false;
   const cssUpdates: string[] = [];
 
   for (const abs of batch) {
@@ -38,6 +39,9 @@ async function flush(batch: string[]) {
         else served.add(key);
         if (isPage(abs) || !extname(abs)) structural = true;
         else reload = true;
+        const gone = extname(abs);
+        if ([".tsx", ".ts", ".jsx", ".js", ".html", ".css"].includes(gone))
+          tailwind = true;
         continue;
       }
       if (statSync(abs).isDirectory()) {
@@ -49,13 +53,21 @@ async function flush(batch: string[]) {
       await handleCopy(abs);
       served.add(outKeyForSource(abs));
       const ext = extname(abs);
-      if (ext === ".css" || ext === ".scss")
+      if (ext === ".css" || ext === ".scss") {
         cssUpdates.push(outKeyForSource(abs));
-      else if (isPage(abs)) structural = true;
+        tailwind = true;
+      } else if (isPage(abs)) structural = true;
       else reload = true;
+      if ([".tsx", ".ts", ".jsx", ".js", ".html"].includes(ext)) tailwind = true;
     } catch (error) {
       ura.error("watch:", (error as Error).message);
     }
+  }
+
+  if (tailwind) {
+    await handleTailwind();
+    served.add(TAILWIND_OUT);
+    cssUpdates.push(TAILWIND_OUT);
   }
 
   if (structural) {

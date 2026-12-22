@@ -1,0 +1,13 @@
+use "@/core"
+
+struct Counter:
+    n i32
+    pub total i32 = 1  // one shared value
+
+fn main():
+    a Counter
+    b Counter
+    a.n = 2
+    b.n = 3
+    Counter::total = Counter::total + a.n + b.n
+    io::out($"{Counter::total}\n")

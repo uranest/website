@@ -1,15 +1,14 @@
 use "@/core"
-use "@/graphics/raylib"
+use "@/graphics"
 use "./shapes"
 use "./draw"
 use "./play"
 
 fn main():
-    match Window::new("catch", 320, 200):
+    match Window::create("catch", 320, 200):
         case fail(why):
             io::err($"{why}\n")
         case ok(w):
-            Raylib::SetTargetFPS(60)
             p Array<Color>
             p.resize(64000)
 
@@ -21,9 +20,9 @@ fn main():
             reset(&ball)
 
             e Event
-            bg Color = Color::new(18, 22, 30, 255)
-            pad_c Color = Color::new(70, 200, 110, 255)
-            ball_c Color = Color::new(240, 176, 64, 255)
+            bg Color = Color::create(18, 22, 30, 255)
+            pad_c Color = Color::create(70, 200, 110, 255)
+            ball_c Color = Color::create(240, 176, 64, 255)
             io::out("catch\n")
             io::out("LEFT RIGHT move, ESC closes\n")
 

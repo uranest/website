@@ -1,0 +1,6 @@
+use "@/core"
+use "@/cstd"
+
+fn main():
+    io::out("core loaded\n")
+    cstd::dprintf(1, "cstd loaded\n")

@@ -1,7 +1,7 @@
 use "@/db"
 use "@/http"
 
-fn query(q Query) Rows:
+fn query(q Db::Query) Rows:
     empty Rows
 
     match api.db.execute(q):
@@ -27,10 +27,10 @@ fn tag_of(body String) String:
         return String::new("misc")
     return body.substr(cut + 1, body.size - cut - 1)
 
-fn health(req &Request) Response:
-    return Response::status(HttpStatus::ok).json("{\"ok\":true}")
+fn health(req &Http::Request) Http::Response:
+    return Http::Response::status(Http::Status::ok).json("{\"ok\":true}")
 
-fn list(req &Request) Response:
+fn list(req &Http::Request) Http::Response:
     rows Rows = query({
         cmd: "select",
         table: "notes",
@@ -42,4 +42,4 @@ fn list(req &Request) Response:
     for row in rows:
         body += $"{row[0]}  {row[1]}  [{row[2]}]\n"
 
-    return Response::status(HttpStatus::ok).text(body)
+    return Http::Response::status(Http::Status::ok).text(body)

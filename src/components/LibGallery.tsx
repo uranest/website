@@ -1,6 +1,10 @@
 import Ura, { State, withBase, navigate } from "ura";
 import { highlightUra, tokensToHtml } from "@/services/highlight.js";
-import { FILTERS, PROJECTS, libById, libsFor, type Lib } from "@/services/libraries.js";
+import { PROJECTS, libById, libsFor, type Lib } from "@/services/libraries.js";
+import { BENCH_ROUTES, formatRps } from "@/services/bench.js";
+import { bootLibReveal } from "@/services/motion.js";
+import LibMap from "@/components/LibMap.js";
+import { dependsOn, usedBy } from "@/services/lib-map.js";
 
 function reduced() {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -17,7 +21,8 @@ function placePill(name: string) {
   const on = row && (row.querySelector(".lib-filter.is-on") as HTMLElement | null);
   if (!row || !pill || !on) return;
   pill.style.width = on.offsetWidth + "px";
-  pill.style.transform = "translateX(" + on.offsetLeft + "px)";
+  pill.style.height = on.offsetHeight + "px";
+  pill.style.transform = "translate(" + on.offsetLeft + "px, " + on.offsetTop + "px)";
 }
 
 function paintCode(name: string, item: Lib | null) {
@@ -41,7 +46,9 @@ function bindEscape(name: string, close: () => void) {
 
 function lockScroll() {
   if (typeof document === "undefined") return;
-  document.body.style.overflow = document.querySelector(".lib-drawer") ? "hidden" : "";
+  const locked = !!document.querySelector(".lib-drawer");
+  document.body.style.overflow = "";
+  document.documentElement.style.overflow = locked ? "hidden" : "";
 }
 
 function Shot(props: { code: string }) {
@@ -79,6 +86,13 @@ function Preview(props: { item: Lib }) {
       </div>
     );
   }
+  if (kind === "booking") {
+    return (
+      <div className="lib-preview lib-preview-media lib-preview-cover">
+        <img src={withBase("/assets/booking.jpg")} alt="" />
+      </div>
+    );
+  }
   if (kind === "graphics") {
     return (
       <div className="lib-preview lib-preview-window" aria-hidden="true">
@@ -105,18 +119,6 @@ function Preview(props: { item: Lib }) {
       </div>
     );
   }
-  if (kind === "math") {
-    return (
-      <div className="lib-preview lib-preview-math" aria-hidden="true">
-        <svg viewBox="0 0 160 72">
-          <path className="lib-wave" d="M4 36 C 24 8, 44 8, 64 36 S 104 64, 124 36 S 148 16, 156 36" fill="none" />
-          <path className="lib-wave lib-wave-cos" d="M4 16 C 24 16, 44 56, 64 56 S 104 16, 124 16 S 148 56, 156 56" fill="none" />
-          <path className="lib-axis" d="M4 36 H156" />
-        </svg>
-        <code>sin(PI / 2) = 1</code>
-      </div>
-    );
-  }
   if (kind === "ura") {
     return (
       <div className="lib-preview lib-preview-pipe" aria-hidden="true">
@@ -128,7 +130,101 @@ function Preview(props: { item: Lib }) {
       </div>
     );
   }
-  if (kind === "vscode") {
+  if (kind === "chatroom") {
+    return (
+      <div className="lib-preview lib-preview-chat" aria-hidden="true">
+        <div className="lib-chat-bar">
+          <span>lobby</span>
+          <b>6667</b>
+        </div>
+        <div className="lib-chat-log">
+          <p><em>ada</em> hello</p>
+          <p><em>grace</em> joined lobby</p>
+          <p><em>ada</em> the lamp is on</p>
+        </div>
+        <div className="lib-chat-in">/nick ada</div>
+      </div>
+    );
+  }
+  if (kind === "lantern") {
+    return (
+      <div className="lib-preview lib-preview-chat" aria-hidden="true">
+        <div className="lib-chat-bar">
+          <span>Lantern</span>
+          <b>guest</b>
+        </div>
+        <div className="lib-chat-log">
+          <p><em>you</em> keep the lamp warm</p>
+          <p className="is-reply"><em>lantern</em> still here</p>
+        </div>
+        <div className="lib-chat-in">say something</div>
+      </div>
+    );
+  }
+  if (kind === "study") {
+    return (
+      <div className="lib-preview lib-preview-chat" aria-hidden="true">
+        <div className="lib-chat-bar">
+          <span>Study</span>
+          <b>local</b>
+        </div>
+        <div className="lib-chat-log">
+          <p><em>you</em> explain match</p>
+          <p className="is-reply"><em>study</em> match picks a case</p>
+        </div>
+        <div className="lib-chat-in">ask anything</div>
+      </div>
+    );
+  }
+  if (kind === "speed") {
+    const post = BENCH_ROUTES.find((route) => route.id === "post") || BENCH_ROUTES[3];
+    const peek = [
+      { name: "Ura", rps: post.values.Ura ?? 0 },
+      { name: "NestJS", rps: post.values.NestJS ?? 0 },
+      { name: "FastAPI", rps: post.values.FastAPI ?? 0 },
+    ];
+    const top = Math.max(...peek.map((row) => row.rps), 1);
+    return (
+      <div className="lib-preview lib-preview-speed" aria-hidden="true">
+        <ura-loop on={peek}>
+          {(row) => (
+            <div className={row.name === "Ura" ? "lib-speed-bar is-ura" : "lib-speed-bar"}>
+              <span>{row.name}</span>
+              <i style={{ width: (row.rps / top) * 100 + "%" }}></i>
+              <b>{formatRps(row.rps)}</b>
+            </div>
+          )}
+        </ura-loop>
+        <em>Write one row · req/s</em>
+      </div>
+    );
+  }
+  if (kind === "calc") {
+    return (
+      <div className="lib-preview lib-preview-calc" aria-hidden="true">
+        <code>{">"} 1+2*3</code>
+        <pre>{"op: +\n ├─ 1\n └─ op: *\n    ├─ 2\n    └─ 3"}</pre>
+        <b>result: 7</b>
+      </div>
+    );
+  }
+  if (kind === "website") {
+    return (
+      <div className="lib-preview lib-preview-site" aria-hidden="true">
+        <strong>Ura</strong>
+        <span>docs · libraries · projects</span>
+      </div>
+    );
+  }
+  if (kind === "urajs") {
+    return (
+      <div className="lib-preview lib-preview-site" aria-hidden="true">
+        <strong>UraJS</strong>
+        <span>pages · router · live</span>
+      </div>
+    );
+  }
+  if (kind === "ura-extension" || kind === "quill" || kind === "vscode") {
     return (
       <div className="lib-preview lib-preview-ide" aria-hidden="true">
         <div className="lib-ide-bar">
@@ -149,23 +245,24 @@ export default function LibGallery(props: { gallery?: string }) {
   const gallery = props.gallery === "projects" ? "projects" : "libraries";
   const [filter, setFilter] = State("all");
   const [openId, setOpenId] = State("");
-  const [copied, setCopied] = State(false);
+  const [copied, setCopied] = State("");
   const current = filter();
   const items = gallery === "projects" ? PROJECTS : libsFor(current);
   const open = libById(openId());
-  const filters = gallery === "libraries" ? FILTERS : [];
+  const needs = open && gallery === "libraries" ? dependsOn(open.id) : [];
+  const users = open && gallery === "libraries" ? usedBy(open.id) : [];
 
   const close = () => {
     setOpenId("");
-    setCopied(false);
+    setCopied("");
   };
 
-  const copyInstall = async () => {
-    if (!open) return;
+  const copyText = async (kind, text) => {
+    if (!text) return;
     try {
-      await navigator.clipboard.writeText(open.install);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1200);
+      await navigator.clipboard.writeText(text);
+      setCopied(kind);
+      setTimeout(() => setCopied(""), 1200);
     } catch {
       /* ignore */
     }
@@ -173,40 +270,38 @@ export default function LibGallery(props: { gallery?: string }) {
 
   return (
     <div className="lib-gallery" data-gallery={gallery}>
-      <ura-if cond={filters.length > 0}>
-        <div className="lib-filters" role="tablist" aria-label="Library filters">
-          <span className="lib-pill" aria-hidden="true"></span>
-          <ura-loop on={filters}>
-            {(item) => (
-              <button
-                type="button"
-                role="tab"
-                className={current === item.id ? "lib-filter is-on" : "lib-filter"}
-                aria-selected={current === item.id ? "true" : "false"}
-                onclick={() => setFilter(item.id)}
-              >
-                {item.label}
-              </button>
-            )}
-          </ura-loop>
-        </div>
+      <ura-if cond={gallery === "libraries"}>
+        <LibMap
+          filter={current}
+          onFilter={(id) => {
+            const root = galleryRoot(gallery);
+            if (root) root.classList.remove("is-settled");
+            setFilter(id);
+          }}
+          onOpen={(id) => {
+            setCopied("");
+            setOpenId(id);
+          }}
+        />
       </ura-if>
 
+      <ura-if cond={gallery === "projects"}>
       <div className="lib-grid">
         <ura-loop on={items}>
-          {(item) => (
+          {(item, i) => (
             <div
               role="button"
               tabindex="0"
-              className="pane lib-card"
+              className="pane lib-card transition duration-200 ease-workshop hover:-translate-y-0.5 motion-reduce:hover:translate-y-0"
+              style={{ "--i": String(i) }}
               onclick={() => {
-                setCopied(false);
+                setCopied("");
                 setOpenId(item.id);
               }}
               onkeydown={(event) => {
                 if (event.key !== "Enter" && event.key !== " ") return;
                 event.preventDefault();
-                setCopied(false);
+                setCopied("");
                 setOpenId(item.id);
               }}
             >
@@ -217,6 +312,7 @@ export default function LibGallery(props: { gallery?: string }) {
           )}
         </ura-loop>
       </div>
+      </ura-if>
 
       <ura-if cond={!!open}>
         <div className="lib-drawer" role="dialog" aria-modal="true" aria-label={open ? open.name : gallery === "projects" ? "Project" : "Library"}>
@@ -224,40 +320,112 @@ export default function LibGallery(props: { gallery?: string }) {
           <aside className="lib-sheet">
             <header className="lib-sheet-head">
               <div>
+                <p className="kicker">{gallery === "projects" ? "Project" : "Library"}</p>
                 <h3>{open ? open.name : ""}</h3>
               </div>
-              <button type="button" className="btn" onclick={close}>Close</button>
+              <button type="button" className="btn icon-btn lib-close" aria-label="Close" onclick={close}>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6.5 6.5 17.5 17.5M17.5 6.5 6.5 17.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+                </svg>
+              </button>
             </header>
-            <p>{open ? open.blurb : ""}</p>
-            <div className="lib-install">
-              <code>{open ? open.install : ""}</code>
-              <button type="button" className="btn copy-btn" onclick={copyInstall}>{copied() ? "Copied" : "Copy"}</button>
-            </div>
-            <p className="lib-use"><code>{open ? open.use : ""}</code></p>
-            <pre className="lib-code" data-lib-code>{open ? open.code : ""}</pre>
-            <ul className="lib-apis">
-              <ura-loop on={open ? open.apis : []}>
-                {(api) => <li><code>{api}</code></li>}
-              </ura-loop>
-            </ul>
-            <div className="lib-links">
-              <ura-if cond={!!(open && open.docs)}>
-                <a
-                  className="btn"
-                  href={open ? open.docs : "/docs"}
-                  onclick={(event) => {
-                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                    event.preventDefault();
-                    close();
-                    navigate(open.docs);
-                  }}
-                >
-                  Docs
-                </a>
+            <div className="lib-sheet-body">
+              <p className="lib-blurb">{open ? open.blurb : ""}</p>
+              <ura-if cond={gallery === "libraries"}>
+                <div className="lib-deps" aria-label="Library links">
+                  <div className="lib-deps-block">
+                    <span>Needs</span>
+                    <div className="lib-deps-row">
+                      <ura-if cond={needs.length === 0}>
+                        <em>none</em>
+                      </ura-if>
+                      <ura-loop on={needs}>
+                        {(id) => (
+                          <button
+                            type="button"
+                            className="lib-dep"
+                            onclick={() => {
+                              setCopied("");
+                              setOpenId(id);
+                            }}
+                          >
+                            {id}
+                          </button>
+                        )}
+                      </ura-loop>
+                    </div>
+                  </div>
+                  <div className="lib-deps-block">
+                    <span>Used by</span>
+                    <div className="lib-deps-row">
+                      <ura-if cond={users.length === 0}>
+                        <em>none</em>
+                      </ura-if>
+                      <ura-loop on={users}>
+                        {(id) => (
+                          <button
+                            type="button"
+                            className="lib-dep"
+                            onclick={() => {
+                              setCopied("");
+                              setOpenId(id);
+                            }}
+                          >
+                            {id}
+                          </button>
+                        )}
+                      </ura-loop>
+                    </div>
+                  </div>
+                </div>
               </ura-if>
-              <a className="btn btn-primary" href={open ? open.repo : "https://github.com/uranest"} target="_blank" rel="noreferrer">
-                Repo
-              </a>
+              <div className="cmd lib-cmd">
+                <header>
+                  <span>{gallery === "projects" ? "Clone" : "Install"}</span>
+                  <button type="button" className="btn copy-btn" onclick={() => copyText("install", open ? open.install : "")}>{copied() === "install" ? "Copied" : "Copy"}</button>
+                </header>
+                <pre><code>{open ? open.install : ""}</code></pre>
+              </div>
+              <ura-if cond={gallery === "projects"}>
+                <div className="cmd lib-cmd">
+                  <header>
+                    <span>Run</span>
+                    <button type="button" className="btn copy-btn" onclick={() => copyText("run", open ? open.use : "")}>{copied() === "run" ? "Copied" : "Copy"}</button>
+                  </header>
+                  <pre><code>{open ? open.use : ""}</code></pre>
+                </div>
+              </ura-if>
+              <div className="code-block lib-sample">
+                <header>
+                  <span>{open ? open.name + ".ura" : "sample.ura"}</span>
+                  <button type="button" className="btn copy-btn" onclick={() => copyText("sample", open ? open.code : "")}>{copied() === "sample" ? "Copied" : "Copy"}</button>
+                </header>
+                <pre className="lib-code" data-lib-code>{open ? open.code : ""}</pre>
+              </div>
+              <ul className="lib-apis">
+                <ura-loop on={open ? open.apis : []}>
+                  {(api) => <li><code>{api}</code></li>}
+                </ura-loop>
+              </ul>
+              <div className="lib-links">
+                <ura-if cond={!!(open && open.docs)}>
+                  <a
+                    className="btn"
+                    href={open ? open.docs : "/docs"}
+                    onclick={(event) => {
+                      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                      event.preventDefault();
+                      close();
+                      navigate(open.docs);
+                    }}
+                  >
+                    Docs
+                  </a>
+                </ura-if>
+                <a className="btn btn-primary" href={open ? open.repo : "https://github.com/uranest"} target="_blank" rel="noreferrer">
+                  Repo
+                </a>
+              </div>
             </div>
           </aside>
         </div>
@@ -269,6 +437,7 @@ export default function LibGallery(props: { gallery?: string }) {
           paintCode(gallery, open);
           bindEscape(gallery, close);
           lockScroll();
+          bootLibReveal(gallery);
         }}
       />
     </div>

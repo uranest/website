@@ -2,7 +2,7 @@ use "@/core"
 use "@/postgres"
 
 fn main():
-    login Login = {
+    login Postgres::Login = {
         host: "127.0.0.1",
         port: 5432,
         user: "ura",

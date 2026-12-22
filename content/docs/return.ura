@@ -1,0 +1,14 @@
+use "@/core"
+
+fn twice(n i32) i32:
+    return n * 2  // leave with a value
+
+fn greet(name String):
+    if name.size == 0:
+        return  // void fn leaves early
+    io::out($"hello {name}\n")
+
+fn main():
+    io::out($"{twice(4)}\n")
+    greet("ada")
+    greet(String::new(""))

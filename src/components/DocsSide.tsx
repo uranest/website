@@ -7,6 +7,23 @@ function hasSlug(items, slug) {
   return (items || []).some((item) => item.slug === slug);
 }
 
+function SideEntry(props) {
+  const item = props.item;
+  const slug = props.slug;
+  if (item.kind === "label") {
+    return <div className="docs-side-label">{item.title}</div>;
+  }
+  return (
+    <Link
+      href={item.href}
+      className={item.slug === slug ? "is-here" : ""}
+      current={item.slug === slug ? "page" : null}
+    >
+      {item.title}
+    </Link>
+  );
+}
+
 export default function DocsSide(props) {
   const slug = canonSlug(props.slug || "");
   const groups = sideNav();
@@ -19,15 +36,7 @@ export default function DocsSide(props) {
             <summary>{group.title}</summary>
             <div className="docs-kids">
               <ura-loop on={group.items}>
-                {(item) => (
-                  <Link
-                    href={item.href}
-                    className={item.slug === slug ? "is-here" : ""}
-                    current={item.slug === slug ? "page" : null}
-                  >
-                    {item.title}
-                  </Link>
-                )}
+                {(item) => <SideEntry item={item} slug={slug} />}
               </ura-loop>
             </div>
           </details>

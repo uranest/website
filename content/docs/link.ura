@@ -1,0 +1,7 @@
+use "@/core"
+
+link "m"  // ask the linker for libm
+proto sqrt(x f64) f64
+
+fn main():
+    io::out($"{sqrt(9.0)}\n")

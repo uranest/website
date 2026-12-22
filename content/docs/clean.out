@@ -1,1 +1,3 @@
 clean 3
+after
+clean 0

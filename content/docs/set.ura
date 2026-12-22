@@ -5,4 +5,5 @@ fn main():
     seen.add("ada")
     seen.add("ada")
     seen.add("grace")
-    io::out($"{seen.size()} {seen.contains("ada")}\n")
+    seen.remove("grace")
+    io::out($"{seen.size()} {seen.contains("ada")} {seen.contains("grace")}\n")

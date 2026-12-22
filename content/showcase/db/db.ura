@@ -3,7 +3,7 @@ use "@/db"
 use "./books"
 
 fn main():
-    db Db = Db::new(Driver::SQLITE)
+    db Db = Db::new(Db::Driver::SQLITE)
 
     match db.connect(":memory:"):
         case fail(e):

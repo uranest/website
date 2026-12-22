@@ -2,18 +2,17 @@ use "@/core"
 use "@/orm"
 
 fn main():
-    db Orm = Orm::new(Driver::SQLITE)
-    match db.connect(":memory:"):
+    db Orm = Orm::new(Db::Driver::SQLITE)
+    match db.connect("orm-docs.db"):
         case fail(why):
             io::err(why.chars())
             return
         case ok():
             io::out("orm ready\n")
 
-    slot Table
-    slot.tableName = "slots"
-    slot.col("id", Col::serial().primary())
-    slot.col("label", Col::text().need())
+    slot Orm::Table = Orm::Table::named("slots")
+    slot.col("id", Orm::Col::serial().primary())
+    slot.col("label", Orm::Col::text().need())
     match db.add(&slot):
         case fail(why):
             io::err(why.chars())
@@ -35,13 +34,14 @@ fn main():
         case ok():
             io::out("inserted\n")
 
-    rows Rows = match slot.all():
-                case fail(why):
-                    io::err(why.chars())
-                    return
-                case ok(got): got
-    for row in rows:
-        io::out($"{row[0]} {row[1]}\n")
+    got Promise<Rows> = slot.all()
+    match got:
+        case fail(why):
+            io::err(why.chars())
+            return
+        case ok(rows):
+            for row in rows:
+                io::out($"{row[0]} {row[1]}\n")
 
     match db.close():
         case fail(why):

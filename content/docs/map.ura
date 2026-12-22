@@ -6,6 +6,7 @@ fn main():
     ages.put("grace", 45)
     got Maybe<i32> = ages.get("ada")
     n i32 = match got:
-            case some(v): v
-            case none(): 0
-    io::out($"{n} {ages.size()}\n")
+        case some(v): v
+        case none():  0
+    ages.remove("grace")
+    io::out($"{n} {ages.size()} {ages.contains("ada")} {ages.contains("grace")}\n")

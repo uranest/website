@@ -1,9 +1,15 @@
 use "@/core"
-use "@/db"  // query facade, SQLite today
+use "@/db"
 
 fn main():
-    db Db = Db::new(Driver::SQLITE)
+    db Db = Db::new(Db::Driver::SQLITE)
     match db.connect(":memory:"):
         case fail(why):
             io::err(why.chars())
+            return
+        case pending():
+            io::err("connect pending\n")
+            return
+        case ok():
+            io::out("sqlite ready\n")
     db.shutdown()

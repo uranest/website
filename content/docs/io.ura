@@ -4,3 +4,4 @@ fn main():
     io::out("listening on 8080\n")
     io::err("bind failed, retrying\n")
     io::out($"{io::cyan}ready{io::reset}\n")
+    io::info("info line")

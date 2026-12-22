@@ -1,7 +1,7 @@
 use "@/db"
 use "@/http"
 
-fn add(req &Request) Response:
+fn add(req &Http::Request) Http::Response:
     title String = title_of(req.body)
     tag String = tag_of(req.body)
 
@@ -12,9 +12,9 @@ fn add(req &Request) Response:
         values: $"('{title}', '{tag}')"
     })
 
-    return Response::status(HttpStatus::created).text($"saved {title}\n")
+    return Http::Response::status(Http::Status::created).text($"saved {title}\n")
 
-fn edit(req &Request) Response:
+fn edit(req &Http::Request) Http::Response:
     title String = title_of(req.body)
     tag String = tag_of(req.body)
 
@@ -25,9 +25,9 @@ fn edit(req &Request) Response:
         where: $"title = '{title}'"
     })
 
-    return Response::status(HttpStatus::ok).text($"tagged {title} {tag}\n")
+    return Http::Response::status(Http::Status::ok).text($"tagged {title} {tag}\n")
 
-fn drop(req &Request) Response:
+fn drop(req &Http::Request) Http::Response:
     title String = title_of(req.body)
 
     query({
@@ -36,4 +36,4 @@ fn drop(req &Request) Response:
         where: $"title = '{title}'"
     })
 
-    return Response::status(HttpStatus::ok).text($"dropped {title}\n")
+    return Http::Response::status(Http::Status::ok).text($"dropped {title}\n")

@@ -29,23 +29,36 @@ function boot(setStep) {
   if (window.__uraFlatBoot) return;
   window.__uraFlatBoot = true;
   if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const root = document.querySelector(".pipe-graph");
+  let visible = true;
+  if (root && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        visible = entries.some((entry) => entry.isIntersecting);
+      },
+      { threshold: 0.15 },
+    );
+    io.observe(root);
+  }
   const t0 = performance.now();
   const tick = (now) => {
-    const wire = document.querySelector(".pipe-wire") as SVGPathElement | null;
-    const dot = document.querySelector(".pipe-dot") as SVGCircleElement | null;
-    const pts = centers();
-    if (wire && dot && pts.length > 1) {
-      const d = pts.map((p, i) => (i ? "L" : "M") + p.x + " " + p.y).join(" ");
-      if (wire.getAttribute("d") !== d) wire.setAttribute("d", d);
-      const len = wire.getTotalLength();
-      const u = ((now - t0) % 14000) / 14000;
-      const p = wire.getPointAtLength(u * len);
-      dot.setAttribute("cx", String(p.x));
-      dot.setAttribute("cy", String(p.y));
-      const next = Math.min(STEPS.length - 1, Math.floor(u * STEPS.length));
-      if (next !== window.__uraPipeStep) {
-        window.__uraPipeStep = next;
-        setStep(next);
+    if (visible) {
+      const wire = document.querySelector(".pipe-wire") as SVGPathElement | null;
+      const dot = document.querySelector(".pipe-dot") as SVGCircleElement | null;
+      const pts = centers();
+      if (wire && dot && pts.length > 1) {
+        const d = pts.map((p, i) => (i ? "L" : "M") + p.x + " " + p.y).join(" ");
+        if (wire.getAttribute("d") !== d) wire.setAttribute("d", d);
+        const len = wire.getTotalLength();
+        const u = ((now - t0) % 14000) / 14000;
+        const p = wire.getPointAtLength(u * len);
+        dot.setAttribute("cx", String(p.x));
+        dot.setAttribute("cy", String(p.y));
+        const next = Math.min(STEPS.length - 1, Math.floor(u * STEPS.length));
+        if (next !== window.__uraPipeStep) {
+          window.__uraPipeStep = next;
+          setStep(next);
+        }
       }
     }
     requestAnimationFrame(tick);

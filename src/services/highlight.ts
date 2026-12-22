@@ -17,6 +17,48 @@ export const TYPES = new Set([
   "Db", "Driver", "Query", "Rows", "Sqlite",
 ]);
 
+function skipQuoted(src, i) {
+  const quote = src[i];
+  i++;
+  while (i < src.length && src[i] !== quote && src[i] !== "\n") {
+    if (src[i] === "\\" && i + 1 < src.length) {
+      i += 2;
+      continue;
+    }
+    i++;
+  }
+  if (src[i] === quote) i++;
+  return i;
+}
+
+function skipInterp(src, i) {
+  let depth = 0;
+  while (i < src.length && src[i] !== "\n") {
+    const c = src[i];
+    if (c === '"' || c === "'") {
+      i = skipQuoted(src, i);
+      continue;
+    }
+    if (c === "$" && src[i + 1] === '"') {
+      i = skipQuoted(src, i + 1);
+      continue;
+    }
+    if (c === "{") {
+      depth++;
+      i++;
+      continue;
+    }
+    if (c === "}") {
+      if (depth === 0) return i;
+      depth--;
+      i++;
+      continue;
+    }
+    i++;
+  }
+  return i;
+}
+
 function scanQuoted(src, i, fmt, push) {
   const quote = src[i];
   push("tok-str", quote);
@@ -39,7 +81,7 @@ function scanQuoted(src, i, fmt, push) {
       push("tok-punct", "{");
       i++;
       const start = i;
-      while (i < src.length && src[i] !== "}" && src[i] !== quote) i++;
+      i = skipInterp(src, i);
       for (const tok of highlightUra(src.slice(start, i))) push(tok.cls, tok.text);
       if (src[i] === "}") {
         push("tok-punct", "}");
@@ -65,6 +107,7 @@ export function highlightUra(src) {
   let sawEnum = false;
   let inEnum = false;
   let afterColons = false;
+  let afterDot = false;
   const push = (cls, text) => {
     out.push({ cls, text });
     for (const ch of text) col = ch === "\n" ? 0 : col + 1;
@@ -123,7 +166,7 @@ export function highlightUra(src) {
       const word = src.slice(i, j);
       if (inEnum && col === 0 && word !== "enum") inEnum = false;
       const call = src[j] === "(";
-      if (KEYWORDS.has(word) || word === "type") {
+      if ((KEYWORDS.has(word) || word === "type") && !afterDot) {
         push("tok-kw", word);
         if (word === "enum") sawEnum = true;
       } else if (MACROS.has(word)) push("tok-mac", word);
@@ -135,6 +178,7 @@ export function highlightUra(src) {
       else if (call) push("tok-fn", word);
       else push("tok-id", word);
       afterColons = false;
+      afterDot = false;
       i = j;
       continue;
     }
@@ -150,6 +194,12 @@ export function highlightUra(src) {
       afterColons = false;
       continue;
     }
+    if (c === "." && src[i + 1] === "." && src[i + 2] === ".") {
+      push("tok-punct", "...");
+      i += 3;
+      afterColons = false;
+      continue;
+    }
     if ("()[]{},.:;".includes(c)) {
       push("tok-punct", c);
       if (c === ":" && sawEnum) {
@@ -158,11 +208,15 @@ export function highlightUra(src) {
       }
       i++;
       afterColons = false;
+      afterDot = c === ".";
       continue;
     }
     push("tok-id", c);
     i++;
-    if (c !== " " && c !== "\t") afterColons = false;
+    if (c !== " " && c !== "\t") {
+      afterColons = false;
+      afterDot = false;
+    }
   }
   return out;
 }
@@ -226,7 +280,11 @@ export function renderCodeBlock({ code, label = "example.ura", lang = "ura", out
   return `<div class="code-mount code-split">
     ${block}
     <div class="term-block">
-      <header>stdout</header>
+      <header>
+        <span>stdout</span>
+        <button type="button" class="btn copy-btn">Copy</button>
+      </header>
+      <pre class="copy-src" hidden>${escapeHtml(output)}</pre>
       <pre class="out-block">${escapeHtml(output)}</pre>
     </div>
     ${noteHtml}

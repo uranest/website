@@ -20,5 +20,9 @@
     "esbuild": "^0.28.2",
     "linkedom": "^0.18.9",
     "typescript": "^5.6.3"
+  },
+  "devDependencies": {
+    "postcss": "^8.5.6",
+    "tailwindcss": "^3.4.17"
   }
 }

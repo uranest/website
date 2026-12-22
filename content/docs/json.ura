@@ -6,9 +6,14 @@ fn main():
     body.put("Image", Json::text("postgres:16"))
     body.put("AttachStdout", Json::flag(True))
     io::out($"{body.encode()}\n")
-    doc Json = match Json::parse(body.encode()):
-               case fail(why):
-                   io::err(why.chars())
-                   return
-               case ok(got): got
-    io::out($"{doc.field("Image").asText()}\n")
+    parsed Promise<Json> = Json::parse(body.encode())
+    match parsed:
+        case fail(why):
+            io::err(why.chars())
+            return
+        case pending():
+            io::err("parse pending\n")
+            return
+        case ok(doc):
+            io::out($"{doc.field("Image").asText()}\n")
+            io::out($"{doc.textAt("Image")} {doc.has("Image")}\n")

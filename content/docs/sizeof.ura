@@ -1,0 +1,7 @@
+use "@/core"
+
+fn main():
+    n i32 = 7
+    io::out($"sizeof i32 {sizeof(i32)}\n")
+    io::out($"typeof n {typeof(n)}\n")
+    io::out($"typeof String {typeof(String)}\n")

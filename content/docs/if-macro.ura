@@ -11,3 +11,13 @@ fn main():
     @else:
         io::out("other\n")
     @end
+
+    @if arch == "x86_64" or arch == "arm64":
+        io::out("wide arch\n")
+    @end
+
+    @if has("m"):
+        io::out("libm is here\n")
+    @else:
+        io::out("libm missing\n")
+    @end

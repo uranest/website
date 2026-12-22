@@ -16,7 +16,11 @@ mod ui:
             default:
                 io::out("other\n")
 
+    mod color:
+        fn name() String:
+            return String::new("ui")
+
 fn main():
     p ui::Point = { x: 2, y: 7 }
-    io::out($"{ui::WIDTH} {p.x},{p.y}\n")
+    io::out($"{ui::WIDTH} {p.x},{p.y} {ui::color::name()}\n")
     ui::paint(ui::Color::green)

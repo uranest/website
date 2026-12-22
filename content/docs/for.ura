@@ -4,3 +4,9 @@ fn main():
     // 1 inclusive, 4 exclusive
     for n in Range::new(1, 4):
         io::out($"{n}\n")
+
+    names Array<String>
+    names.push(String::new("ada"))
+    names.push(String::new("grace"))
+    for name in names:
+        io::out($"{name}\n")

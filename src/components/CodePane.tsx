@@ -79,12 +79,13 @@ export default function CodePane(props) {
   const [tab, setTab] = State(seed[0].file);
   const [pane] = State({ id: `cm-${Math.random().toString(36).slice(2)}` });
   const [copied, setCopied] = State(false);
+  const [copiedOut, setCopiedOut] = State(false);
   const [out, setOut] = State(plain(props.output || ""));
   const [kind, setKind] = State("");
   const [busy, setBusy] = State(false);
   const lang = props.lang || "ura";
   const editable = lang === "ura";
-  const runnable = lang === "ura";
+  const runnable = props.run !== false && lang === "ura";
   const host = typeof location !== "undefined" ? location.hostname : "";
   const canRun = runnable && !host.endsWith("github.io");
   const files = () => drafts();
@@ -97,6 +98,16 @@ export default function CodePane(props) {
       await navigator.clipboard.writeText(view ? view.state.doc.toString() : current().code);
       setCopied(true);
       setTimeout(() => setCopied(false), 1200);
+    } catch {
+      /* ignore */
+    }
+  };
+
+  const copyOut = async () => {
+    try {
+      await navigator.clipboard.writeText(plain(out()));
+      setCopiedOut(true);
+      setTimeout(() => setCopiedOut(false), 1200);
     } catch {
       /* ignore */
     }
@@ -192,7 +203,10 @@ export default function CodePane(props) {
       </div>
       <ura-if cond={runnable}>
         <div className="term-block">
-          <header>stdout</header>
+          <header>
+            <span>stdout</span>
+            <button type="button" className="btn copy-btn" onclick={copyOut}>{copiedOut() ? "Copied" : "Copy"}</button>
+          </header>
           <pre className="out-block" data-kind={kind() || null}>{out()}</pre>
         </div>
       </ura-if>

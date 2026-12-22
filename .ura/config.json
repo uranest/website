@@ -2,6 +2,6 @@
   "typescript": "disable",
   "dirRouting": "enable",
   "defaultRoute": "home",
-  "styling": "CSS",
+  "styling": "Tailwind CSS",
   "port": 4321
 }

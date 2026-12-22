@@ -1,0 +1,5 @@
+use "@/core"
+
+// No fn main. Top-level lines are the program.
+city String = "Osaka"
+io::out($"script: {city}\n")

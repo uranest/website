@@ -26,7 +26,7 @@ fn show(tag String, rows Rows):
 
     io::out($"rows {rows.size()}\n\n")
 
-fn run(db Db, q Query) Rows:
+fn run(db Db, q Db::Query) Rows:
     empty Rows
 
     match db.execute(q):

@@ -1,0 +1,16 @@
+use "@/core"
+use "@/ai"
+
+fn main():
+    mind Ai = Ai::ollama("127.0.0.1", 11434, "qwen2.5:3b")
+    mind.system = "Answer in one short sentence."
+    asked Promise<String> = mind.ask("Say hello.")
+    match asked:
+        case fail(why):
+            io::err(why.chars())
+            return
+        case pending():
+            return
+        case ok(got):
+            io::out(got.chars())
+            io::out("\n")

@@ -1,0 +1,5 @@
+use "@/core"
+
+fn main():
+    io::out($"{ura::filename} {ura::function} {ura::line}\n")
+    io::out($"argc {ura::argc}\n")

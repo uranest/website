@@ -1,9 +1,19 @@
 use "@/core"
 
 fn main():
-    // fs::mkdir returns Status
     match fs::mkdir("notes"):
         case ok():
             io::out("made notes\n")
         case fail(why):
             io::err(why.chars())
+        case pending():
+            io::err("mkdir pending\n")
+    if fs::exists("notes"):
+        io::out("notes exists\n")
+    match fs::remove("notes"):
+        case ok():
+            io::out("removed notes\n")
+        case fail(why):
+            io::err(why.chars())
+        case pending():
+            io::err("remove pending\n")

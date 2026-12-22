@@ -7,13 +7,15 @@ import { PAGES } from "@/services/site-data.js";
 import { LIBS, canonSlug, groupOf, partOf, sectionNeighbors } from "@/services/docs-nav.js";
 
 function sample(item) {
+  const run = item.run !== false;
   return (
     <CodePane
       files={item.files}
       code={item.code}
       label={item.label}
       lang={item.lang}
-      output={item.lang === "ura" ? item.output : undefined}
+      run={run}
+      output={run && item.lang === "ura" ? item.output : undefined}
     />
   );
 }
@@ -35,6 +37,16 @@ function FlagList(props) {
   );
 }
 
+function Notes(props) {
+  return (
+    <ura-if cond={!!props.notes}>
+      <ura-loop on={props.notes || []}>
+        {(line) => <p>{line}</p>}
+      </ura-loop>
+    </ura-if>
+  );
+}
+
 function Combined(props) {
   return (
     <ura-loop on={props.parts}>
@@ -44,6 +56,7 @@ function Combined(props) {
           <section className="lib-block" id={part.id} data-part={part.id}>
             <h2>{item.title}</h2>
             <p>{item.text}</p>
+            <Notes notes={item.notes} />
             <FlagList rows={item.rows} />
             <ura-if cond={!!item.code}>{sample(item)}</ura-if>
           </section>
@@ -107,8 +120,8 @@ function DocPage(props) {
     return (
       <DocsShell slug={slug}>
         <article className="docs-article" key={slug}>
-          <h1>Missing page</h1>
-          <p>No docs page matches this path.</p>
+          <h1>This docs path is empty</h1>
+          <p>No page matches this path. Open the docs index.</p>
           <Link href="/docs">Docs</Link>
         </article>
       </DocsShell>
@@ -121,6 +134,7 @@ function DocPage(props) {
         <p className="kicker">{page.kicker}</p>
         <h1>{page.title}</h1>
         <p>{page.text}</p>
+        <Notes notes={page.notes} />
         <FlagList rows={page.rows} />
         <ura-if cond={!!page.github}>
           <p className="repo-link">

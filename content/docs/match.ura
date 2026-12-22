@@ -12,6 +12,6 @@ fn main():
 
     port Maybe<i32> = Maybe<i32>::some(8080)
     listen i32 = match port:  // a match in this place gives a value
-                 case some(v): v
-                 case none(): 0
+        case some(v): v
+        case none():  0
     io::out($"{listen}\n")

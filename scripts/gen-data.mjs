@@ -44,39 +44,255 @@ function repo(item, name) {
   return item;
 }
 
+function note(item, notes, rows) {
+  if (notes) item.notes = notes;
+  if (rows) item.rows = rows;
+  return item;
+}
+
 const pages = [
-  page("start/intro", "start", "Introduction", "Ura is compiled and statically typed. Indentation replaces braces. The compiler is C and emits machine code through LLVM 12. Made by Mohammed Hrima. This website is built with UraJS.", "hello"),
-  bash("start/install", "start", "Installation", "The curl line downloads the release binary and adds ~/.local/bin to PATH. Source build needs git, clang, LLVM 12, Lua, and make.", "", "install"),
-  bash("start/projects", "start", "Projects", "ura init writes a project once. ura install fetches packages from ura.lock. ura run builds and runs. Inside that project, ura init --agent copies AGENTS.md and the other uranest/agent guides. ura install refreshes those files.", "ura init hello && cd hello\nura install\nura run", "project"),
-  page("language/types", "values", "Types", "Built in: i1–i256. Unsigned: u8, u16, u32, u64, u128, u256. Floats: f16, f32, f64, f80, f128. bool, char, unic, void. _ or a thousands space may sit between digits: 1_000 and 1 000 are 1000. String, Array, Map, Set, Maybe, Range come from core. Integer edges are max::i32Type and min::i32Type.", "types"),
-  page("language/variables", "values", "Variables", "Declare with a type, then a name. += updates a number in place.", "variables"),
-  page("language/casts", "values", "Casts", "as converts a value. Only lossless integer widening is implicit.", "casts"),
-  page("language/format", "values", "Format strings", "$\"...\" drops values into text. Use it for logs, scores, and one-line reports. {name} reads a variable.", "format"),
-  page("language/dollar", "values", "operator $", "operator $ lets a struct print itself inside {p}. The format string stays short.", "dollar"),
-  page("language/if", "control", "if", "if and else pick a path. Mid-line, if gives a value: listen = if port == 0: 8080 else: port.", "if"),
-  page("language/while", "control", "while", "while repeats a block while the condition stays true.", "while"),
-  page("language/for", "control", "for", "for walks a Range, an Array, or a struct with operator in.", "for"),
-  page("language/match", "control", "match", "match picks a case. default runs when nothing else matches. Mid-line, match gives a value.", "match"),
-  page("language/assert", "control", "assert", "assert(cond) stops the program when cond is false. Add a message: assert(cond, \"why\").", "assert"),
-  page("language/fn", "functions", "fn", "A function names its parameters and return type. Call it by name.", "fn"),
-  page("language/poly", "functions", "Polymorphism", "One name can have several parameter lists. The call picks the fn or method whose params fit. A return type alone cannot overload a name.", "poly"),
-  page("language/nested", "functions", "Nested fn", "A function can sit inside another function.", "nested"),
-  page("language/fn-values", "functions", "Fn values", "fn(i32) i32 is a function type. Pass a function and call it.", "fn-values"),
-  page("language/handlers", "functions", "Trailing handlers", "A call can take a trailing block. The block is the last argument.", "handlers"),
-  page("language/pack", "functions", "Pack", "fn join(...args) packs mixed extras as Array<Any>. Read arg.type, then cast with arg as T. io::out and io::err print the line.", "pack"),
-  page("language/fields", "structs", "Fields", "A struct holds named fields. Nested fields use a second dot.", "fields"),
-  page("language/literals", "structs", "Struct literal", "{ x: 3, y: 4 } builds a struct. Assign it to Point. Pass it to a fn. No C or C++ cast.", "literals"),
-  page("language/methods", "structs", "Methods", "A method lives on the struct. self is the receiver.", "methods"),
-  page("language/static", "structs", "Static", "pub fn has no self. Call it with Type::name.", "static"),
-  page("language/from", "structs", "from", "from copies fields and methods from another struct.", "from"),
-  page("language/spec", "specs", "spec", "A spec is a tagged value. match reads the case.", "spec"),
-  page("language/maybe", "specs", "Maybe", "Maybe<T> is some(value) or none(). match as a value unwraps it.", "maybe"),
-  page("language/promise", "specs", "Promise", "Promise<T> is pending, ok(value), or fail(text).", "promise"),
-  page("language/template", "templates", "template", "template<T> builds a struct or function for each type.", "templates"),
-  page("language/alias", "templates", "Type alias", "type Opt = Maybe<i32> names an existing type.", "alias"),
-  page("language/mod", "modules", "mod", "A mod groups names: constants, enums, structs, and functions. Call them with mod::name.", "mod"),
+  note(
+    page("start/intro", "start", "Introduction", "Ura is compiled and statically typed. Indentation replaces braces. The compiler is C and emits machine code through LLVM 12. Made by Mohammed Hrima. This website is built with UraJS.", "hello"),
+    [
+      "A program starts at fn main. Load the standard library with use \"@/core\", then print with io::out.",
+      "Names are camelCase. Types are PascalCase. snake_case stays for C and OS names that already exist.",
+    ],
+  ),
+  note(
+    bash("start/install", "start", "Installation", "The curl line downloads the release binary and adds ~/.local/bin to PATH. Source build needs git, clang, LLVM 12, Lua, and make.", "", "install"),
+    [
+      "After a source build, bin/ura is the compiler. Put bin/ on PATH, or source config/config.sh.",
+      "ura -version prints the ura version and the LLVM version. ura -help prints the command list.",
+    ],
+  ),
+  note(
+    bash("start/projects", "start", "Projects", "ura init writes a project once. ura install fetches packages from ura.lock. ura run builds and runs.", "ura init hello && cd hello\nura install\nura run", "project"),
+    [
+      "ura init also writes tests/_.ura. ura tests compiles that folder file.",
+      "ura init --backend writes an HTTP layout: backend/app.ura, settings, shared, and a health module.",
+      "Flags take - or --. ura main.ura --O2 and ura main.ura -o hello are the same shape as the short form.",
+    ],
+  ),
   {
-    ...bash("language/packages", "packages", "Packages", "A package is a repo. ura install fetches it into ~/.ura/deps. use \"@/core\" loads core.", "ura install core", "install"),
+    slug: "language/syntax",
+    kicker: "language",
+    title: "Syntax",
+    text: "Indentation opens a block. Comments drop out. A file can run without fn main. ura:: names the file, the line, and the function.",
+  },
+  note(
+    page("language/indent", "syntax", "Indent", "A colon opens a block. The body is indented. Four spaces is the usual step. Closing the indent closes the block.", "indent"),
+    [
+      "if, while, for, match, fn, struct, spec, enum, and mod all use a colon, then an indented body.",
+      "A body can sit on the same line as the colon when the block is one statement.",
+    ],
+  ),
+  note(
+    page("language/comments", "syntax", "Comments", "// starts a line comment. /* ... */ is a block comment and can span lines.", "comments"),
+    ["The compiler drops comments before parse. They do not change the program."],
+  ),
+  note(
+    page("language/script", "syntax", "Script", "A file with no fn main is a script. Top-level lines run in order, like a small program.", "script"),
+    [
+      "Globals declared at the top stay alive until the script ends. operator clean still runs then.",
+      "fn main is the usual start for a program that takes arguments or returns a status.",
+    ],
+  ),
+  note(
+    page("language/meta", "syntax", "ura::", "ura::filename, ura::line, and ura::function name the current source. ura::argc and ura::argv are the process arguments.", "meta"),
+    ["os::argc and os::argv in core wrap the same argument list for application code."],
+    [
+      { name: "ura::filename", use: "The source file name as text." },
+      { name: "ura::line", use: "The current line number." },
+      { name: "ura::function", use: "The current function name." },
+      { name: "ura::argc", use: "How many process arguments there are." },
+      { name: "ura::argv", use: "The process arguments." },
+    ],
+  ),
+  note(
+    page("language/types", "values", "Types", "Built in: i1–i256. Unsigned: u8, u16, u32, u64, u128, u256. Floats: f16, f32, f64, f80, f128. bool, char, unic, void. _ or a thousands space may sit between digits: 1_000 and 1 000 are 1000. String, Array, Map, Set, Maybe, Range come from core. Integer edges are max::i32Type and min::i32Type.", "types"),
+    [
+      "True and False are the bool values. A char is one byte. unic holds a Unicode scalar, so '🌊' fits.",
+      "A number literal takes the type of its target when it fits. A value that does not fit is an error until you cast with as.",
+      "i8[] is a raw C string or byte buffer. New code prefers String and Array<T>.",
+    ],
+  ),
+  note(
+    page("language/variables", "values", "Variables", "Declare with a type, then a name. += updates a number in place.", "variables"),
+    [
+      "workers i32 = 10 declares and sets. workers = 11 reassigns. A name used before it is declared is an error.",
+      "A local declared in a block is gone after that block. A global at file level stays until the program ends.",
+    ],
+  ),
+  note(
+    page("language/casts", "values", "Casts", "as converts a value. Only lossless integer widening is implicit.", "casts"),
+    ["n as f64 makes a float from an integer. A narrowing cast can wrap. Use as when the types differ."],
+  ),
+  note(
+    page("language/logic", "values", "Logic", "and, or, and not combine bools. is is the same test as ==. &&, ||, and ! also work.", "logic"),
+    ["A comparison such as n == 0 already gives a bool. if wants a bool."],
+  ),
+  note(
+    page("language/bits", "values", "Bits", "& | ^ << >> and ~ work on integers. Compound forms are &= |= ^= <<= >>=.", "bits"),
+    ["Bitwise operators reject float operands. A struct can overload the same symbols."],
+  ),
+  note(
+    page("language/sizeof", "values", "sizeof", "sizeof gives the byte size of a type or a value. typeof gives the type name as text.", "sizeof"),
+    ["Both work without parentheses: sizeof i32 and typeof n. Inside a template, sizeof(T) is the instance size."],
+  ),
+  note(
+    page("language/format", "values", "Format strings", "$\"...\" drops values into text. Use it for logs, scores, and one-line reports. {name} reads a variable.", "format"),
+    [
+      "\\{ and \\} write a literal brace. A struct inside {} uses operator $ when the struct defines it.",
+      "Empty text in an expression is String::new(\"\").",
+    ],
+  ),
+  note(
+    page("language/dollar", "values", "operator $", "operator $ lets a struct print itself inside {p}. The format string stays short.", "dollar"),
+    ["The operator takes &Struct and returns String. A struct with no operator $ prints its fields."],
+  ),
+  note(
+    page("language/if", "control", "if", "if, elif, and else pick a path. Mid-line, if gives a value: listen = if port == 0: 8080 else: port.", "if"),
+    [
+      "A value if needs an else. elif chains more tests. Nested ifs are normal indented blocks.",
+      "The condition is a bool. Comparisons, and, or, and not all produce one.",
+    ],
+  ),
+  note(
+    page("language/while", "control", "while", "while repeats a block while the condition stays true.", "while"),
+    ["while True with break is an open loop. continue skips to the next test. return leaves the function."],
+  ),
+  note(
+    page("language/for", "control", "for", "for walks a Range, an Array, or a struct with operator in.", "for"),
+    [
+      "for name in names copies each Array item into name. Change items through an index when you need to write.",
+      "operator in takes the collection, a ref to the index, and a ref to the item, and returns bool.",
+    ],
+  ),
+  note(
+    page("language/break", "control", "break", "break leaves the nearest loop. continue skips the rest of that turn.", "break"),
+    ["break inside match leaves the match, not the enclosing loop. continue always talks to the loop."],
+  ),
+  note(
+    page("language/match", "control", "match", "match picks a case. default runs when nothing else matches. Mid-line, match gives a value.", "match"),
+    [
+      "Keep every match at the same level as its caller. Bind the value, then match the next call. A match inside a case of another match is the nested form to avoid.",
+      "When match is the right-hand side of =, put every value on the same line as its case, align those values in one column, and align every case with match.",
+      "Maybe matches with case some(x) and case none(). Promise matches with case pending(), case ok(value), and case fail(text).",
+    ],
+  ),
+  note(
+    page("language/assert", "control", "assert", "assert(cond) stops the program when cond is false. Add a message: assert(cond, \"why\").", "assert"),
+    ["The condition must be a bool. The optional message must be a string. A failed assert prints the file and the line."],
+  ),
+  note(
+    page("language/fn", "functions", "fn", "A function names its parameters and return type. Call it by name.", "fn"),
+    [
+      "fn add(a i32, b i32) i32: returns i32. A fn with no return type is void. A call may sit before the definition.",
+      "A parameter passed by value is a copy. Use &T when the callee must change the caller.",
+    ],
+  ),
+  note(
+    page("language/return", "functions", "return", "return leaves a function. A typed fn returns a value. A void fn can return with no value.", "return"),
+    ["return inside a loop or a match still leaves the function. Code after return does not run."],
+  ),
+  note(
+    page("language/poly", "functions", "Polymorphism", "One name can have several parameter lists. The call picks the fn or method whose params fit. A return type alone cannot overload a name.", "poly"),
+  ),
+  note(
+    page("language/nested", "functions", "Nested fn", "A function can sit inside another function.", "nested"),
+    ["A nested fn can read locals of the function around it. Nested fns do not capture a moving target after that outer call ends."],
+  ),
+  note(
+    page("language/fn-values", "functions", "Fn values", "fn(i32) i32 is a function type. Pass a function and call it.", "fn-values"),
+  ),
+  note(
+    page("language/handlers", "functions", "Trailing handlers", "A call can take a trailing block. The block is the last argument.", "handlers"),
+    ["HTTP routes use the same shape: app.get(\"/\", req &Http::Request) Http::Response: then the handler body."],
+  ),
+  note(
+    page("language/pack", "functions", "Pack", "fn join(...args) packs mixed extras as Array<Any>. Read arg.type, then cast with arg as T. io::out and io::err print the line.", "pack"),
+    ["A Ura fn with a bare ... is rejected. C proto still uses ... for C variadic calls."],
+  ),
+  note(
+    page("language/fields", "structs", "Fields", "A struct holds named fields. Nested fields use a second dot.", "fields"),
+    ["A declared struct starts at zero. Write u.name = \"ada\" or fill a literal."],
+  ),
+  note(
+    page("language/literals", "structs", "Struct literal", "{ x: 3, y: 4 } builds a struct. Assign it to Point. Pass it to a fn. No C or C++ cast.", "literals"),
+    ["A missing field in a literal stays zero. The type on the left names the struct."],
+  ),
+  note(
+    page("language/unpack", "structs", "Unpack", "A function can return an unnamed struct {name String, age i32}. {name, age} = pair() unpacks it.", "unpack"),
+    ["Unpack writes names that already exist, or declares them from the struct fields. A missing field is an error."],
+  ),
+  note(
+    page("language/methods", "structs", "Methods", "A method lives on the struct. self is the receiver.", "methods"),
+    ["Inside a method, a bare field or method name is an error. Write self.name. A method on a &Struct receiver can change the original."],
+  ),
+  note(
+    page("language/static", "structs", "Static", "pub fn has no self. Call it with Type::name.", "static"),
+    [":: on an instance method is an error. A pub fn called with . is an error."],
+  ),
+  note(
+    page("language/pubvar", "structs", "pub values", "A pub field is one shared value. Read and write it with Type::name.", "pubvar"),
+    ["Every instance sees the same Counter::total. pub may only sit inside a struct."],
+  ),
+  note(
+    page("language/from", "structs", "from", "from copies fields and methods from another struct.", "from"),
+    ["A child can override a parent method. Dropping a child cleans the child first, then the parent. A struct cannot inherit itself."],
+  ),
+  note(
+    page("language/spec", "specs", "spec", "A spec is a tagged value. match reads the case.", "spec"),
+    [
+      "Build a case with Age::ok(21). A case with data needs its values. match may leave a case out; that case does nothing.",
+      "sizeof a spec is the tag plus room for the biggest case.",
+    ],
+  ),
+  note(
+    page("language/maybe", "specs", "Maybe", "Maybe<T> is some(value) or none(). match as a value unwraps it.", "maybe"),
+    ["Match Maybe with case some(x) and case none(). Map.get returns Maybe<V>."],
+  ),
+  note(
+    page("language/promise", "specs", "Promise", "Promise<T> is pending, ok(value), or fail(text).", "promise"),
+    ["File::open, Json::parse, and many I/O calls return Promise. Status is pending, ok(), or fail(text) with no ok payload."],
+  ),
+  note(
+    page("language/template", "templates", "template", "template<T> builds a struct or function for each type.", "templates"),
+    [
+      "Box<i32> and Box<i8> are different instances. Call a template fn with twice<i32>(5).",
+      "A template needs its type arguments. Too many or too few is an error.",
+    ],
+  ),
+  note(
+    page("language/alias", "templates", "Type alias", "type Opt = Maybe<i32> names an existing type.", "alias"),
+  ),
+  note(
+    page("language/mod", "modules", "mod", "A mod groups names: constants, enums, structs, and functions. Call them with mod::name.", "mod"),
+    [
+      "A nested module is ui::color::name(). A member called with . is an error.",
+      "A module may be used before it is declared in the same file.",
+    ],
+  ),
+  note(
+    page("language/use", "modules", "use", "use pastes another Ura file into this compile. use \"@/core\" loads a package. use \"./helper\" loads a sibling.", "use"),
+    [
+      "@/name looks in the project @/ links, then ~/.ura/deps. ura install writes those links from ura.lock.",
+      "A folder package is name/_.ura. A single file package is name.ura.",
+    ],
+  ),
+  note(
+    page("language/link", "modules", "link", "link \"m\" asks the linker for a C library. proto then names the C functions you call.", "link"),
+    ["cstd already wraps much of libc and libm. Use link when you call a C library that is not in a Ura package."],
+  ),
+  {
+    ...note(
+      bash("language/packages", "packages", "Packages", "A package is a repo. ura install fetches it into ~/.ura/deps. use \"@/core\" loads core.", "ura install core", "install"),
+      [
+        "ura.lock is written by ura. Keep it in git. Each line is dep name version url.",
+        "ura update takes the newest safe version of each package. ura list shows what you have. ura remove json forgets a package.",
+        "ura init --dep writes a library. @/ is gitignored because it is a set of links into ~/.ura/deps.",
+      ],
+    ),
     more: [
       {
         code: read(path.join(docsDir, "core.lock")),
@@ -89,75 +305,310 @@ const pages = [
       },
     ],
   },
-  page("language/refs", "memory", "References", "&T points at a value. One & only.", "refs"),
-  page("language/copy", "memory", "Copy", "operator = builds a copy. A plain struct copies field by field.", "copy"),
-  page("language/clean", "memory", "clean", "operator clean runs when a value leaves its scope.", "clean"),
-  page("language/heap", "arena", "Heap", "Heap::arena is a bump allocator. Use it for a batch of short-lived bytes.", "heap"),
-  page("language/operators", "language", "Operators", "A struct can define +, ==, [], and other operators.", "operators"),
-  page("language/enums", "language", "Enums", "An enum is a named set of variants. Match with Enum::variant.", "enums"),
-  page("language/if-macro", "macros", "@if", "@if keeps a branch at compile time. @end closes it.", "if-macro"),
-  page("language/heap-macro", "arena", "@heap", "@heap region sends Array and String growth to that Heap until @end.", "heap-macro"),
-  page("language/pool", "jobs", "Pool", "Pool::thread(n) starts n worker threads. Pool::process(n) forks up to n children.", "pool"),
-  page("language/run", "jobs", "@run join", "@run on a Pool runs the block as a job. wait() joins it.", "run"),
-  page("language/run-async", "jobs", "@run", "@run on a named Pool starts the job. pool.wait() joins it.", "run-async"),
-  page("language/run-process", "jobs", "@run process", "Pool::process forks a child for each @run job. wait() joins the children.", "run-process"),
-  page("language/proto", "c", "proto", "proto declares a C function. Call it from Ura.", "proto"),
-  page("language/raw", "values", "Raw arrays", "T[] is a raw C array. Prefer Array<T> in new code.", "raw"),
-  repo(page("library/core", "library", "core", "use \"@/core\" loads String, Array, Map, Set, Range, Maybe, Promise, Heap, Pool, io, os, fs, net, time, max, and min. ura install core fetches it.", "core"), "core"),
-  repo(page("library/string", "core", "String", "String is text with a size. upper, find, trim, to<T>(), and + live on it.", "string"), "core"),
-  repo(page("library/array", "core", "Array", "Array<T> grows. resize makes room, then index writes a slot. A new slot stays 0. size() is the length.", "array"), "core"),
-  repo(page("library/map", "core", "Map", "Map<K, V> stores keys. put writes a key. get returns Maybe<V>.", "map"), "core"),
-  repo(page("library/set", "core", "Set", "Set<T> keeps unique values. add twice still counts once.", "set"), "core"),
-  repo(page("library/range", "core", "Range", "Range::new(start, stop) walks start up to stop.", "range"), "core"),
-  repo(page("library/io", "core", "io", "io::out writes stdout. io::err writes stderr. io::cyan and io::reset color a terminal.", "io"), "core"),
-  repo(page("library/heap", "core", "Heap", "Heap::arena allocates. Array can reserve from a Heap.", "heap"), "core"),
-  repo(page("library/pool", "core", "Pool", "Pool::thread holds worker threads. Pool::process forks children. @run submits a job to either.", "pool"), "core"),
-  repo(page("library/os", "core", "os", "os::argc is the argument count. os::argv holds the arguments.", "os"), "core"),
-  repo(page("library/cstd", "library", "cstd", "ura install cstd. C calls live in mod cstd. dprintf writes to a file descriptor. 1 is stdout.", "cstd"), "cstd"),
-  repo(show("library/math", "library", "math", "libm lives in cstd. Call cstd::sqrt, cstd::sin, cstd::cos.", "math"), "cstd"),
-  repo(page("library/fs", "core", "fs", "File opens paths. Directory work lives in mod fs: fs::mkdir, fs::exists, fs::remove.", "fs"), "core"),
-  repo({
-    ...page("library/graphics", "library", "graphics", "ura install graphics. use \"@/graphics/raylib\" opens a 320x200 window. LEFT and RIGHT move the paddle. The ball bounces on the walls and the paddle. ESC closes.", "graphics"),
-    files: ["graphics.ura", "shapes.ura", "draw.ura", "play.ura"].map((file) => ({
-      file,
-      code: read(path.join(docsDir, file)),
-    })),
-  }, "graphics"),
-  repo(show("library/http", "library", "http", "ura install http. Listen, route, and respond. A trailing block is the handler.", "http"), "http"),
-  repo(page("library/json", "library", "json", "ura install json. Json::object builds a value. encode writes text. Json::parse reads it back.", "json"), "json"),
-  repo(show("library/db", "library", "db", "ura install db. Db::new picks SQLite.", "db"), "db"),
-  repo(show("library/sqlite", "library", "sqlite", "ura install sqlite. Sqlite::open is the driver. App code should use db.", "sqlite"), "sqlite"),
-  repo(page("library/postgres", "library", "postgres", "ura install postgres. Postgres::open is the driver. App code should use db. This machine reports a refused connection on 127.0.0.1:5432.", "postgres"), "postgres"),
-  repo(page("library/orm", "library", "orm", "ura install orm. Table models sit on db. Connect, add a table, migrate, insert, then read the rows.", "orm"), "orm"),
-  repo(page("library/docker", "library", "docker", "ura install docker. Fill a Container, start it, exec a command, then stop.", "docker"), "docker"),
-  repo(page("library/llvm", "library", "llvm", "ura install llvm. LLVM::new builds a module. print writes the IR.", "llvm"), "llvm"),
-  repo(page("library/vulkan", "library", "vulkan", "ura install vulkan. Vulkan::open returns the first device. name() is the GPU name. Needs the Vulkan library.", "vulkan"), "vulkan"),
-  repo(page("library/opencl", "library", "opencl", "ura install opencl. OpenCL::open needs an OpenCL platform. This machine reports: opencl: no platform.", "opencl"), "opencl"),
-  repo(page("library/cuda", "library", "cuda", "ura install cuda. Cuda::open needs the CUDA library. This machine reports: cuda: library not found.", "cuda"), "cuda"),
-  repo(page("library/gpu", "library", "gpu", "ura install gpu. Gpu::open tries Vulkan, then OpenCL, then CUDA. Here Vulkan answers first.", "gpu"), "gpu"),
+  note(
+    page("language/refs", "memory", "References", "&T points at a value. One & only.", "refs"),
+    [
+      "Pass &u into a &User parameter to change the original. p1 = &p2 rebinds the ref. p1 = p2 copies the value.",
+      "A ref to a literal or to a different type is an error. Missing & on a ref argument is an error.",
+    ],
+  ),
+  note(
+    page("language/copy", "memory", "Copy", "operator = builds a copy. A plain struct copies field by field.", "copy"),
+    [
+      "A call result is moved, not copied. A struct with operator clean and no operator = cannot be copied or passed by value.",
+      "Reassignment cleans the old value, then copies.",
+    ],
+  ),
+  note(
+    page("language/clean", "memory", "clean", "operator clean runs when a value leaves its scope. clean(x) runs it now and clears the slot.", "clean"),
+    [
+      "Locals clean at the end of the block, in reverse order. return unwinds every scope and keeps the returned local.",
+      "operator clean takes one &Struct. A struct with no operator clean calls nothing.",
+    ],
+  ),
+  note(
+    page("language/heap", "arena", "Heap", "Heap::arena is a bump allocator. Use it for a batch of short-lived bytes.", "heap"),
+    ["Heap::new is a general heap. Array can reserve from a Heap. @heap sends growth to one Heap until @end."],
+  ),
+  note(
+    page("language/operators", "language", "Operators", "A struct can define +, ==, [], and other operators.", "operators"),
+    [
+      "Overloads sit outside the struct: operator + (a &Vec, b &Vec) Vec. += needs its own operator.",
+      "operator [] must return an address, so an item can be read and written. operator == returns bool.",
+    ],
+    [
+      { name: "+ - * / %", use: "Arithmetic on numbers, and overloads on structs." },
+      { name: "== != < > <= >=", use: "Comparisons. is is the same as ==." },
+      { name: "[] []=", use: "Index read and write. [] returns a ref." },
+      { name: "=", use: "Copy. A plain struct copies field by field." },
+      { name: "$", use: "Format a struct as String." },
+      { name: "in", use: "Lets for walk a struct." },
+      { name: "clean", use: "Runs when the value leaves, or when clean(x) is called." },
+    ],
+  ),
+  note(
+    page("language/enums", "language", "Enums", "An enum is a named set of variants. Match with Enum::variant.", "enums"),
+    [
+      "Auto values start at 0 and count up. An explicit value resets the counter. Variants may sit on one line, comma-separated.",
+      "A variant is not an i32 without a cast. Two enums with the same variant name are different types.",
+    ],
+  ),
+  note(
+    page("language/if-macro", "macros", "@if", "@if keeps a branch at compile time. @elif, @else, and @end finish it.", "if-macro"),
+    [
+      "@if checks os, arch, and has(\"lib\"). os is linux, macos, or windows. arch is x86_64, arm64, and the other compiler names.",
+      "A branch that does not match is dropped before parse, so names in that branch are never checked.",
+    ],
+  ),
+  note(
+    page("language/heap-macro", "arena", "@heap", "@heap region sends Array and String growth to that Heap until @end.", "heap-macro"),
+  ),
+  note(
+    page("language/pool", "jobs", "Pool", "Pool::thread(n) starts n worker threads. Pool::process(n) forks up to n children.", "pool"),
+  ),
+  note(
+    page("language/run", "jobs", "@run join", "@run on a Pool runs the block as a job. wait() joins it.", "run"),
+    ["A job can read locals from the surrounding function. Those captures stay alive until wait()."],
+  ),
+  note(
+    page("language/run-async", "jobs", "@run", "@run on a named Pool starts the job. pool.wait() joins it.", "run-async"),
+  ),
+  note(
+    page("language/run-process", "jobs", "@run process", "Pool::process forks a child for each @run job. wait() joins the children.", "run-process"),
+  ),
+  note(
+    page("language/proto", "c", "proto", "proto declares a C function. Call it from Ura.", "proto"),
+    ["proto printf(fmt i8[], ...) i32 is a C variadic. A Ura string passed to i8[] uses the raw bytes."],
+  ),
+  note(
+    page("language/raw", "values", "Raw arrays", "T[] is a raw C array. Prefer Array<T> in new code.", "raw"),
+    ["A string literal can fill i8[]. Indexing writes a slot. There is no size field on T[]."],
+  ),
+  note(
+    repo(page("library/core", "library", "core", "use \"@/core\" loads String, Array, Map, Set, Range, Maybe, Promise, Heap, Pool, io, os, fs, net, time, max, and min. ura install core fetches it.", "core"), "core"),
+    [
+      "core depends on cstd. Mutex, Cond, Thread, File, Socket, and Watch live here too.",
+      "There is no math package. libm lives in cstd: cstd::sin, cstd::sqrt, cstd::PI.",
+    ],
+    [
+      { name: "String", use: "Growable text. String::new(\"\") builds empty text." },
+      { name: "Array<T>", use: "Growable list. push, index, for in." },
+      { name: "Map / Set", use: "Keys and unique values." },
+      { name: "Maybe / Promise", use: "some or none. pending, ok, or fail." },
+      { name: "io / os / fs", use: "Print, arguments, files, and directories." },
+      { name: "Heap / Pool", use: "Arena bytes, threads, and processes." },
+    ],
+  ),
+  note(
+    repo(page("library/string", "core", "String", "String is text with a size. upper, find, trim, to<T>(), and + live on it.", "string"), "core"),
+    [
+      "String::new(\"text\") and String::new(n) build a String. chars() returns i8[]. size is the length.",
+      "trim, upper, lower, substr, replace, repeat, reverse, find, contains, startsWith, and endsWith are the usual edits.",
+    ],
+    [
+      { name: "String::new", use: "Build from i8[] or from an i32." },
+      { name: "trim / upper", use: "Strip edges, or make a new upper-case String." },
+      { name: "find / contains", use: "Search for a substring." },
+      { name: "to<T>()", use: "Parse a number from the text." },
+      { name: "+ / +=", use: "Join text. += appends in place." },
+    ],
+  ),
+  note(
+    repo(page("library/array", "core", "Array", "Array<T> grows. resize makes room, then index writes a slot. A new slot stays 0. size() is the length.", "array"), "core"),
+    ["push, insert, pop, remove, reverse, clear, first, last, and isEmpty are on Array. for name in list walks items by value."],
+    [
+      { name: "push / pop", use: "Add at the end, or take the last item." },
+      { name: "insert / remove", use: "Edit a slot and shift the rest." },
+      { name: "resize", use: "Set the length. New slots start at zero." },
+      { name: "size / isEmpty", use: "Length, or whether the list is empty." },
+    ],
+  ),
+  note(
+    repo(page("library/map", "core", "Map", "Map<K, V> stores keys. put writes a key. get returns Maybe<V>.", "map"), "core"),
+    ["Map::new() builds an empty map. contains, remove, keys, size, and clear are on Map. Keys need operator < and ==."],
+    [
+      { name: "put / get", use: "Write a key. get returns Maybe<V>." },
+      { name: "contains / remove", use: "Test a key, or drop it." },
+      { name: "keys / size", use: "The key list, and how many entries." },
+    ],
+  ),
+  note(
+    repo(page("library/set", "core", "Set", "Set<T> keeps unique values. add twice still counts once.", "set"), "core"),
+    ["Set::new() builds an empty set. contains, remove, size, clear, and isEmpty live on Set."],
+  ),
+  note(
+    repo(page("library/range", "core", "Range", "Range::new(start, stop) walks start up to stop.", "range"), "core"),
+    ["The stop value is exclusive. Range::new(1, 5) yields 1, 2, 3, 4. A step argument walks by more than one."],
+  ),
+  note(
+    repo(page("library/io", "core", "io", "io::out writes stdout. io::err writes stderr. io::cyan and io::reset color a terminal.", "io"), "core"),
+    ["io::info and io::warn write a labeled line. io::readline reads one line from stdin."],
+  ),
+  note(
+    repo(page("library/heap", "core", "Heap", "Heap::arena allocates. Array can reserve from a Heap.", "heap"), "core"),
+  ),
+  note(
+    repo(page("library/pool", "core", "Pool", "Pool::thread holds worker threads. Pool::process forks children. @run submits a job to either.", "pool"), "core"),
+  ),
+  note(
+    repo(page("library/os", "core", "os", "os::argc is the argument count. os::argv holds the arguments.", "os"), "core"),
+    ["os::cpuCount is the processor count. os::cwd is the current directory. os::args() rebuilds argv as Array<String>."],
+  ),
+  note(
+    repo(page("library/cstd", "library", "cstd", "ura install cstd. C calls live in mod cstd. dprintf writes to a file descriptor. 1 is stdout.", "cstd"), "cstd"),
+    ["malloc, free, memcpy, and the libm names such as sqrt and sin live in cstd. Keep the C names as they are."],
+  ),
+  note(
+    repo(page("library/fs", "core", "fs", "File opens paths. Directory work lives in mod fs: fs::mkdir, fs::exists, fs::remove.", "fs"), "core"),
+    [
+      "File::open reads. File::new creates. File::append opens for append. read, readfull, write, and close live on File.",
+      "fs::isFile, fs::isDir, and fs::rename are the other directory calls. Stat::new reads size and kind.",
+    ],
+  ),
+  note(
+    repo({
+      ...page("library/graphics", "library", "graphics", "ura install graphics. Pick one backend: use \"@/graphics\" (SDL2 default), use \"@/graphics/raylib\", or use \"@/graphics/opengl\". The sample below uses the SDL2 default. Needs the matching native library and a display. LEFT and RIGHT move the paddle. ESC closes.", "graphics"),
+      run: false,
+      files: ["graphics.ura", "shapes.ura", "draw.ura", "play.ura"].map((file) => ({
+        file,
+        code: read(path.join(docsDir, file)),
+      })),
+    }, "graphics"),
+    ["Window::create opens a window. poll reads Event. Color::create builds a pixel color. The sample draws a paddle and a ball."],
+  ),
+  note(
+    repo(show("library/http", "library", "http", "ura install http. Http::new() builds a server. Routes use Http::Request and Http::Response. A trailing block is the handler.", "http"), "http"),
+    [
+      "app.get and app.post register a route. app.listen(port) returns Status. app.cors sets allowed origins.",
+      "Http::Response::status(Http::Status::ok).text writes a reply. html, json, and file are the other body helpers.",
+      "Http::Client::tcp, Http::Client::unix, and Http::Client::backend make a client. client.get(path) returns Promise of the reply.",
+      "req.param reads a path slot. req.query reads a query name. req.json parses the body.",
+    ],
+    [
+      { name: "Http::new", use: "Build a server." },
+      { name: "Http::Request", use: "The incoming request: path, headers, body, params." },
+      { name: "Http::Response", use: "The reply. status, text, html, json, file." },
+      { name: "Http::Status", use: "ok, created, notFound, and the other HTTP codes." },
+      { name: "Http::Client", use: "TCP, Unix socket, or an open fd." },
+    ],
+  ),
+  note(
+    repo(page("library/json", "library", "json", "ura install json. Json::object builds a value. encode writes text. Json::parse reads it back.", "json"), "json"),
+    ["Json::array, Json::text, Json::num, Json::flag, and Json::nil build values. put writes a key. add appends to an array. field, textAt, numAt, has, asText, asNum, and asFlag read a value."],
+  ),
+  note(
+    repo(page("library/db", "library", "db", "ura install db. Db::new picks SQLite or Postgres. connect opens it. shutdown closes it.", "db"), "db"),
+    ["Query builds select, insert, and the other commands. App code should use db rather than a driver directly."],
+  ),
+  note(
+    repo(page("library/sqlite", "library", "sqlite", "ura install sqlite. Sqlite::open is the driver. App code should use db.", "sqlite"), "sqlite"),
+    ["Sqlite::open takes a path or \":memory:\". exec runs SQL. query returns rows. close ends the connection. App code should use db. A file path keeps writes and reads on the same database."],
+    [
+      { name: "Sqlite::open", use: "Open a file or an in-memory database." },
+      { name: "exec / query", use: "Run SQL, or read rows." },
+      { name: "close", use: "Close the driver." },
+    ],
+  ),
+  note(
+    repo(page("library/postgres", "library", "postgres", "ura install postgres. Postgres::open is the driver. App code should use db. This machine reports a refused connection on 127.0.0.1:5432.", "postgres"), "postgres"),
+    ["Login holds host, port, user, password, and name. Postgres::open returns Promise<Postgres>. exec, query, and close live on the connection."],
+    [
+      { name: "Postgres::open", use: "Connect with a Login value." },
+      { name: "exec / query", use: "Run SQL, or read rows." },
+      { name: "close", use: "Close the driver." },
+    ],
+  ),
+  note(
+    repo(page("library/orm", "library", "orm", "ura install orm. Table models sit on db. Connect, add a table, migrate, insert, then read the rows.", "orm"), "orm"),
+    ["Orm::new takes Driver::SQLITE or Driver::POSTGRES. Table::named starts a table. col adds a column. add registers a table. migrate creates it. insert writes a row. all reads rows. The sample uses a file path so SQLite reads see the table."],
+    [
+      { name: "Orm::new", use: "Pick the driver." },
+      { name: "connect / migrate", use: "Open the database, then create tables." },
+      { name: "insert / all", use: "Write a row, or read every row." },
+    ],
+  ),
+  note(
+    repo(page("library/docker", "library", "docker", "ura install docker. Fill a Docker::Container, start it, exec a command, then stop.", "docker"), "docker"),
+    ["Docker::Container::new builds a container. image, name, and cmd set the run. start, exec, and stop talk to the Docker engine."],
+    [
+      { name: "start / stop", use: "Create and run, or stop the container." },
+      { name: "exec", use: "Run a command inside and read stdout." },
+    ],
+  ),
+  note(
+    repo(page("library/llvm", "library", "llvm", "ura install llvm. LLVM::new builds a module. print writes the IR.", "llvm"), "llvm"),
+    ["LLVM::new names a module. int, func, and block build types and functions. at sets the insert point. ret writes a return. print returns the IR text."],
+  ),
+  note(
+    repo({ ...page("library/vulkan", "library", "vulkan", "ura install vulkan. Vulkan::open returns the first device. name() is the GPU name. Needs the Vulkan library.", "vulkan"), run: false }, "vulkan"),
+    ["Vulkan::open returns Promise of the first device. name() reads the GPU name."],
+  ),
+  note(
+    repo({ ...page("library/opencl", "library", "opencl", "ura install opencl. OpenCL::open needs an OpenCL platform. This machine reports: opencl: no platform.", "opencl"), run: false }, "opencl"),
+    ["OpenCL::open returns Promise of the first device. name() reads the device name."],
+  ),
+  note(
+    repo({ ...page("library/cuda", "library", "cuda", "ura install cuda. Cuda::open needs the CUDA library. This machine reports: cuda: library not found.", "cuda"), run: false }, "cuda"),
+    ["Cuda::open returns Promise of the first device. name() reads the GPU name."],
+  ),
+  note(
+    repo({ ...page("library/gpu", "library", "gpu", "ura install gpu. Gpu::open tries Vulkan, then OpenCL, then CUDA. Here Vulkan answers first.", "gpu"), run: false }, "gpu"),
+    ["Gpu::open walks Vulkan, then OpenCL, then CUDA. name() reads the device that answered."],
+  ),
+  note(
+    repo(page("library/mongo", "library", "mongo", "ura install mongo. Mongo::open needs MongoDB on 27017. Documents go in and out as JSON. This machine reports a refused connection on 127.0.0.1:27017.", "mongo"), "mongo"),
+    ["Mongo::open takes a URI and a database name. find and insert take a collection. Documents are JSON. close ends the client."],
+    [
+      { name: "Mongo::open", use: "Connect to a URI and a database name." },
+      { name: "find / insert", use: "Read or write JSON documents." },
+      { name: "close", use: "Close the client." },
+    ],
+  ),
+  note(
+    repo(page("library/ai", "library", "ai", "ura install ai. Ai::ollama talks to Ollama. Ai::llama loads a GGUF file. ask sends one user turn. Here Ollama answers.", "ai"), "ai"),
+    ["Ai::ollama takes host, port, and model. Ai::llama loads a GGUF path. system sets the system prompt. ask sends one user turn and returns Promise<String>."],
+    [
+      { name: "Ai::ollama", use: "Talk to a local Ollama server." },
+      { name: "Ai::llama", use: "Load a GGUF file through llama." },
+      { name: "ask / chat", use: "Send one user turn, or a list of turns." },
+    ],
+  ),
+  note(
+    repo(page("library/llama", "library", "llama", "ura install llama. Llama::open loads a GGUF file. This machine reports: llama: model failed.", "llama"), "llama"),
+    ["Llama::open takes a GGUF path. ask sends a prompt and a token count. close frees the model."],
+  ),
+  note(
+    repo(page("library/test", "library", "test", "ura install test. test::same and test::holds print one result. test::finish prints the totals.", "test"), "test"),
+    ["test::check takes a bool. test::same compares two strings. test::holds checks that a body contains a part. finish prints passed and failed counts and returns the fail count."],
+    [
+      { name: "test::same", use: "Compare got and want text." },
+      { name: "test::holds", use: "Check that body contains part." },
+      { name: "test::finish", use: "Print totals and return the fail count." },
+    ],
+  ),
   {
     slug: "language/values",
     kicker: "language",
     title: "Values",
-    text: "Types, names, casts, $\"...\" format, operator $, and raw arrays.",
+    text: "Types, names, casts, logic, bits, sizeof, $\"...\" format, operator $, and raw arrays.",
   },
   {
     slug: "language/control",
     kicker: "language",
     title: "Control",
-    text: "if, while, for, match, and assert choose a path, repeat a block, or stop.",
+    text: "if, while, for, break, match, and assert choose a path, repeat a block, or stop.",
   },
   {
     slug: "language/functions",
     kicker: "language",
     title: "Functions",
-    text: "A function names its work. Polymorphism, nested functions, function values, trailing handlers, and ...args packs belong here.",
+    text: "A function names its work. return, polymorphism, nested functions, function values, trailing handlers, and ...args packs belong here.",
   },
   {
     slug: "language/structs",
     kicker: "language",
     title: "Structs",
-    text: "A struct holds fields. A literal { x: 1, y: 2 } fills it with no cast. Methods, static calls, and from sit on it.",
+    text: "A struct holds fields. A literal { x: 1, y: 2 } fills it with no cast. Unpack, methods, static calls, pub values, and from sit on it.",
   },
   {
     slug: "language/specs",
@@ -175,7 +626,7 @@ const pages = [
     slug: "language/modules",
     kicker: "language",
     title: "Modules",
-    text: "A mod groups names: constants, enums, structs, and functions.",
+    text: "A mod groups names. use loads another file or a package. link asks for a C library.",
   },
   {
     slug: "language/memory",
@@ -199,7 +650,7 @@ const pages = [
     slug: "language/macros",
     kicker: "language",
     title: "Macros",
-    text: "@if keeps a branch at compile time.",
+    text: "@if keeps a branch at compile time. It checks os, arch, and has(\"lib\").",
   },
   {
     slug: "language/c",
@@ -213,7 +664,12 @@ const pages = [
     title: "Compiler",
     text: "ura builds a program. Flags change the compile. Dumps show each step. LLVM 12 makes the machine code.",
   },
-  bash("tooling/cli", "tooling", "CLI", "ura builds a program. ura run builds and runs it. Flags take - or --. After ura run, -- starts the program's own arguments.", "ura main.ura\nura run main.ura\nura run main.ura -- a b\nura main.ura -live", "cli"),
+  note(
+    bash("tooling/cli", "tooling", "CLI", "ura builds a program. ura run builds and runs it. Flags take - or --. After ura run, -- starts the program's own arguments.", "ura main.ura\nura run main.ura\nura run main.ura -- a b\nura main.ura -live", "cli"),
+    [
+      "ura tests compiles tests/_.ura in a folder. ura init, ura install, ura update, ura list, and ura remove manage a project and its packages.",
+    ],
+  ),
   {
     ...bash("tooling/flags", "tooling", "Flags", "Each flag takes - or --. -san and --san are the same. The list below says what each flag is for.", "ura main.ura -O2\nura main.ura --O2\nura main.ura -O0\nura main.ura -Os\nura main.ura -san\nura main.ura --san\nura main.ura -o hello\nura main.ura --o hello\nura main.ura -live\nura main.ura --live\nura -help\nura --help\nura -h\nura -version\nura --version\nura -v", "flags"),
     rows: [
@@ -286,16 +742,25 @@ fs.writeFileSync(path.join(root, "src/services/site-data.ts"), out);
 console.log("wrote src/services/site-data.ts");
 
 const folded = new Set([
+  "language/indent",
+  "language/comments",
+  "language/script",
+  "language/meta",
   "language/types",
   "language/variables",
   "language/casts",
+  "language/logic",
+  "language/bits",
+  "language/sizeof",
   "language/format",
   "language/if",
   "language/while",
   "language/for",
+  "language/break",
   "language/match",
   "language/assert",
   "language/fn",
+  "language/return",
   "language/poly",
   "language/nested",
   "language/fn-values",
@@ -304,8 +769,10 @@ const folded = new Set([
   "language/dollar",
   "language/fields",
   "language/literals",
+  "language/unpack",
   "language/methods",
   "language/static",
+  "language/pubvar",
   "language/from",
   "language/spec",
   "language/maybe",
@@ -313,6 +780,8 @@ const folded = new Set([
   "language/template",
   "language/alias",
   "language/mod",
+  "language/use",
+  "language/link",
   "language/refs",
   "language/copy",
   "language/clean",

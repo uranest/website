@@ -5,7 +5,12 @@ fn main():
     name String = raw.trim()
     io::out($"{name}\n")
     io::out($"{name.upper()}\n")
+    io::out($"{name.lower()} {name.substr(0, 3)}\n")
     if name.contains("Love"):
         io::out("found\n")
+    if name.startsWith("Ada") and name.endsWith("lace"):
+        io::out("ada\n")
     text String = "-42"
     io::out($"{text.to<i32>()}\n")
+    empty String = String::new("")
+    io::out($"empty {empty.size}\n")

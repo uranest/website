@@ -1,0 +1,8 @@
+use "@/core"
+
+fn main():
+    ready bool = True
+    if ready:  // colon opens the block
+        io::out("open\n")
+    else:
+        io::out("closed\n")

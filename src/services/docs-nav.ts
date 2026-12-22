@@ -11,12 +11,25 @@ export const DOC_TREE = [
     title: "Language",
     children: [
       {
+        title: "Syntax",
+        slug: "language/syntax",
+        children: [
+          { slug: "language/indent", title: "Indent" },
+          { slug: "language/comments", title: "Comments" },
+          { slug: "language/script", title: "Script" },
+          { slug: "language/meta", title: "ura::" },
+        ],
+      },
+      {
         title: "Values",
         slug: "language/values",
         children: [
           { slug: "language/types", title: "Types" },
           { slug: "language/variables", title: "Variables" },
           { slug: "language/casts", title: "Casts" },
+          { slug: "language/logic", title: "Logic" },
+          { slug: "language/bits", title: "Bits" },
+          { slug: "language/sizeof", title: "sizeof" },
           { slug: "language/format", title: "Format $" },
           { slug: "language/dollar", title: "operator $" },
           { slug: "language/raw", title: "Raw arrays" },
@@ -29,6 +42,7 @@ export const DOC_TREE = [
           { slug: "language/if", title: "if" },
           { slug: "language/while", title: "while" },
           { slug: "language/for", title: "for" },
+          { slug: "language/break", title: "break" },
           { slug: "language/match", title: "match" },
           { slug: "language/assert", title: "assert" },
         ],
@@ -38,6 +52,7 @@ export const DOC_TREE = [
         slug: "language/functions",
         children: [
           { slug: "language/fn", title: "fn" },
+          { slug: "language/return", title: "return" },
           { slug: "language/poly", title: "Polymorphism" },
           { slug: "language/nested", title: "Nested fn" },
           { slug: "language/fn-values", title: "Fn values" },
@@ -51,8 +66,10 @@ export const DOC_TREE = [
         children: [
           { slug: "language/fields", title: "Fields" },
           { slug: "language/literals", title: "Struct literal" },
+          { slug: "language/unpack", title: "Unpack" },
           { slug: "language/methods", title: "Methods" },
           { slug: "language/static", title: "Static" },
+          { slug: "language/pubvar", title: "pub values" },
           { slug: "language/from", title: "from" },
         ],
       },
@@ -118,6 +135,8 @@ export const DOC_TREE = [
     title: "Modules",
     children: [
       { slug: "language/mod", title: "mod" },
+      { slug: "language/use", title: "use" },
+      { slug: "language/link", title: "link" },
       { slug: "language/if-macro", title: "@if" },
       { slug: "language/proto", title: "proto" },
     ],
@@ -154,19 +173,13 @@ export const DOC_TREE = [
         title: "System",
         children: [
           { slug: "library/cstd", title: "cstd" },
-          { slug: "library/math", title: "math" },
         ],
       },
       {
-        title: "Data",
+        title: "AI",
         children: [
-          { slug: "library/http", title: "http" },
-          { slug: "library/json", title: "json" },
-          { slug: "library/db", title: "db" },
-          { slug: "library/sqlite", title: "sqlite" },
-          { slug: "library/postgres", title: "postgres" },
-          { slug: "library/orm", title: "orm" },
-          { slug: "library/docker", title: "docker" },
+          { slug: "library/ai", title: "ai" },
+          { slug: "library/llama", title: "llama" },
         ],
       },
       {
@@ -183,8 +196,27 @@ export const DOC_TREE = [
         title: "Tooling",
         children: [
           { slug: "library/llvm", title: "llvm" },
+          { slug: "library/test", title: "test" },
         ],
       },
+    ],
+  },
+  {
+    title: "Backend",
+    children: [
+      { slug: "library/http", title: "http" },
+      { slug: "library/json", title: "json" },
+      {
+        title: "Databases",
+        children: [
+          { slug: "library/db", title: "db" },
+          { slug: "library/sqlite", title: "sqlite" },
+          { slug: "library/postgres", title: "postgres" },
+          { slug: "library/orm", title: "orm" },
+          { slug: "library/mongo", title: "mongo" },
+        ],
+      },
+      { slug: "library/docker", title: "docker" },
     ],
   },
   {
@@ -202,12 +234,25 @@ export const DOC_TREE = [
 
 export const GROUPS = [
   {
+    slug: "language/syntax",
+    title: "Syntax",
+    parts: [
+      { slug: "language/indent", id: "indent", title: "Indent" },
+      { slug: "language/comments", id: "comments", title: "Comments" },
+      { slug: "language/script", id: "script", title: "Script" },
+      { slug: "language/meta", id: "meta", title: "ura::" },
+    ],
+  },
+  {
     slug: "language/values",
     title: "Values",
     parts: [
       { slug: "language/types", id: "types", title: "Types" },
       { slug: "language/variables", id: "variables", title: "Variables" },
       { slug: "language/casts", id: "casts", title: "Casts" },
+      { slug: "language/logic", id: "logic", title: "Logic" },
+      { slug: "language/bits", id: "bits", title: "Bits" },
+      { slug: "language/sizeof", id: "sizeof", title: "sizeof" },
       { slug: "language/format", id: "format", title: "Format strings" },
       { slug: "language/dollar", id: "dollar", title: "operator $" },
       { slug: "language/raw", id: "raw", title: "Raw arrays" },
@@ -220,6 +265,7 @@ export const GROUPS = [
       { slug: "language/if", id: "if", title: "if" },
       { slug: "language/while", id: "while", title: "while" },
       { slug: "language/for", id: "for", title: "for" },
+      { slug: "language/break", id: "break", title: "break" },
       { slug: "language/match", id: "match", title: "match" },
       { slug: "language/assert", id: "assert", title: "assert" },
     ],
@@ -229,6 +275,7 @@ export const GROUPS = [
     title: "Functions",
     parts: [
       { slug: "language/fn", id: "fn", title: "fn" },
+      { slug: "language/return", id: "return", title: "return" },
       { slug: "language/poly", id: "poly", title: "Polymorphism" },
       { slug: "language/nested", id: "nested", title: "Nested fn" },
       { slug: "language/fn-values", id: "fn-values", title: "Fn values" },
@@ -242,8 +289,10 @@ export const GROUPS = [
     parts: [
       { slug: "language/fields", id: "fields", title: "Fields" },
       { slug: "language/literals", id: "literals", title: "Struct literal" },
+      { slug: "language/unpack", id: "unpack", title: "Unpack" },
       { slug: "language/methods", id: "methods", title: "Methods" },
       { slug: "language/static", id: "static", title: "Static" },
+      { slug: "language/pubvar", id: "pubvar", title: "pub values" },
       { slug: "language/from", id: "from", title: "from" },
     ],
   },
@@ -296,6 +345,8 @@ export const GROUPS = [
     title: "Modules",
     parts: [
       { slug: "language/mod", id: "mod", title: "mod" },
+      { slug: "language/use", id: "use", title: "use" },
+      { slug: "language/link", id: "link", title: "link" },
     ],
   },
   {
@@ -325,7 +376,6 @@ export const GROUPS = [
 
 export const LIBS = [
   "cstd",
-  "math",
   "graphics",
   "http",
   "json",
@@ -339,6 +389,10 @@ export const LIBS = [
   "opencl",
   "cuda",
   "gpu",
+  "mongo",
+  "ai",
+  "llama",
+  "test",
 ];
 
 export function leaves(nodes = DOC_TREE, trail = []) {
@@ -465,14 +519,16 @@ function sideItems(nodes) {
   const out = [];
   for (const node of nodes || []) {
     if (node.children && node.children.length && !node.slug) {
+      out.push({ kind: "label", title: node.title });
       out.push(...sideItems(node.children));
       continue;
     }
     if (node.slug) {
       const canon = canonSlug(node.slug);
-      if (!out.some((item) => item.slug === canon)) {
+      if (!out.some((item) => item.kind !== "label" && item.slug === canon)) {
         const group = groupOf(canon);
         out.push({
+          kind: "link",
           slug: canon,
           title: group ? group.title : node.title,
           href: `/docs/${canon}`,
