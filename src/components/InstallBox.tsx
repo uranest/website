@@ -8,6 +8,8 @@ const REMOVE = "curl -fsSL https://uranest.github.io/website/install.sh | sh -s 
 const REMOVE_WIN = "irm https://uranest.github.io/website/install.ps1 -OutFile install.ps1\npowershell -File install.ps1 -Uninstall";
 const FIRST = "ura init hello && cd hello\nura install\nura run";
 const AGENT = "ura init --agent\nura install";
+const EXT_UNIX = "curl -fsSL -o ura-lang-0.5.0.vsix https://uranest.github.io/website/editors/vscode/ura-lang-0.5.0.vsix\ncode --install-extension ura-lang-0.5.0.vsix\ncursor --install-extension ura-lang-0.5.0.vsix";
+const EXT_WIN = "irm https://uranest.github.io/website/editors/vscode/ura-lang-0.5.0.vsix -OutFile ura-lang-0.5.0.vsix\ncode --install-extension ura-lang-0.5.0.vsix\ncursor --install-extension ura-lang-0.5.0.vsix";
 
 export default function InstallBox() {
   const [os, setOs] = State("unix");
@@ -24,6 +26,8 @@ export default function InstallBox() {
       <Cmd label="Remove" code={os() === "unix" ? REMOVE : REMOVE_WIN} />
       <Cmd label="First program" code={FIRST} />
       <Cmd label="AI agent" code={AGENT} />
+      <Cmd label="VS Code / Cursor" code={os() === "unix" ? EXT_UNIX : EXT_WIN} />
+      <p className="install-note">The installer installs the VS Code and Cursor extension when those editors are present, and copies Vim, Neovim, and Emacs support. Manual install: download the VSIX, then run the commands above. In the editor: Extensions, …, Install from VSIX. Compiler: https://github.com/uranest/ura. Site: https://uranest.github.io/website.</p>
       </div>
     </div>
   );

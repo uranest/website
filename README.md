@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/ura-0.0.1-2F74E8" alt="ura 0.0.1">
+  <img src="https://img.shields.io/badge/ura-0.5.0-2F74E8" alt="ura 0.5.0">
   <img src="https://img.shields.io/badge/frontend-UraJS-555" alt="UraJS">
 </p>
 
@@ -48,3 +48,9 @@ URA=/path/to/ura npm run check:examples
 ## Design
 
 See [DESIGN.md](./DESIGN.md).
+
+## Ura
+
+- Compiler: [uranest/ura](https://github.com/uranest/ura)
+- Site: [uranest.github.io/website](https://uranest.github.io/website)
+- Repos: [github.com/uranest](https://github.com/uranest)

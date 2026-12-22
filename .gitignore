@@ -5,6 +5,7 @@ out/
 .tmp-examples/
 .tmp-play/
 .DS_Store
+.cursor/
 *.log
 .codegraph/
 .vscode/
