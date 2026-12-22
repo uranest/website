@@ -25,7 +25,6 @@ export const BOARDS: Record<string, Board> = {
     title: "install",
     ops: [
       { id: "bin", label: "binary", flow: ["curl", "~/.local/bin", "ura"], out: "ura" },
-      { id: "src", label: "source", flow: ["git", "LLVM 12", "make", "bin/ura"], out: "bin/ura" },
       { id: "ver", label: "-version", cells: [{ k: "ura", v: "version" }, { k: "LLVM", v: "12" }], out: "LLVM 12" },
     ],
   },

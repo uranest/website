@@ -59,9 +59,8 @@ const pages = [
     ],
   ),
   note(
-    bash("start/install", "start", "Installation", "The curl line downloads the release binary and adds ~/.local/bin to PATH. Source build needs git, clang, LLVM 12 to 23, Lua, and make. The installer also copies editor support for VS Code, Cursor, Vim, Neovim, and Emacs.", "", "install"),
+    bash("start/install", "start", "Installation", "The curl line comes from this site. It downloads the release binary and adds ~/.local/bin to PATH. The installer also copies editor support for VS Code, Cursor, Vim, Neovim, and Emacs.", "", "install"),
     [
-      "After a source build, bin/ura is the compiler. Put bin/ on PATH, or source config/config.sh.",
       "ura -version prints the ura version and the LLVM version. ura -help prints the command list.",
       "An AI agent uses ura init --agent, then ura install.",
     ],

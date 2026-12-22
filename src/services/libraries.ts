@@ -313,7 +313,7 @@ export const LIBS: Lib[] = [
     group: "tooling",
     preview: "ura",
     blurb: "Compiler: tokens, tree, ucg, LLVM, machine code.",
-    install: "curl -fsSL https://raw.githubusercontent.com/uranest/ura/main/install.sh | sh",
+    install: "curl -fsSL https://uranest.github.io/website/install.sh | sh",
     use: "ura run",
     code: "use \"@/core\"\n\nfn main():\n    io::out(\"hello, ura\\n\")\n",
     apis: ["ura init", "ura install", "ura run", "ura -version"],

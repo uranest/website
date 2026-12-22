@@ -6,9 +6,9 @@
   "type": "module",
   "scripts": {
     "vendor": "node scripts/vendor-cm.mjs",
-    "start": "node scripts/vendor-cm.mjs && node scripts/gen-data.mjs && node ./scripts/commands/dev.ts",
-    "dev": "node scripts/vendor-cm.mjs && node scripts/gen-data.mjs && node ./scripts/commands/dev.ts",
-    "build": "node scripts/vendor-cm.mjs && node scripts/gen-data.mjs && node ./scripts/commands/build.ts",
+    "start": "node scripts/sync-install.mjs && node scripts/vendor-cm.mjs && node scripts/gen-data.mjs && node ./scripts/commands/dev.ts",
+    "dev": "node scripts/sync-install.mjs && node scripts/vendor-cm.mjs && node scripts/gen-data.mjs && node ./scripts/commands/dev.ts",
+    "build": "node scripts/sync-install.mjs && node scripts/vendor-cm.mjs && node scripts/gen-data.mjs && node ./scripts/commands/build.ts",
     "check:examples": "node scripts/check-examples.mjs"
   },
   "dependencies": {

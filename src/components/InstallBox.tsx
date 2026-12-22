@@ -1,12 +1,11 @@
 import Ura, { State } from "ura";
 import Cmd from "@/components/Cmd.js";
 
-const CURL = "curl -fsSL https://raw.githubusercontent.com/uranest/ura/main/install.sh | sh";
-const CURL_WIN = "irm https://raw.githubusercontent.com/uranest/ura/main/install.ps1 | iex";
-const SOURCE = "git clone https://github.com/uranest/ura.git\ncd ura\nmake install";
+const CURL = "curl -fsSL https://uranest.github.io/website/install.sh | sh";
+const CURL_WIN = "irm https://uranest.github.io/website/install.ps1 | iex";
 const VERIFY = "ura -version";
-const REMOVE = "curl -fsSL https://raw.githubusercontent.com/uranest/ura/main/install.sh | sh -s -- --uninstall";
-const REMOVE_WIN = "powershell -File install.ps1 -Uninstall";
+const REMOVE = "curl -fsSL https://uranest.github.io/website/install.sh | sh -s -- --uninstall";
+const REMOVE_WIN = "irm https://uranest.github.io/website/install.ps1 -OutFile install.ps1\npowershell -File install.ps1 -Uninstall";
 const FIRST = "ura init hello && cd hello\nura install\nura run";
 const AGENT = "ura init --agent\nura install";
 
@@ -21,7 +20,6 @@ export default function InstallBox() {
       </div>
       <div className={os() === "unix" ? "install-swap tab-a" : "install-swap tab-b"}>
       <Cmd label="Install" code={os() === "unix" ? CURL : CURL_WIN} />
-      <Cmd label="From source" code={SOURCE} />
       <Cmd label="Verify" code={VERIFY} />
       <Cmd label="Remove" code={os() === "unix" ? REMOVE : REMOVE_WIN} />
       <Cmd label="First program" code={FIRST} />
