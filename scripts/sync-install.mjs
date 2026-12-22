@@ -16,7 +16,7 @@ const copies = [
   "editors/nvim/ftdetect/ura.lua",
   "editors/nvim/ftplugin/ura.lua",
   "editors/emacs/ura-mode.el",
-  "editors/vscode/ura-lang-0.0.1.vsix",
+  "editors/vscode/ura-lang-0.5.0.vsix",
 ];
 
 function copyOne(rel) {

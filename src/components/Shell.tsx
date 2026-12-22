@@ -110,7 +110,7 @@ export default function Shell(props, children) {
             <a href="https://github.com/uranest/ura" className="text-muted no-underline hover:text-accent-hi">GitHub</a>
             <Link href="/docs/start/install" className="text-muted no-underline hover:text-accent-hi">Install</Link>
           </nav>
-          <span>© 2026 Mohammed Hrima · Ura 0.0.1 · UraJS</span>
+          <span>© 2026 Mohammed Hrima · Ura 0.5.0 · UraJS</span>
         </div>
       </footer>
       <exec
