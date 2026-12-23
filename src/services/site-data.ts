@@ -1111,7 +1111,8 @@ export const PAGES = [
     ],
     "github": "https://github.com/uranest/graphics",
     "notes": [
-      "Window::create opens a window. poll reads Event. Color::create builds a pixel color. The sample draws a paddle and a ball."
+      "Window::create opens a window. poll reads Event. Color::create builds a pixel color. The sample draws a paddle and a ball.",
+      "Event.key names every letter A to Z, the digits NUM_0 to NUM_9, the arrows, SPACE ENTER TAB BACKSPACE ESCAPE, and CTRL SHIFT ALT. SDL repeats KEY_DOWN while a key is held: keep your own held table when one press must act once."
     ]
   },
   {

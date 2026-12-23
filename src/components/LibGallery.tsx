@@ -86,6 +86,13 @@ function Preview(props: { item: Lib }) {
       </div>
     );
   }
+  if (kind === "raycaster") {
+    return (
+      <div className="lib-preview lib-preview-media lib-preview-cover">
+        <img src={withBase("/assets/raycaster.jpg")} alt="" />
+      </div>
+    );
+  }
   if (kind === "booking") {
     return (
       <div className="lib-preview lib-preview-media lib-preview-cover">

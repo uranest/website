@@ -500,7 +500,7 @@ const pages = [
         code: read(path.join(docsDir, file)),
       })),
     }, "graphics"),
-    ["Window::create opens a window. poll reads Event. Color::create builds a pixel color. The sample draws a paddle and a ball."],
+    ["Window::create opens a window. poll reads Event. Color::create builds a pixel color. The sample draws a paddle and a ball.", "Event.key names every letter A to Z, the digits NUM_0 to NUM_9, the arrows, SPACE ENTER TAB BACKSPACE ESCAPE, and CTRL SHIFT ALT. SDL repeats KEY_DOWN while a key is held: keep your own held table when one press must act once."],
   ),
   note(
     repo(show("library/http", "library", "http", "ura install http. Http::new() builds a server. Routes use Http::Request and Http::Response. A trailing block is the handler.", "http"), "http"),
