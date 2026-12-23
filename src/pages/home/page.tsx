@@ -17,11 +17,6 @@ function Home() {
               <HeroCta primary label="Install" href="/docs/start/install" go={navigate} />
               <HeroCta label="Open the workshop" href="/docs/start/intro" go={navigate} />
             </div>
-            <ol className="hero-marks">
-              <li><span>01</span> colon opens a block</li>
-              <li><span>02</span> the body steps in</li>
-              <li><span>03</span> LLVM 12 writes the machine code</li>
-            </ol>
           </div>
           <div className="hero-live">
             <HeroStage />
