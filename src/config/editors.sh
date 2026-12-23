@@ -1,11 +1,11 @@
 #!/bin/sh
-# Install or remove Ura editor support for VS Code, Cursor, Vim, Neovim, Emacs.
-# Linux, macOS, and any PATH layout: distro packages, snap, Homebrew, app bundles.
-#   sh config/editors.sh
-#   sh config/editors.sh uninstall
+# Install or remove Ura editor support.
+# Works as ./install.sh in this repo, and as config/editors.sh on the old site layout.
+#   sh install.sh
+#   sh install.sh uninstall
 set -e
 
-ROOT=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
+HERE=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 PREFIX="${URA_PREFIX:-$HOME/.local}"
 SHARE="$HOME/.local/share/ura"
 LSP="$SHARE/lsp"
@@ -14,6 +14,29 @@ SITE="${URA_SITE:-https://uranest.github.io/website}"
 VSIX_NAME="ura-lang-0.5.0.vsix"
 ACTION=${1:-install}
 NVIM_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/nvim"
+
+find_editors() {
+  if [ -d "$HERE/vim" ]; then
+    echo "$HERE"
+    return
+  fi
+  if [ -d "$HERE/editors/vim" ]; then
+    echo "$HERE/editors"
+    return
+  fi
+  if [ -d "$HERE/../editors/vim" ]; then
+    CDPATH= cd -- "$HERE/../editors" && pwd
+    return
+  fi
+  if [ -d "$HERE/../vim" ]; then
+    CDPATH= cd -- "$HERE/.." && pwd
+    return
+  fi
+  echo "editors: cannot find the editor files next to $HERE" >&2
+  return 1
+}
+
+EDITORS=$(find_editors)
 
 copy_tree() {
   src=$1
@@ -40,9 +63,12 @@ have_bin() {
 }
 
 find_vsix() {
-  for vsix in "$ROOT"/editors/vscode/*.vsix \
-    "$ROOT"/projects/apps/ura-extension/*.vsix \
-    "$SHARE/$VSIX_NAME"; do
+  for vsix in \
+    "$EDITORS/vscode/"*.vsix \
+    "$EDITORS/"*.vsix \
+    "$HERE/"*.vsix \
+    "$SHARE/$VSIX_NAME"
+  do
     [ -f "$vsix" ] && echo "$vsix" && return
   done
   dest="$SHARE/$VSIX_NAME"
@@ -124,9 +150,11 @@ install_lsp() {
   rm -rf "$LSP"
   mkdir -p "$LSP" "$PREFIX/bin"
   extract_vsix "$vsix" "$LSP"
-  cp "$ROOT/editors/lsp/ura-lsp" "$PREFIX/bin/ura-lsp"
-  chmod +x "$PREFIX/bin/ura-lsp"
-  echo "installed $PREFIX/bin/ura-lsp"
+  if [ -f "$EDITORS/lsp/ura-lsp" ]; then
+    cp "$EDITORS/lsp/ura-lsp" "$PREFIX/bin/ura-lsp"
+    chmod +x "$PREFIX/bin/ura-lsp"
+    echo "installed $PREFIX/bin/ura-lsp"
+  fi
 }
 
 install_one_vsix() {
@@ -176,22 +204,23 @@ install_vscode() {
 
 install_vim() {
   if have_bin vim || have_bin vi || [ -d "$HOME/.vim" ]; then
-    copy_tree "$ROOT/editors/vim" "$HOME/.vim"
+    copy_tree "$EDITORS/vim" "$HOME/.vim"
     echo "installed Vim support in $HOME/.vim"
   fi
 }
 
 install_nvim() {
   if have_bin nvim || [ -d "$NVIM_DIR" ]; then
-    copy_tree "$ROOT/editors/nvim" "$NVIM_DIR"
+    copy_tree "$EDITORS/nvim" "$NVIM_DIR"
     echo "installed Neovim support in $NVIM_DIR"
   fi
 }
 
 install_emacs() {
+  [ -f "$EDITORS/emacs/ura-mode.el" ] || return
   dest="$HOME/.emacs.d/ura"
   mkdir -p "$dest"
-  cp "$ROOT/editors/emacs/ura-mode.el" "$dest/ura-mode.el"
+  cp "$EDITORS/emacs/ura-mode.el" "$dest/ura-mode.el"
   init="$HOME/.emacs.d/init.el"
   mkdir -p "$HOME/.emacs.d"
   if [ ! -f "$init" ] || ! grep -q "$MARK" "$init" 2>/dev/null; then
@@ -201,11 +230,102 @@ install_emacs() {
   echo "installed Emacs support in $dest"
 }
 
+install_file() {
+  src=$1
+  dst=$2
+  [ -f "$src" ] || return 0
+  mkdir -p "$(dirname "$dst")"
+  cp "$src" "$dst"
+  echo "installed $dst"
+}
+
+install_helix() {
+  dir=$1
+  src="$EDITORS/helix/languages.toml"
+  dest="$dir/languages.toml"
+  [ -f "$src" ] || return 0
+  mkdir -p "$dir"
+  if [ -f "$dest" ] && grep -q '# ura editors begin' "$dest"; then
+    echo "installed $dest"
+    return 0
+  fi
+  {
+    [ -f "$dest" ] && printf '\n'
+    printf '%s\n' '# ura editors begin'
+    # Helix builds a local grammar from an absolute path.
+    sed "s|path = \"../tree-sitter-ura\"|path = \"$EDITORS/tree-sitter-ura\"|" "$src"
+    printf '%s\n' '# ura editors end'
+  } >> "$dest"
+  if [ -d "$EDITORS/tree-sitter-ura/queries" ]; then
+    mkdir -p "$dir/runtime/queries/ura"
+    cp "$EDITORS/tree-sitter-ura/queries/"*.scm "$dir/runtime/queries/ura/"
+  fi
+  echo "installed $dest"
+}
+
+install_extra() {
+  helix="${XDG_CONFIG_HOME:-$HOME/.config}/helix"
+  if have_bin hx || have_bin helix || [ -d "$helix" ]; then
+    install_helix "$helix"
+  fi
+  if have_bin zed || [ -d "$HOME/.config/zed" ]; then
+    copy_tree "$EDITORS/zed" "$HOME/.config/zed/extensions/ura"
+  fi
+  sublime="$HOME/.config/sublime-text/Packages/Ura"
+  if have_bin subl || [ -d "$HOME/.config/sublime-text" ]; then
+    mkdir -p "$sublime"
+    [ -f "$EDITORS/sublime/Ura.tmLanguage" ] && cp "$EDITORS/sublime/Ura.tmLanguage" "$sublime/"
+    [ -f "$EDITORS/sublime/LSP-ura.sublime-settings" ] && cp "$EDITORS/sublime/LSP-ura.sublime-settings" "$sublime/"
+    echo "installed Sublime support in $sublime"
+  fi
+  if have_bin kate || [ -d "$HOME/.local/share/katepart5" ]; then
+    install_file "$EDITORS/kate/ura.xml" "$HOME/.local/share/org.kde.syntax-highlighting/syntax/ura.xml"
+  fi
+  if have_bin nano || [ -d "$HOME/.nano" ]; then
+    install_file "$EDITORS/nano/ura.nanorc" "$HOME/.nano/ura.nanorc"
+  fi
+  if [ -d "$EDITORS/jetbrains" ]; then
+    mkdir -p "$SHARE/jetbrains"
+    copy_tree "$EDITORS/jetbrains" "$SHARE/jetbrains"
+    echo "installed JetBrains files in $SHARE/jetbrains"
+  fi
+  if [ -d "$EDITORS/visual-studio" ]; then
+    mkdir -p "$SHARE/visual-studio"
+    copy_tree "$EDITORS/visual-studio" "$SHARE/visual-studio"
+    echo "installed Visual Studio files in $SHARE/visual-studio"
+  fi
+  if [ -f "$EDITORS/notepad++/ura.udl.xml" ]; then
+    mkdir -p "$SHARE/notepad++"
+    cp "$EDITORS/notepad++/ura.udl.xml" "$SHARE/notepad++/ura.udl.xml"
+    echo "installed Notepad++ file in $SHARE/notepad++"
+  fi
+}
+
 uninstall_editors() {
   rm -f "$PREFIX/bin/ura-lsp" "$SHARE/$VSIX_NAME"
-  rm -rf "$LSP" "$HOME/.emacs.d/ura"
+  rm -rf "$LSP" "$HOME/.emacs.d/ura" "$SHARE/jetbrains" "$SHARE/visual-studio" "$SHARE/notepad++"
   rm -f "$HOME/.vim/syntax/ura.vim" "$HOME/.vim/ftdetect/ura.vim" "$HOME/.vim/ftplugin/ura.vim"
-  rm -f "$NVIM_DIR/ftdetect/ura.lua" "$NVIM_DIR/ftplugin/ura.lua"
+  rm -f "$NVIM_DIR/ftdetect/ura.lua" "$NVIM_DIR/ftplugin/ura.lua" "$NVIM_DIR/syntax/ura.vim"
+  helix_cfg="${XDG_CONFIG_HOME:-$HOME/.config}/helix/languages.toml"
+  if [ -f "$helix_cfg" ] && grep -q '# ura editors begin' "$helix_cfg"; then
+    tmp="${helix_cfg}.ura-tmp"
+    awk '
+      $0 == "# ura editors begin" { skip=1; next }
+      $0 == "# ura editors end" { skip=0; next }
+      !skip { print }
+    ' "$helix_cfg" > "$tmp"
+    if grep -q '[^[:space:]]' "$tmp"; then
+      mv "$tmp" "$helix_cfg"
+    else
+      rm -f "$tmp" "$helix_cfg"
+    fi
+  fi
+  rm -f "${XDG_CONFIG_HOME:-$HOME/.config}/helix/ura-languages.toml"
+  rm -rf "${XDG_CONFIG_HOME:-$HOME/.config}/helix/runtime/queries/ura"
+  rm -rf "$HOME/.config/zed/extensions/ura"
+  rm -rf "$HOME/.config/sublime-text/Packages/Ura"
+  rm -f "$HOME/.local/share/org.kde.syntax-highlighting/syntax/ura.xml"
+  rm -f "$HOME/.nano/ura.nanorc"
   init="$HOME/.emacs.d/init.el"
   if [ -f "$init" ] && grep -q "$MARK" "$init" 2>/dev/null; then
     tmp="${init}.ura-tmp"
@@ -239,4 +359,5 @@ install_vscode
 install_vim
 install_nvim
 install_emacs
-echo "editors: VS Code, Cursor, Vim, Neovim, Emacs"
+install_extra
+echo "editors: VS Code, Cursor, Vim, Neovim, Emacs, Helix, Zed, Sublime, Kate, Nano, JetBrains, Visual Studio, Notepad++"

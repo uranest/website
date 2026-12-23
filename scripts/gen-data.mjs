@@ -59,10 +59,10 @@ const pages = [
     ],
   ),
   note(
-    bash("start/install", "start", "Installation", "The curl line comes from this site. It downloads the release binary and adds ~/.local/bin to PATH. The installer also installs the VS Code and Cursor extension, plus Vim, Neovim, and Emacs support, on Linux, macOS, and Windows.", "", "install"),
+    bash("start/install", "start", "Installation", "The curl line comes from this site. It downloads the release binary and adds ~/.local/bin to PATH. The installer also sets up editor support from https://github.com/uranest/editors.", "", "install"),
     [
-      "The installer installs the VS Code and Cursor extension when those editors are present. The VSIX is https://uranest.github.io/website/editors/vscode/ura-lang-0.5.0.vsix.",
-      "Manual install: download that VSIX, then run code --install-extension ura-lang-0.5.0.vsix or cursor --install-extension ura-lang-0.5.0.vsix. In the editor: Extensions, ... , Install from VSIX.",
+      "The installer sets up the editors it finds. The editor files live at https://github.com/uranest/editors.",
+      "Manual VS Code install: download https://uranest.github.io/website/editors/vscode/ura-lang-0.5.0.vsix, then run code --install-extension ura-lang-0.5.0.vsix or cursor --install-extension ura-lang-0.5.0.vsix.",
       "ura -version prints the ura version and the LLVM version. ura -help prints the command list.",
       "An AI agent uses ura init --agent, then ura install.",
       "Compiler: https://github.com/uranest/ura. Site: https://uranest.github.io/website.",
