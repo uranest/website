@@ -493,7 +493,7 @@ const pages = [
   ),
   note(
     repo({
-      ...page("library/graphics", "library", "graphics", "ura install graphics. Pick one backend: use \"@/graphics\" (SDL2 default), use \"@/graphics/raylib\", or use \"@/graphics/opengl\". The sample below uses the SDL2 default. Needs the matching native library and a display. LEFT and RIGHT move the paddle. ESC closes.", "graphics"),
+      ...page("library/graphics", "library", "graphics", "ura install graphics. Pick one backend: use \"@/graphics\" (SDL2 default), use \"@/graphics/raylib\", or use \"@/graphics/opengl\". The sample below uses the SDL2 default. Needs the matching native library from the package Makefile, and a display. LEFT and RIGHT move the paddle. ESC closes.", "graphics"),
       run: false,
       files: ["graphics.ura", "shapes.ura", "draw.ura", "play.ura"].map((file) => ({
         file,
@@ -575,7 +575,7 @@ const pages = [
     ["OpenCL::open returns Promise of the first device. name() reads the device name."],
   ),
   note(
-    repo({ ...page("library/cuda", "library", "cuda", "ura install cuda. Cuda::open needs the CUDA library. This machine reports: cuda: library not found.", "cuda"), run: false }, "cuda"),
+    repo({ ...page("library/cuda", "library", "cuda", "ura install cuda. Cuda::open needs the C library libcuda. This machine reports that the Ura package is installed, that libcuda is missing, and the command make -C with the full package path.", "cuda"), run: false }, "cuda"),
     ["Cuda::open returns Promise of the first device. name() reads the GPU name."],
   ),
   note(

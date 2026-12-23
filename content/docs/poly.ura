@@ -6,7 +6,7 @@ fn show(n i32):  // same name, different params
 fn show(text String):
     io::out($"{text}\n")
 
-struct Box:
+mod Box:
     fn take(n i32):
         io::out($"n {n}\n")
 
@@ -16,6 +16,5 @@ struct Box:
 fn main():
     show(3)
     show("hi")
-    box Box
-    box.take(4)
-    box.take("ok")
+    Box::take(4)
+    Box::take("ok")
