@@ -1291,32 +1291,6 @@ export const PAGES = [
     ]
   },
   {
-    "slug": "library/ansible",
-    "kicker": "library",
-    "title": "ansible",
-    "text": "ura install ansible. Ansible::Host::local is this machine. Ansible::Play::new starts a play. The package writes inventory and play.yml, then runs ansible-playbook.",
-    "code": "use \"@/core\"\nuse \"@/ansible\"\n\nfn main():\n    host Ansible::Host = Ansible::Host::local()\n    play Ansible::Play = Ansible::Play::new()\n    io::out(\"ansible ready\\n\")\n",
-    "output": "ansible ready",
-    "label": "ansible.ura",
-    "lang": "ura",
-    "run": false,
-    "github": "https://github.com/uranest/ansible",
-    "notes": [
-      "Host holds name, addr, user, keyPath, conn, and sshPort. Play holds title, hosts, tasks, becomeRoot, and checkMode. checkMode adds --check to ansible-playbook.",
-      "Needs ansible-playbook on PATH."
-    ],
-    "rows": [
-      {
-        "name": "Ansible::Host::local",
-        "use": "This machine as a host."
-      },
-      {
-        "name": "Ansible::Play::new",
-        "use": "Start a play."
-      }
-    ]
-  },
-  {
     "slug": "library/llvm",
     "kicker": "library",
     "title": "llvm",

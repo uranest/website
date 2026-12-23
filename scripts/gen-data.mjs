@@ -563,17 +563,6 @@ const pages = [
     ],
   ),
   note(
-    repo({ ...page("library/ansible", "library", "ansible", "ura install ansible. Ansible::Host::local is this machine. Ansible::Play::new starts a play. The package writes inventory and play.yml, then runs ansible-playbook.", "ansible"), run: false }, "ansible"),
-    [
-      "Host holds name, addr, user, keyPath, conn, and sshPort. Play holds title, hosts, tasks, becomeRoot, and checkMode. checkMode adds --check to ansible-playbook.",
-      "Needs ansible-playbook on PATH.",
-    ],
-    [
-      { name: "Ansible::Host::local", use: "This machine as a host." },
-      { name: "Ansible::Play::new", use: "Start a play." },
-    ],
-  ),
-  note(
     repo(page("library/llvm", "library", "llvm", "ura install llvm. LLVM::new builds a module. print writes the IR.", "llvm"), "llvm"),
     ["LLVM::new names a module. int, func, and block build types and functions. at sets the insert point. ret writes a return. print returns the IR text."],
   ),

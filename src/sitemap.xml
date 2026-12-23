@@ -80,7 +80,6 @@
   <url><loc>http://127.0.0.1:4321/docs/library/postgres</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/orm</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/docker</loc></url>
-  <url><loc>http://127.0.0.1:4321/docs/library/ansible</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/llvm</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/vulkan</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/opencl</loc></url>

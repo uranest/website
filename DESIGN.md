@@ -30,7 +30,7 @@ Type: IBM Plex Sans, IBM Plex Mono.
 
 ## Home order
 
-Hero, libraries, benchmark, projects, install.
+Hero, libraries, tools, benchmark, projects, install.
 
 The hero is the name, the three indent marks, then a live program. The sample is short enough to read in full.
 

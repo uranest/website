@@ -219,7 +219,6 @@ export const DOC_TREE: DocNode[] = [
         ],
       },
       { slug: "library/docker", title: "docker" },
-      { slug: "library/ansible", title: "ansible" },
     ],
   },
   {
@@ -387,7 +386,6 @@ export const LIBS = [
   "postgres",
   "orm",
   "docker",
-  "ansible",
   "llvm",
   "vulkan",
   "opencl",

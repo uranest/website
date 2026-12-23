@@ -580,12 +580,6 @@ export const BOARDS: Record<string, Board> = {
     { k: "stop", v: "down" },
   ], ["start", "exec", "stop"]),
 
-  "library/ansible": one("ansible", "play", [
-    { k: "Host::local", v: "this machine" },
-    { k: "Play::new", v: "play.yml" },
-    { k: "PATH", v: "ansible-playbook" },
-  ], ["Host::local", "Play::new", "ansible-playbook"]),
-
   "library/llvm": one("llvm", "IR", [
     { k: "LLVM::new", v: "module" },
     { k: "func", v: "fn" },

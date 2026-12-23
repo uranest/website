@@ -28,9 +28,21 @@ function Home() {
         <div className="wrap-code">
           <p className="kicker">Libraries</p>
           <h2 className="display section-title">Libraries</h2>
+          <p className="lede">Packages you add with ura install. All of them live in <a href="https://github.com/uranest" target="_blank" rel="noreferrer">github.com/uranest</a>.</p>
         </div>
         <div className="wrap-code">
           <LibGallery gallery="libraries" />
+        </div>
+      </section>
+
+      <section className="section" id="tools">
+        <div className="wrap-code">
+          <p className="kicker">Tools</p>
+          <h2 className="display section-title">Tools</h2>
+          <p className="lede">The compiler, editor support, and what this site is built with. Also in <a href="https://github.com/uranest" target="_blank" rel="noreferrer">github.com/uranest</a>.</p>
+        </div>
+        <div className="wrap-code">
+          <LibGallery gallery="tools" />
         </div>
       </section>
 
@@ -48,6 +60,7 @@ function Home() {
         <div className="wrap-code">
           <p className="kicker">Projects</p>
           <h2 className="display section-title">Projects</h2>
+          <p className="lede">Games, apps, and demos written in Ura. Each one lives in <a href="https://github.com/mohammedhrima" target="_blank" rel="noreferrer">github.com/mohammedhrima</a> as ura-&lt;name&gt;.</p>
         </div>
         <div className="wrap-code">
           <LibGallery gallery="projects" />

@@ -193,14 +193,6 @@ export const LIB_BENCHES: Record<string, LibBench> = {
     ],
   },
 
-  "library/ansible": {
-    title: "ansible",
-    parts: [
-      ura("host", "Host", `use "@/core"\nuse "@/ansible"\n\nfn main():\n    host Ansible::Host = Ansible::Host::local()\n    io::out("ansible ready\\n")\n`, "ansible ready", false),
-      ura("play", "Play", `use "@/core"\nuse "@/ansible"\n\nfn main():\n    play Ansible::Play = Ansible::Play::new()\n    io::out("ansible ready\\n")\n`, "ansible ready", false),
-    ],
-  },
-
   "library/llvm": {
     title: "llvm",
     parts: [

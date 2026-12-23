@@ -1,6 +1,6 @@
 import Ura, { State, withBase, navigate } from "ura";
 import { highlightUra, tokensToHtml } from "@/services/highlight.js";
-import { PROJECTS, libById, libsFor, type Lib } from "@/services/libraries.js";
+import { PROJECTS, TOOLS, libById, libsFor, type Lib } from "@/services/libraries.js";
 import { BENCH_ROUTES, formatRps } from "@/services/bench.js";
 import { bootLibReveal } from "@/services/motion.js";
 import LibMap from "@/components/LibMap.js";
@@ -82,7 +82,7 @@ function Preview(props: { item: Lib }) {
   if (kind === "donut") {
     return (
       <div className="lib-preview lib-preview-media">
-        <img src="https://raw.githubusercontent.com/uranest/donut/main/assets/ura-donut.gif" alt="" />
+        <img src="https://raw.githubusercontent.com/mohammedhrima/ura-donut/main/assets/ura-donut.gif" alt="" />
       </div>
     );
   }
@@ -242,12 +242,13 @@ function Preview(props: { item: Lib }) {
 }
 
 export default function LibGallery(props: { gallery?: string }) {
-  const gallery = props.gallery === "projects" ? "projects" : "libraries";
+  const gallery = props.gallery === "projects" || props.gallery === "tools" ? props.gallery : "libraries";
+  const kind = gallery === "projects" ? "Project" : gallery === "tools" ? "Tool" : "Library";
   const [filter, setFilter] = State("all");
   const [openId, setOpenId] = State("");
   const [copied, setCopied] = State("");
   const current = filter();
-  const items = gallery === "projects" ? PROJECTS : libsFor(current);
+  const items = gallery === "projects" ? PROJECTS : gallery === "tools" ? TOOLS : libsFor(current);
   const open = libById(openId());
   const needs = open && gallery === "libraries" ? dependsOn(open.id) : [];
   const users = open && gallery === "libraries" ? usedBy(open.id) : [];
@@ -285,7 +286,7 @@ export default function LibGallery(props: { gallery?: string }) {
         />
       </ura-if>
 
-      <ura-if cond={gallery === "projects"}>
+      <ura-if cond={gallery !== "libraries"}>
       <div className="lib-grid">
         <ura-loop on={items}>
           {(item, i) => (
@@ -315,12 +316,12 @@ export default function LibGallery(props: { gallery?: string }) {
       </ura-if>
 
       <ura-if cond={!!open}>
-        <div className="lib-drawer" role="dialog" aria-modal="true" aria-label={open ? open.name : gallery === "projects" ? "Project" : "Library"}>
+        <div className="lib-drawer" role="dialog" aria-modal="true" aria-label={open ? open.name : kind}>
           <button type="button" className="lib-scrim" aria-label="Close" onclick={close}></button>
           <aside className="lib-sheet">
             <header className="lib-sheet-head">
               <div>
-                <p className="kicker">{gallery === "projects" ? "Project" : "Library"}</p>
+                <p className="kicker">{kind}</p>
                 <h3>{open ? open.name : ""}</h3>
               </div>
               <button type="button" className="btn icon-btn lib-close" aria-label="Close" onclick={close}>
@@ -381,12 +382,12 @@ export default function LibGallery(props: { gallery?: string }) {
               </ura-if>
               <div className="cmd lib-cmd">
                 <header>
-                  <span>{gallery === "projects" ? "Clone" : "Install"}</span>
+                  <span>{open && open.install.startsWith("git clone") ? "Clone" : "Install"}</span>
                   <button type="button" className="btn copy-btn" onclick={() => copyText("install", open ? open.install : "")}>{copied() === "install" ? "Copied" : "Copy"}</button>
                 </header>
                 <pre><code>{open ? open.install : ""}</code></pre>
               </div>
-              <ura-if cond={gallery === "projects"}>
+              <ura-if cond={gallery !== "libraries" && !!(open && open.use)}>
                 <div className="cmd lib-cmd">
                   <header>
                     <span>Run</span>
@@ -422,7 +423,7 @@ export default function LibGallery(props: { gallery?: string }) {
                     Docs
                   </a>
                 </ura-if>
-                <a className="btn btn-primary" href={open ? open.repo : "https://github.com/uranest"} target="_blank" rel="noreferrer">
+                <a className="btn btn-primary" href={open ? open.repo : gallery === "projects" ? "https://github.com/mohammedhrima" : "https://github.com/uranest"} target="_blank" rel="noreferrer">
                   Repo
                 </a>
               </div>
