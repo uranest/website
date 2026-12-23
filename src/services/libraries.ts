@@ -393,7 +393,7 @@ export const PROJECTS: Lib[] = [
     name: "raycaster",
     group: "project",
     preview: "raycaster",
-    blurb: "Iron Keep: a first-person shooter in the classic raycaster style. Doors, a gold key, secret walls, guards, two floors. Every texture is drawn in code. Needs SDL2.",
+    blurb: "Iron Keep: a first-person shooter in the classic raycaster style. Doors, a gold key, secret walls, guards, two floors, and one action key: SPACE opens what is in front or fires. Every texture is drawn in code. Needs SDL2.",
     install: "git clone https://github.com/uranest/raycaster.git",
     use: "ura install && ura main.ura -O2",
     code: "use \"@/core\"\nuse \"@/graphics\"\n",
