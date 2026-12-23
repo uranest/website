@@ -4,32 +4,6 @@ export function reducedMotion() {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-export function bootIndentReveal() {
-  if (typeof window === "undefined" || globalThis.__URA_SSR__) return;
-  const nodes = [...document.querySelectorAll(".indent-reveal")];
-  if (!nodes.length) return;
-  if (reducedMotion()) {
-    for (const node of nodes) node.classList.add("is-in");
-    return;
-  }
-  if (window.__uraIndentIo) window.__uraIndentIo.disconnect();
-  const io = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add("is-in");
-        io.unobserve(entry.target);
-      }
-    },
-    { threshold: 0, rootMargin: "0px 0px -18% 0px" },
-  );
-  window.__uraIndentIo = io;
-  for (const node of nodes) {
-    if (node.classList.contains("is-in")) continue;
-    io.observe(node);
-  }
-}
-
 function paintPipe(root: Element, step: number) {
   const chips = [...root.querySelectorAll(".lib-preview-pipe span")];
   if (!chips.length) return;

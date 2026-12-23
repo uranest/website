@@ -6,7 +6,6 @@ declare global {
     __uraFlatBoot?: boolean;
     __uraPipeStep?: number;
     __uraRail?: boolean;
-    __uraIndentIo?: IntersectionObserver;
     __uraLibClose?: Record<string, () => void>;
     __uraLibKeys?: boolean;
     __uraLibPipe?: boolean;

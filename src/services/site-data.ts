@@ -526,7 +526,7 @@ export const PAGES = [
     "label": "pubvar.ura",
     "lang": "ura",
     "notes": [
-      "Every instance sees the same Counter::total. pub may only sit inside a struct."
+      "Every instance sees the same Counter::total. pub may only sit inside a struct. A pub value is set before main and before any top-level code runs. Two structs, and a plain variable, can share a pub name: Counter::total and Timer::total stay apart."
     ]
   },
   {
@@ -539,7 +539,7 @@ export const PAGES = [
     "label": "from.ura",
     "lang": "ura",
     "notes": [
-      "A child can override a parent method. Dropping a child cleans the child first, then the parent. A struct cannot inherit itself."
+      "A child can override a parent method. Dropping a child cleans the child first, then the parent. A struct cannot inherit itself. from is a keyword: a variable or a parameter named from is an error. Pick start, or source."
     ]
   },
   {
@@ -1463,27 +1463,51 @@ export const PAGES = [
     "slug": "library/test",
     "kicker": "library",
     "title": "test",
-    "text": "ura install test. test::same and test::holds print one result. test::finish prints the totals.",
+    "text": "ura install test. Each check prints one line: ok, fail or skip. test::finish prints the totals.",
     "code": "use \"@/core\"\nuse \"@/test\"\n\nfn main() i32:\n    test::same(\"two\", \"2\", \"2\")\n    test::holds(\"hello\", \"hello ura\", \"ura\")\n    return test::finish()\n",
-    "output": "ok  two\nok  hello\npassed 2",
+    "output": "ok    two\nok    hello\n\npassed 2",
     "label": "test.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/test",
     "notes": [
-      "test::check takes a bool. test::same compares two strings. test::holds checks that a body contains a part. finish prints passed and failed counts and returns the fail count."
+      "test::check takes a bool. test::same compares two strings, numbers or bools and prints both when they differ. test::holds and test::lacks look for a part in a body. test::serve starts a server and waits for its port; test::talk sends it exact bytes. finish prints the totals and returns 1 when anything failed."
     ],
     "rows": [
       {
         "name": "test::same",
-        "use": "Compare got and want text."
+        "use": "Compare got and want: String, i64 or bool."
       },
       {
-        "name": "test::holds",
-        "use": "Check that body contains part."
+        "name": "test::check",
+        "use": "Pass when the bool is true."
+      },
+      {
+        "name": "test::holds / lacks",
+        "use": "Check that body contains, or does not contain, part."
+      },
+      {
+        "name": "test::status",
+        "use": "Pass when a Status is ok."
+      },
+      {
+        "name": "test::group / skip",
+        "use": "Print a heading, or count a check that could not run."
+      },
+      {
+        "name": "test::serve / stop",
+        "use": "Start a command, wait for its port, then stop it."
+      },
+      {
+        "name": "test::talk",
+        "use": "Send exact bytes to a port and read the answer."
+      },
+      {
+        "name": "test::bail",
+        "use": "Fail and end the run."
       },
       {
         "name": "test::finish",
-        "use": "Print totals and return the fail count."
+        "use": "Print totals and return 0 or 1."
       }
     ]
   },

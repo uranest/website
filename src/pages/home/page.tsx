@@ -10,7 +10,7 @@ function Home() {
     <div className="page-in">
       <section className="hero" id="hero">
         <div className="wrap-code hero-board">
-          <div className="hero-copy indent-reveal is-in">
+          <div className="hero-copy">
             <p className="kicker">Language</p>
             <h1 className="display">Ura</h1>
             <div className="hero-actions">
@@ -29,7 +29,7 @@ function Home() {
         </div>
       </section>
 
-      <section className="section indent-reveal" id="libraries">
+      <section className="section" id="libraries">
         <div className="wrap-code">
           <p className="kicker">Libraries</p>
           <h2 className="display section-title">Libraries</h2>
@@ -39,7 +39,7 @@ function Home() {
         </div>
       </section>
 
-      <section className="section indent-reveal" id="speed">
+      <section className="section" id="speed">
         <div className="wrap-code">
           <p className="kicker">Benchmark</p>
           <h2 className="display section-title">Backend benchmark</h2>
@@ -49,7 +49,7 @@ function Home() {
         </div>
       </section>
 
-      <section className="section indent-reveal" id="projects">
+      <section className="section" id="projects">
         <div className="wrap-code">
           <p className="kicker">Projects</p>
           <h2 className="display section-title">Projects</h2>
@@ -59,7 +59,7 @@ function Home() {
         </div>
       </section>
 
-      <section className="section indent-reveal" id="install">
+      <section className="section" id="install">
         <div className="wrap-code">
           <p className="kicker">Install</p>
           <h2 className="display section-title">Get the compiler</h2>

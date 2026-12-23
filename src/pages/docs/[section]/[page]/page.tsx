@@ -94,7 +94,7 @@ function DocPage(props) {
   if (!page) {
     return (
       <DocsShell slug={slug}>
-        <article className="docs-article indent-reveal" key={slug}>
+        <article className="docs-article" key={slug}>
           <h1>This docs path is empty</h1>
           <p>No page matches this path. Open the docs index.</p>
           <Link href="/docs">Docs</Link>
@@ -105,7 +105,7 @@ function DocPage(props) {
 
   return (
     <DocsShell slug={canon}>
-      <article className="docs-article page-in indent-reveal" key={canon}>
+      <article className="docs-article page-in" key={canon}>
         <div className="docs-head">
           <p className="kicker">{owner ? owner.title : page.kicker}</p>
           <ura-if cond={!!page.github}>

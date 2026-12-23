@@ -1,6 +1,5 @@
 import Ura, { State, getCurrentRoute } from "ura";
 import Link from "@/components/Link.js";
-import { bootIndentReveal } from "@/services/motion.js";
 
 const RAIL = ["hero", "libraries", "speed", "projects", "install"];
 
@@ -113,11 +112,6 @@ export default function Shell(props, children) {
           <span>© 2026 Mohammed Hrima · Ura 0.5.0 · UraJS</span>
         </div>
       </footer>
-      <exec
-        call={() => {
-          bootIndentReveal();
-        }}
-      />
     </div>
   );
 }

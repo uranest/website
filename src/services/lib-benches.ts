@@ -260,8 +260,8 @@ export const LIB_BENCHES: Record<string, LibBench> = {
   "library/test": {
     title: "test",
     parts: [
-      ura("same", "same", `use "@/core"\nuse "@/test"\n\nfn main() i32:\n    test::same("two", "2", "2")\n    return test::finish()\n`, "ok  two\npassed 1"),
-      ura("holds", "holds", `use "@/core"\nuse "@/test"\n\nfn main() i32:\n    test::holds("hello", "hello ura", "ura")\n    return test::finish()\n`, "ok  hello\npassed 1"),
+      ura("same", "same", `use "@/core"\nuse "@/test"\n\nfn main() i32:\n    test::same("two", "2", "2")\n    return test::finish()\n`, "ok    two\n\npassed 1"),
+      ura("holds", "holds", `use "@/core"\nuse "@/test"\n\nfn main() i32:\n    test::holds("hello", "hello ura", "ura")\n    return test::finish()\n`, "ok    hello\n\npassed 1"),
     ],
   },
 };

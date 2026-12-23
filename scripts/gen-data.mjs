@@ -277,11 +277,11 @@ const pages = [
   ),
   note(
     page("language/pubvar", "structs", "pub values", "A pub field is one shared value. Read and write it with Type::name.", "pubvar"),
-    ["Every instance sees the same Counter::total. pub may only sit inside a struct."],
+    ["Every instance sees the same Counter::total. pub may only sit inside a struct. A pub value is set before main and before any top-level code runs. Two structs, and a plain variable, can share a pub name: Counter::total and Timer::total stay apart."],
   ),
   note(
     page("language/from", "structs", "from", "from copies fields and methods from another struct.", "from"),
-    ["A child can override a parent method. Dropping a child cleans the child first, then the parent. A struct cannot inherit itself."],
+    ["A child can override a parent method. Dropping a child cleans the child first, then the parent. A struct cannot inherit itself. from is a keyword: a variable or a parameter named from is an error. Pick start, or source."],
   ),
   note(
     page("language/spec", "specs", "spec", "A spec is a tagged value. match reads the case.", "spec"),
@@ -616,12 +616,18 @@ const pages = [
     ["Llama::open takes a GGUF path. ask sends a prompt and a token count. close frees the model."],
   ),
   note(
-    repo(page("library/test", "library", "test", "ura install test. test::same and test::holds print one result. test::finish prints the totals.", "test"), "test"),
-    ["test::check takes a bool. test::same compares two strings. test::holds checks that a body contains a part. finish prints passed and failed counts and returns the fail count."],
+    repo(page("library/test", "library", "test", "ura install test. Each check prints one line: ok, fail or skip. test::finish prints the totals.", "test"), "test"),
+    ["test::check takes a bool. test::same compares two strings, numbers or bools and prints both when they differ. test::holds and test::lacks look for a part in a body. test::serve starts a server and waits for its port; test::talk sends it exact bytes. finish prints the totals and returns 1 when anything failed."],
     [
-      { name: "test::same", use: "Compare got and want text." },
-      { name: "test::holds", use: "Check that body contains part." },
-      { name: "test::finish", use: "Print totals and return the fail count." },
+      { name: "test::same", use: "Compare got and want: String, i64 or bool." },
+      { name: "test::check", use: "Pass when the bool is true." },
+      { name: "test::holds / lacks", use: "Check that body contains, or does not contain, part." },
+      { name: "test::status", use: "Pass when a Status is ok." },
+      { name: "test::group / skip", use: "Print a heading, or count a check that could not run." },
+      { name: "test::serve / stop", use: "Start a command, wait for its port, then stop it." },
+      { name: "test::talk", use: "Send exact bytes to a port and read the answer." },
+      { name: "test::bail", use: "Fail and end the run." },
+      { name: "test::finish", use: "Print totals and return 0 or 1." },
     ],
   ),
   {

@@ -4,7 +4,7 @@
 
 The site is a workshop. Night-first ink, day paper. One accent: logo blue `#2F74E8`.
 
-Ura’s shape is the indent. A colon opens a block. The body steps in. The site uses that geometry: a rail draws, a body steps in, a live program sits on the bench.
+Ura’s shape is the indent. A colon opens a block. The body steps in. The site uses that geometry: a body steps in, a live program sits on the bench.
 
 Home, docs, libraries, and install share one motion language. Docs are not a manual of stacked cards. A chapter is a live bench with tabs. A fact page is one idea and the program that proves it.
 
@@ -48,7 +48,6 @@ Old `/docs/language/values#bits` hashes open `/docs/language/bits`.
 
 Every motion shows a language fact or a place in the walk:
 
-- Indent rail draws when a section or docs page enters
 - Hero and chapter tab pills slide
 - Bit cells settle when the operator changes
 - Library packages orbit; hover draws that package’s links

@@ -673,18 +673,6 @@ a.chip:hover {
 
 .section { padding: var(--space-section) 0; }
 .section + .section { border-top: 1px solid var(--line); }
-.indent-reveal { position: relative; }
-.indent-reveal::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: calc(var(--space-section) + 0.2rem);
-  width: 2px;
-  height: 0;
-  background: var(--accent);
-  transition: height var(--reveal) var(--ease);
-}
-.indent-reveal.is-in::before { height: 1.55rem; }
 
 .hero {
   padding: 2.1rem 0 2.8rem;
@@ -694,7 +682,6 @@ a.chip:hover {
   gap: 1.55rem;
 }
 .hero-live { min-width: 0; }
-.hero-copy { padding-left: 1.15rem; }
 .hero-lede {
   max-width: 38rem;
   font-size: 1.16rem;
@@ -866,8 +853,6 @@ a.chip:hover {
   .hero-pill,
   .hero-split,
   .hero-result-line { transition: none; animation: none; }
-  .indent-reveal::before { height: 1.55rem; transition: none; }
-  .docs-article.indent-reveal::before { height: 1.05rem; }
   .btn:active, .copy-btn:active, .run-btn:active { transform: none; }
 }
 
@@ -1364,9 +1349,7 @@ a.chip:hover {
 .docs-repo:hover span { transform: translate(1px, -1px); }
 .docs-article > p { color: var(--muted); max-width: none; }
 .docs-article > p + p { margin-top: 0.7rem; }
-.docs-article { max-width: none; padding-left: 1.05rem; }
-.docs-article.indent-reveal::before { top: 0.18rem; }
-.docs-article.indent-reveal.is-in::before { height: 1.05rem; }
+.docs-article { max-width: none; }
 .docs-lede { font-size: 1.05rem; }
 .docs-article > .code-mount + .code-mount { margin-top: 0.7rem; }
 .lib-block { margin-top: 2rem; }
