@@ -72,7 +72,7 @@ function Preview(props: { item: Lib }) {
       </div>
     );
   }
-  if (kind === "tetris" || kind === "pacman" || kind === "snake" || kind === "http") {
+  if (kind === "tetris" || kind === "pacman" || kind === "snake" || kind === "http" || kind === "raycaster") {
     return (
       <div className="lib-preview lib-preview-media">
         <video src={withBase("/assets/" + kind + ".mp4")} autoplay muted loop playsinline></video>
@@ -83,13 +83,6 @@ function Preview(props: { item: Lib }) {
     return (
       <div className="lib-preview lib-preview-media">
         <img src="https://raw.githubusercontent.com/uranest/donut/main/assets/ura-donut.gif" alt="" />
-      </div>
-    );
-  }
-  if (kind === "raycaster") {
-    return (
-      <div className="lib-preview lib-preview-media lib-preview-cover">
-        <img src={withBase("/assets/raycaster.jpg")} alt="" />
       </div>
     );
   }
