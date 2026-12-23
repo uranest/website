@@ -72,7 +72,7 @@ function Preview(props: { item: Lib }) {
       </div>
     );
   }
-  if (kind === "tetris" || kind === "pacman" || kind === "snake") {
+  if (kind === "tetris" || kind === "pacman" || kind === "snake" || kind === "http") {
     return (
       <div className="lib-preview lib-preview-media">
         <video src={withBase("/assets/" + kind + ".mp4")} autoplay muted loop playsinline></video>
