@@ -5,10 +5,10 @@
   "description": "Official website for the Ura programming language",
   "type": "module",
   "scripts": {
-    "vendor": "node scripts/vendor-cm.mjs",
-    "start": "node scripts/sync-install.mjs && node scripts/vendor-cm.mjs && node scripts/gen-data.mjs && node ./scripts/commands/dev.ts",
-    "dev": "node scripts/sync-install.mjs && node scripts/vendor-cm.mjs && node scripts/gen-data.mjs && node ./scripts/commands/dev.ts",
-    "build": "node scripts/sync-install.mjs && node scripts/vendor-cm.mjs && node scripts/gen-data.mjs && node ./scripts/commands/build.ts",
+    "vendor": "node scripts/vendor-cm.mjs && node scripts/vendor-three.mjs",
+    "start": "node scripts/sync-install.mjs && node scripts/vendor-cm.mjs && node scripts/vendor-three.mjs && node scripts/gen-data.mjs && node ./scripts/commands/dev.ts",
+    "dev": "node scripts/sync-install.mjs && node scripts/vendor-cm.mjs && node scripts/vendor-three.mjs && node scripts/gen-data.mjs && node ./scripts/commands/dev.ts",
+    "build": "node scripts/sync-install.mjs && node scripts/vendor-cm.mjs && node scripts/vendor-three.mjs && node scripts/gen-data.mjs && node ./scripts/commands/build.ts",
     "check:examples": "node scripts/check-examples.mjs",
     "history": "node scripts/gen-history.mjs"
   },
@@ -20,6 +20,7 @@
     "codemirror": "^6.0.2",
     "esbuild": "^0.28.2",
     "linkedom": "^0.18.9",
+    "three": "^0.188.0",
     "typescript": "^5.6.3"
   },
   "devDependencies": {

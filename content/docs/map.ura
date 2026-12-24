@@ -1,6 +1,14 @@
 use "@/core"
 
 fn main():
-    ages Map<String, i32>
-    ages["ada"] = 36
-    io::out($"{ages["ada"]}\n")
+    ports Map<String, i32>
+    ports["http"] = 80
+    ports["https"] = 443
+    ports["ssh"] = 22
+    io::out($"entries {ports.size()}\n")
+    for name in ports.order():
+        io::out($"{name} {ports[name]}\n")
+    if ports.contains("ftp"):
+        io::out("ftp yes\n")
+    else:
+        io::out("ftp missing\n")

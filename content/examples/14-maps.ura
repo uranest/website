@@ -6,3 +6,5 @@ fn main():
     ports["https"] = 443
     io::out($"https {ports["https"]}\n")
     io::out($"entries: {ports.size()}\n")
+    for name in ports.order():
+        io::out($"{name}\n")

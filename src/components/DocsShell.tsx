@@ -51,7 +51,6 @@ export default function DocsShell(props, children) {
         <nav className="docs-drawer-site" aria-label="Site">
           <Link href="/">Home</Link>
           <Link href="/docs">Docs</Link>
-          <Link href="/docs/examples/hello">Examples</Link>
           <Link href="/docs/start/install">Install</Link>
           <Link href="/versions">Versions</Link>
           <Link href="/history">History</Link>

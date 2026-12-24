@@ -6,6 +6,7 @@ declare global {
     __uraFlatBoot?: boolean;
     __uraPipeStep?: number;
     __uraRail?: boolean;
+    __uraRailSync?: () => void;
     __uraLibClose?: Record<string, () => void>;
     __uraLibKeys?: boolean;
     __uraLibPipe?: boolean;
@@ -23,6 +24,7 @@ declare global {
     __uraHomeLeave?: number;
     __uraHomeWalkOff?: (() => void) | null;
     __uraHomeWalkRoot?: Element | null;
+    __uraSpaceBg?: boolean;
   }
 
   var __URA_SSR__: boolean | undefined;

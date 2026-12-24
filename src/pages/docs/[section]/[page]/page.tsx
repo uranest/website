@@ -4,7 +4,6 @@ import CodePane from "@/components/CodePane.js";
 import InstallBox from "@/components/InstallBox.js";
 import Link from "@/components/Link.js";
 import ChapterBench from "@/components/ChapterBench.js";
-import FactStage from "@/components/FactStage.js";
 import LibBench from "@/components/LibBench.js";
 import { PAGES } from "@/services/site-data.js";
 import { LIBS, canonSlug, groupOf, ownerOf, sectionNeighbors } from "@/services/docs-nav.js";
@@ -90,6 +89,10 @@ function DocPage(props) {
 
   if (slug === "start/hello") return jumpTo("/docs/start/intro");
   if (slug === "language/comments") return jumpTo("/docs/language/indent");
+  if (slug === "compiler/compiler") return jumpTo("/docs/tooling/cli");
+  if (slug === "compiler/pipeline") return jumpTo("/docs/tooling/cli");
+  if (slug === "compiler/llvm") return jumpTo("/docs/tooling/cli");
+  if (slug === "tooling/dumps") return jumpTo("/docs/tooling/flags");
 
   if (!page) {
     return (
@@ -123,9 +126,6 @@ function DocPage(props) {
         </ura-if>
         <ura-if cond={!group && !!lib}>
           <LibBench slug={canon} title={page.title} />
-        </ura-if>
-        <ura-if cond={!group && !lib}>
-          <FactStage slug={canon} />
         </ura-if>
         <ura-if cond={canon === "start/install"}>
           <InstallBox />

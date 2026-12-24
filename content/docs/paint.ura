@@ -1,0 +1,25 @@
+use "@/core"
+use "@/graphics"
+use "./rect"
+
+mod court:
+    width i32 = 320
+    height i32 = 200
+
+fn paint(pixels &Array<Color>, box Rect, color Color):
+    x0 i32 = box.x
+    y0 i32 = box.y
+    x1 i32 = box.right()
+    y1 i32 = box.bottom()
+    if x0 < 0:
+        x0 = 0
+    if y0 < 0:
+        y0 = 0
+    if x1 > court::width:
+        x1 = court::width
+    if y1 > court::height:
+        y1 = court::height
+    for y in Range::new(y0, y1):
+        row i32 = y * court::width
+        for x in Range::new(x0, x1):
+            pixels[row + x] = color

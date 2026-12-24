@@ -2,4 +2,5 @@ use "@/core"
 
 fn main():
     // argc is how many arguments
-    io::out($"{os::argc} {os::cpuCount()}\n")
+    io::out($"{os::argc}\n")
+    io::out($"{fs::baseName(os::self())}\n")

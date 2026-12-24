@@ -11,6 +11,7 @@ export type Frame = {
   children?: any;
   nodes: Node[];
   key?: string | number;
+  scope?: string;
 };
 
 export type Comp = {

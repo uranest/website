@@ -294,6 +294,7 @@ export default function LibGallery(props: { gallery?: string }) {
               role="button"
               tabindex="0"
               className="pane lib-card"
+              data-id={item.id}
               style={{ "--i": String(i) }}
               onclick={() => {
                 setCopied("");

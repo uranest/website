@@ -39,8 +39,8 @@
   --pipe: #e0a15a;
   --focus: #6aa2f0;
   --nav-h: 3.5rem;
-  --rail-h: 2.75rem;
-  --chrome-h: 6.25rem;
+  --rail-h: 0px;
+  --chrome-h: var(--nav-h);
   --page-h: 100dvh;
   --page-body-h: calc(100dvh - var(--chrome-h));
   --ease: cubic-bezier(0.22, 1, 0.36, 1);

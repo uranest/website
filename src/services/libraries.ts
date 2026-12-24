@@ -20,11 +20,14 @@ export type Lib = {
 
 export const FILTERS: LibFilter[] = [
   { id: "all", label: "All" },
-  { id: "backend", label: "Backend" },
+  { id: "core", label: "Core" },
+  { id: "data", label: "Data" },
+  { id: "web", label: "Web" },
+  { id: "store", label: "Store" },
   { id: "graphics", label: "Graphics" },
-  { id: "systems", label: "Systems" },
+  { id: "compute", label: "Compute" },
   { id: "ai", label: "AI" },
-  { id: "tooling", label: "Tooling" },
+  { id: "tooling", label: "Tools" },
 ];
 
 export const LIBS: Lib[] = [
@@ -44,10 +47,10 @@ export const LIBS: Lib[] = [
   {
     id: "core",
     name: "core",
-    group: "systems",
+    group: "core",
     preview: "code",
     shot: "names Array<String> = [\"ada\"]\nnames.push(\"grace\")\nages Map<String, i32>\nages[\"ada\"] = 36\nio::out(names[0].chars())\n",
-    blurb: "String, Array, Map, io, Heap, files, sockets, time, max, and min.",
+    blurb: "String, Array, Map, io, files, walk, sockets, time, max, and min.",
     install: "ura install core",
     use: "use \"@/core\"",
     code: "use \"@/core\"\n\nfn main():\n    io::out(\"core is loaded\\n\")\n",
@@ -58,7 +61,7 @@ export const LIBS: Lib[] = [
   {
     id: "cstd",
     name: "cstd",
-    group: "systems",
+    group: "core",
     preview: "code",
     shot: "cstd::dprintf(1, \"hello from cstd\\n\")\nmem i8[] = cstd::malloc(64)\ncstd::free(mem)\n",
     blurb: "C standard calls live in mod cstd.",
@@ -72,10 +75,10 @@ export const LIBS: Lib[] = [
   {
     id: "http",
     name: "http",
-    group: "backend",
+    group: "web",
     preview: "code",
     shot: "type Req = Http::Request\ntype Res = Http::Response\napp Http = Http::new()\napp.get(\"/health\", req &Req) Res:\n    return Res::ok().json()\napp.listen(8080)\n",
-    blurb: "HTTP server and client. Routes, JSON replies, and cookies.",
+    blurb: "HTTP server and HTTPS client. Routes, JSON replies, uploads, and cookies.",
     install: "ura install http",
     use: "use \"@/http\"",
     code: "use \"@/core\"\nuse \"@/http\"\n\ntype Req = Http::Request\ntype Res = Http::Response\n\napp Http = Http::new()\napp.get(\"/health\", req &Req) Res:\n    return Res::ok().json()\nmatch app.listen(8080):\n    case fail(why):\n        io::err(why.chars())\n",
@@ -100,10 +103,10 @@ export const LIBS: Lib[] = [
   {
     id: "json",
     name: "json",
-    group: "backend",
+    group: "data",
     preview: "code",
     shot: "body Json = Json::object()\nbody.put(\"Image\", Json::text(\"postgres:16\"))\nio::out($\"{body.encode()}\\n\")\n",
-    blurb: "JSON for request and response bodies.",
+    blurb: "JSON for request and response bodies. decimal keeps 12.50.",
     install: "ura install json",
     use: "use \"@/json\"",
     code: "use \"@/core\"\nuse \"@/json\"\n\nfn main():\n    body Json = Json::object()\n    body.put(\"Image\", Json::text(\"postgres:16\"))\n    io::out($\"{body.encode()}\\n\")\n",
@@ -114,21 +117,21 @@ export const LIBS: Lib[] = [
   {
     id: "csv",
     name: "csv",
-    group: "backend",
+    group: "data",
     preview: "code",
-    shot: "match csv::parse(text):\n    case ok(table):\n        io::out(table.cell(0, \"Title\").chars())\n",
-    blurb: "CSV tables. parse reads a header and rows. cell finds a column by name.",
+    shot: "match csv::parse(text):\n    case ok(table):\n        io::out(table.cell(0, \"Name\").chars())\n",
+    blurb: "CSV tables. parse reads ; or , headers. number and date read French cells.",
     install: "ura install csv",
     use: "use \"@/csv\"",
-    code: "use \"@/core\"\nuse \"@/csv\"\n\nfn main():\n    text String = \"Title,Copies\\n\"\n                  \"Dune,3\\n\"\n    match csv::parse(text):\n        case fail(why): io::err(why.chars())\n        case pending(): io::err(\"csv pending\\n\")\n        case ok(table):\n            io::out($\"{table.cell(0, \\\"Title\\\")} {table.cell(0, \\\"Copies\\\")}\\n\")\n",
-    apis: ["csv::parse", "table.cell"],
+    code: "use \"@/core\"\nuse \"@/csv\"\n\nfn main():\n    text String = \"Name;Price;When\\n\"\n                  \"Notebook;12,50;23/1/26\\n\"\n    match csv::parse(text):\n        case fail(why): io::err(why.chars())\n        case pending(): io::err(\"csv pending\\n\")\n        case ok(table):\n            io::out($\"{table.cell(0, \\\"Name\\\")} {csv::number(table.cell(0, \\\"Price\\\"))}\\n\")\n",
+    apis: ["csv::parse", "table.cell", "csv::number", "csv::date"],
     repo: "https://github.com/uranest/csv",
     docs: "/docs/library/csv",
   },
   {
     id: "db",
     name: "db",
-    group: "backend",
+    group: "store",
     preview: "code",
     shot: "db Db = Db::new(Db::Driver::SQLITE)\nmatch db.open(\":memory:\"):\n    case ok():\n        io::out(\"sqlite ready\\n\")\ndb.close()\n",
     blurb: "One Db shape for SQLite and Postgres.",
@@ -142,7 +145,7 @@ export const LIBS: Lib[] = [
   {
     id: "sqlite",
     name: "sqlite",
-    group: "backend",
+    group: "store",
     preview: "code",
     shot: "match Sqlite::open(\":memory:\"):\n    case ok(db):\n        db.exec(\"create table notes(id)\")\n        io::out(\"sqlite open\\n\")\n",
     blurb: "libsqlite3 driver. Application code should use db.",
@@ -156,7 +159,7 @@ export const LIBS: Lib[] = [
   {
     id: "postgres",
     name: "postgres",
-    group: "backend",
+    group: "store",
     preview: "code",
     shot: "login Postgres::Login = Postgres::Login::new(\"127.0.0.1\", 5432)\nlogin.account = Postgres::User::new(\"ura\", \"\", \"ura\")\nmatch Postgres::open(login):\n    case ok(db):\n        io::out(\"postgres open\\n\")\n",
     blurb: "libpq driver. Application code should use db.",
@@ -170,7 +173,7 @@ export const LIBS: Lib[] = [
   {
     id: "clickhouse",
     name: "clickhouse",
-    group: "backend",
+    group: "store",
     preview: "code",
     shot: "login Clickhouse::Login = Clickhouse::Login::new(\"127.0.0.1\", 8123)\nlogin.account = Clickhouse::User::new(\"default\", \"\", \"\")\nmatch Clickhouse::open(login):\n    case ok(db):\n        io::out(\"clickhouse open\\n\")\n",
     blurb: "ClickHouse over HTTP. Queries come back as rows of text.",
@@ -184,10 +187,10 @@ export const LIBS: Lib[] = [
   {
     id: "orm",
     name: "orm",
-    group: "backend",
+    group: "store",
     preview: "code",
     shot: "db Orm = Orm::new(Db::Driver::SQLITE)\nmatch db.open(\":memory:\"):\n    case ok():\n        io::out(\"orm ready\\n\")\n",
-    blurb: "Table models on db. Schema, migrate, and rows.",
+    blurb: "Table models on db. Chain col, migrate, insert, and count.",
     install: "ura install orm",
     use: "use \"@/orm\"",
     code: "use \"@/core\"\nuse \"@/orm\"\n\nfn main():\n    db Orm = Orm::new(Db::Driver::SQLITE)\n    match db.open(\":memory:\"):\n        case fail(why): io::fatal(why)\n        case ok():\n    io::out(\"orm ready\\n\")\n",
@@ -198,7 +201,7 @@ export const LIBS: Lib[] = [
   {
     id: "mongo",
     name: "mongo",
-    group: "backend",
+    group: "store",
     preview: "code",
     shot: "match Mongo::open(\"mongodb://127.0.0.1:27017\", \"app\"):\n    case ok(db):\n        io::out(\"mongo ready\\n\")\n",
     blurb: "libmongoc. Documents go in and out as JSON.",
@@ -212,10 +215,10 @@ export const LIBS: Lib[] = [
   {
     id: "docker",
     name: "docker",
-    group: "backend",
+    group: "tooling",
     preview: "code",
     shot: "box Docker::Container = Docker::Container::new()\nbox.image = \"alpine:3.20\"\nbox.name = \"ura-docs\"\nbox.cmd(\"sleep 30\")\nmatch box.start():\n    case ok(): io::out(\"started\\n\")\n",
-    blurb: "Start and stop containers from the app.",
+    blurb: "Bind, port, volume, start, and stop containers from the app.",
     install: "ura install docker",
     use: "use \"@/docker\"",
     code: "use \"@/core\"\nuse \"@/docker\"\n\nfn main():\n    box Docker::Container = Docker::Container::new()\n    box.image = \"alpine:3.20\"\n    box.name = \"ura-docs\"\n    box.cmd(\"sleep 30\")\n    match box.start():\n        case ok():\n            io::out(\"started\\n\")\n        case fail(why):\n            io::err(why.chars())\n    match box.exec(\"echo docker ready\"):\n        case ok(text):\n            io::out(text.chars())\n        case fail(why):\n            io::err(why.chars())\n    box.stop()\n",
@@ -226,7 +229,7 @@ export const LIBS: Lib[] = [
   {
     id: "vulkan",
     name: "vulkan",
-    group: "graphics",
+    group: "compute",
     preview: "code",
     shot: "match Vulkan::open():\n    case ok(gpu):\n        io::out($\"{gpu.name()}\\n\")\n    case fail(why):\n        io::err($\"{why}\\n\")\n",
     blurb: "First Vulkan device and its name.",
@@ -240,7 +243,7 @@ export const LIBS: Lib[] = [
   {
     id: "opencl",
     name: "opencl",
-    group: "graphics",
+    group: "compute",
     preview: "code",
     shot: "match OpenCL::open():\n    case ok(gpu):\n        io::out($\"{gpu.name()}\\n\")\n    case fail(why):\n        io::err($\"{why}\\n\")\n",
     blurb: "OpenCL platform and device name.",
@@ -254,7 +257,7 @@ export const LIBS: Lib[] = [
   {
     id: "cuda",
     name: "cuda",
-    group: "graphics",
+    group: "compute",
     preview: "code",
     shot: "match Cuda::open():\n    case ok(gpu):\n        io::out($\"{gpu.name()}\\n\")\n    case fail(why):\n        io::err($\"{why}\\n\")\n",
     blurb: "CUDA device name when the library is present.",
@@ -268,7 +271,7 @@ export const LIBS: Lib[] = [
   {
     id: "gpu",
     name: "gpu",
-    group: "graphics",
+    group: "compute",
     preview: "code",
     shot: "match Gpu::open():\n    case ok(gpu):\n        io::out($\"{gpu.name()}\\n\")\n    case fail(why):\n        io::err($\"{why}\\n\")\n",
     blurb: "Tries Vulkan, then OpenCL, then CUDA.",
@@ -346,7 +349,7 @@ export const LIBS: Lib[] = [
     code: "use \"@/core\"\n\nfn main():\n    io::out(\"hello, ura\\n\")\n",
     apis: ["ura init", "ura install", "ura run", "ura -version"],
     repo: "https://github.com/uranest/ura",
-    docs: "/docs/compiler/compiler",
+    docs: "/docs/tooling/cli",
   },
 ];
 
@@ -540,7 +543,7 @@ export const TOOLS: Lib[] = [
     code: "use \"@/core\"\n\nfn main():\n    io::out(\"hello, ura\\n\")\n",
     apis: ["ura init", "ura install", "ura run", "ura tests", "ura -version"],
     repo: "https://github.com/uranest/ura",
-    docs: "/docs/compiler/compiler",
+    docs: "/docs/tooling/cli",
   },
   {
     id: "ura-extension",

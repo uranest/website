@@ -11,31 +11,7 @@ export const DOC_TREE: DocNode[] = [
       { slug: "start/intro", title: "Introduction" },
       { slug: "start/install", title: "Installation" },
       { slug: "start/projects", title: "Projects" },
-    ],
-  },
-  {
-    title: "Examples",
-    children: [
-      { slug: "examples/hello", title: "Hello" },
-      { slug: "examples/integers", title: "Integers" },
-      { slug: "examples/branches", title: "Branches" },
-      { slug: "examples/strings", title: "Strings" },
-      { slug: "examples/loops", title: "Loops" },
-      { slug: "examples/ranges", title: "Ranges" },
-      { slug: "examples/arrays", title: "Arrays" },
-      { slug: "examples/iteration", title: "Iteration" },
-      { slug: "examples/structs", title: "Structs" },
-      { slug: "examples/methods", title: "Methods" },
-      { slug: "examples/copy", title: "Copy" },
-      { slug: "examples/nesting", title: "Nesting" },
-      { slug: "examples/results", title: "Results" },
-      { slug: "examples/maps", title: "Maps" },
-      { slug: "examples/sets", title: "Sets" },
-      { slug: "examples/inheritance", title: "From" },
-      { slug: "examples/references", title: "References" },
-      { slug: "examples/platforms", title: "Platforms" },
-      { slug: "examples/http", title: "Http" },
-      { slug: "examples/board", title: "Board" },
+      { slug: "language/packages", title: "Packages" },
     ],
   },
   {
@@ -104,11 +80,6 @@ export const DOC_TREE: DocNode[] = [
           { slug: "language/from", title: "from" },
         ],
       },
-    ],
-  },
-  {
-    title: "Types",
-    children: [
       {
         title: "Specs",
         slug: "language/specs",
@@ -127,11 +98,6 @@ export const DOC_TREE: DocNode[] = [
         ],
       },
       { slug: "language/enums", title: "Enums" },
-    ],
-  },
-  {
-    title: "Runtime",
-    children: [
       {
         title: "Memory",
         slug: "language/memory",
@@ -159,22 +125,47 @@ export const DOC_TREE: DocNode[] = [
           { slug: "language/run-process", title: "@run process" },
         ],
       },
-    ],
-  },
-  {
-    title: "Modules",
-    children: [
-      { slug: "language/mod", title: "mod" },
-      { slug: "language/use", title: "use" },
-      { slug: "language/link", title: "link" },
+      {
+        title: "Modules",
+        slug: "language/modules",
+        children: [
+          { slug: "language/mod", title: "mod" },
+          { slug: "language/use", title: "use" },
+          { slug: "language/link", title: "link" },
+        ],
+      },
       { slug: "language/if-macro", title: "@if" },
       { slug: "language/proto", title: "proto" },
     ],
   },
   {
-    title: "Library",
+    title: "Examples",
     children: [
-      { slug: "language/packages", title: "Packages" },
+      { slug: "examples/hello", title: "Hello" },
+      { slug: "examples/integers", title: "Integers" },
+      { slug: "examples/branches", title: "Branches" },
+      { slug: "examples/strings", title: "Strings" },
+      { slug: "examples/loops", title: "Loops" },
+      { slug: "examples/ranges", title: "Ranges" },
+      { slug: "examples/arrays", title: "Arrays" },
+      { slug: "examples/iteration", title: "Iteration" },
+      { slug: "examples/structs", title: "Structs" },
+      { slug: "examples/methods", title: "Methods" },
+      { slug: "examples/copy", title: "Copy" },
+      { slug: "examples/nesting", title: "Nesting" },
+      { slug: "examples/results", title: "Results" },
+      { slug: "examples/maps", title: "Maps" },
+      { slug: "examples/sets", title: "Sets" },
+      { slug: "examples/inheritance", title: "From" },
+      { slug: "examples/references", title: "References" },
+      { slug: "examples/platforms", title: "Platforms" },
+      { slug: "examples/http", title: "Http" },
+      { slug: "examples/board", title: "Board" },
+    ],
+  },
+  {
+    title: "Core",
+    children: [
       { slug: "library/core", title: "core" },
       {
         title: "Collections",
@@ -187,77 +178,78 @@ export const DOC_TREE: DocNode[] = [
         ],
       },
       {
-        title: "Services",
-        children: [
-          { slug: "library/io", title: "io" },
-          { slug: "library/heap", title: "Heap" },
-          { slug: "library/pool", title: "Pool" },
-          { slug: "library/os", title: "os" },
-          { slug: "library/fs", title: "fs" },
-        ],
-      },
-      {
         title: "System",
         children: [
+          { slug: "library/io", title: "io" },
+          { slug: "library/fs", title: "fs" },
+          { slug: "library/os", title: "os" },
+          { slug: "library/heap", title: "Heap" },
+          { slug: "library/pool", title: "Pool" },
           { slug: "library/cstd", title: "cstd" },
-        ],
-      },
-      {
-        title: "AI",
-        children: [
-          { slug: "library/ai", title: "ai" },
-          { slug: "library/llama", title: "llama" },
-        ],
-      },
-      {
-        title: "GPU",
-        children: [
-          { slug: "library/graphics", title: "graphics" },
-          { slug: "library/vulkan", title: "vulkan" },
-          { slug: "library/opencl", title: "opencl" },
-          { slug: "library/cuda", title: "cuda" },
-          { slug: "library/gpu", title: "gpu" },
-        ],
-      },
-      {
-        title: "Tooling",
-        children: [
-          { slug: "library/llvm", title: "llvm" },
-          { slug: "library/test", title: "test" },
-          { slug: "library/term", title: "term" },
         ],
       },
     ],
   },
   {
-    title: "Backend",
+    title: "Data",
+    children: [
+      { slug: "library/json", title: "json" },
+      { slug: "library/csv", title: "csv" },
+    ],
+  },
+  {
+    title: "Web",
     children: [
       { slug: "library/http", title: "http" },
-      { slug: "library/json", title: "json" },
-      {
-        title: "Databases",
-        children: [
-          { slug: "library/db", title: "db" },
-          { slug: "library/sqlite", title: "sqlite" },
-          { slug: "library/postgres", title: "postgres" },
-          { slug: "library/clickhouse", title: "clickhouse" },
-          { slug: "library/orm", title: "orm" },
-          { slug: "library/mongo", title: "mongo" },
-        ],
-      },
-      { slug: "library/csv", title: "csv" },
+    ],
+  },
+  {
+    title: "Store",
+    children: [
+      { slug: "library/db", title: "db" },
+      { slug: "library/sqlite", title: "sqlite" },
+      { slug: "library/postgres", title: "postgres" },
+      { slug: "library/clickhouse", title: "clickhouse" },
+      { slug: "library/orm", title: "orm" },
+      { slug: "library/mongo", title: "mongo" },
+    ],
+  },
+  {
+    title: "Graphics",
+    children: [
+      { slug: "library/graphics", title: "graphics" },
+    ],
+  },
+  {
+    title: "Compute",
+    children: [
+      { slug: "library/gpu", title: "gpu" },
+      { slug: "library/vulkan", title: "vulkan" },
+      { slug: "library/opencl", title: "opencl" },
+      { slug: "library/cuda", title: "cuda" },
+    ],
+  },
+  {
+    title: "AI",
+    children: [
+      { slug: "library/ai", title: "ai" },
+      { slug: "library/llama", title: "llama" },
+    ],
+  },
+  {
+    title: "Tools",
+    children: [
+      { slug: "library/term", title: "term" },
+      { slug: "library/test", title: "test" },
+      { slug: "library/llvm", title: "llvm" },
       { slug: "library/docker", title: "docker" },
     ],
   },
   {
     title: "Compiler",
-    slug: "compiler/compiler",
     children: [
       { slug: "tooling/cli", title: "CLI" },
       { slug: "tooling/flags", title: "Flags" },
-      { slug: "tooling/dumps", title: "Dumps" },
-      { slug: "compiler/pipeline", title: "Pipeline" },
-      { slug: "compiler/llvm", title: "LLVM" },
     ],
   },
 ];
@@ -397,33 +389,32 @@ export const GROUPS = [
     parts: [
       { slug: "tooling/cli", id: "cli", title: "CLI" },
       { slug: "tooling/flags", id: "flags", title: "Flags" },
-      { slug: "tooling/dumps", id: "dumps", title: "Dumps" },
-      { slug: "compiler/pipeline", id: "pipeline", title: "Pipeline" },
-      { slug: "compiler/llvm", id: "llvm", title: "LLVM" },
     ],
   },
 ];
 
 export const LIBS = [
+  "core",
   "cstd",
   "graphics",
   "http",
   "json",
+  "csv",
   "db",
   "sqlite",
   "postgres",
   "clickhouse",
   "orm",
-  "csv",
+  "mongo",
   "docker",
   "llvm",
   "vulkan",
   "opencl",
   "cuda",
   "gpu",
-  "mongo",
   "ai",
   "llama",
+  "term",
   "test",
 ];
 
@@ -481,6 +472,10 @@ export function canonSlug(slug) {
   if (slug === "language/process") return "language/jobs";
   if (slug === "language/fork") return "language/jobs";
   if (slug === "language/comments") return "language/indent";
+  if (slug === "compiler/compiler") return "tooling/cli";
+  if (slug === "compiler/pipeline") return "tooling/cli";
+  if (slug === "compiler/llvm") return "tooling/cli";
+  if (slug === "tooling/dumps") return "tooling/flags";
   return slug;
 }
 

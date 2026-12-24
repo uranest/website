@@ -1,17 +1,22 @@
 use "@/core"
 
-struct Point:
-    x i32
-    y i32
+struct Book:
+    title String
+    year  i32
 
-fn dist2(p Point) i32:
-    return p.x * p.x + p.y * p.y
+    fn line():
+        io::out($"  {self.title}  {self.year}\n")
+
+operator =(dst &Book, src &Book):
+    dst.title = src.title
+    dst.year = src.year
 
 fn main():
     // the type on the left names the struct. no C/C++ cast.
-    p Point = { x: 3, y: 4 }
-    q Point = { x: 5, y: 12 }
-    io::out($"{dist2(p)}\n")
-    io::out($"{dist2(q)}\n")
-    n i32 = dist2({ x: 8, y: 15 })
-    io::out($"{n}\n")
+    shelf Array<Book> = [
+        { title: "Dune", year: 1965 },
+        { title: "Neuromancer", year: 1984 }
+    ]
+    io::out($"shelf {shelf.size()}\n")
+    for book in shelf:
+        book.line()

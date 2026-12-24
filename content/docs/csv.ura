@@ -2,10 +2,10 @@ use "@/core"
 use "@/csv"
 
 fn main():
-    text String = "Title,Copies\n"
-                  "Dune,3\n"
+    text String = "Name;Price;When\n"
+                  "Notebook;12,50;23/1/26\n"
     match csv::parse(text):
         case fail(why): io::err(why.chars())
         case pending(): io::err("csv pending\n")
         case ok(table):
-            io::out($"{table.cell(0, "Title")} {table.cell(0, "Copies")}\n")
+            io::out($"{table.cell(0, "Name")} {csv::number(table.cell(0, "Price"))} {csv::date(table.cell(0, "When"))}\n")

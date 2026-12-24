@@ -1,0 +1,39 @@
+use "./vec"
+
+struct Rect:
+    x i32
+    y i32
+    w i32
+    h i32
+
+    pub fn new(x i32, y i32, w i32, h i32) Rect:
+        return {
+            x: x,
+            y: y,
+            w: w,
+            h: h
+        }
+
+    fn right() i32:
+        return self.x + self.w
+
+    fn bottom() i32:
+        return self.y + self.h
+
+    fn hits(other Rect) bool:
+        if self.right() <= other.x:
+            return False
+        if other.right() <= self.x:
+            return False
+        if self.bottom() <= other.y:
+            return False
+        if other.bottom() <= self.y:
+            return False
+        return True
+
+operator + (box &Rect, delta &Vec) Rect:
+    return Rect::new(box.x + delta.x, box.y + delta.y, box.w, box.h)
+
+operator == (left &Rect, right &Rect) bool:
+    samePos bool = Vec::new(left.x, left.y) == Vec::new(right.x, right.y)
+    return samePos and left.w == right.w and left.h == right.h

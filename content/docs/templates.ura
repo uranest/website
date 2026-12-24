@@ -1,10 +1,19 @@
 use "@/core"
 
-template<T>:  // one Box per type
-    struct Box:
+template<T>:  // one Hold per type
+    struct Hold:
         value T
+        label String
+
+        fn get() T:
+            return self.value
+
+        fn line():
+            io::out($"{self.label}  {self.value}\n")
 
 fn main():
-    b Box<i32>
-    b.value = 7
-    io::out($"{b.value}\n")
+    title Hold<String> = { value: "Dune", label: "book" }
+    year Hold<i32> = { value: 1965, label: "year" }
+    title.line()
+    year.line()
+    io::out($"held {title.get()}\n")

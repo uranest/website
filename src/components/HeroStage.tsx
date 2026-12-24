@@ -13,67 +13,153 @@ const TABS = [
 
 const SCRIPT = `use "@/core"
 
+struct Book:
+    title String
+    year  i32
+
+    fn line():
+        io::out($"  {self.title}  {self.year}\\n")
+
+operator =(dst &Book, src &Book):
+    dst.title = src.title
+    dst.year = src.year
+
 fn main():
-    io::out("hello, ura\\n")
+    shelf Array<Book> = [
+        { title: "Dune", year: 1965 },
+        { title: "Neuromancer", year: 1984 },
+        { title: "Hyperion", year: 1989 }
+    ]
+    io::out($"shelf {shelf.size()}\\n")
+    for book in shelf:
+        book.line()
 `;
 
 const BRANCH = `use "@/core"
 
-fn gate(open bool) String:
-    if open:
-        return "open"
-    return "shut"
+fn band(score i32) String:
+    if score >= 90:
+        return "high"
+    elif score >= 70:
+        return "mid"
+    elif score >= 50:
+        return "low"
+    else:
+        return "fail"
+
+fn report(name String, score i32):
+    mark String = band(score)
+    io::out($"\${name}  {score}  {mark}\\n")
 
 fn main():
-    io::out($"\{gate(True)}\\n")
+    io::out("scores\\n")
+    report("ada", 94)
+    report("grace", 81)
+    report("ken", 66)
+    report("linus", 48)
+    report("margaret", 73)
 `;
 
 const MATCH = `use "@/core"
 
-spec Count:
-    one()
-    two()
+spec Grade:
+    high()
+    mid(n i32)
+    low()
 
-fn text(count Count) String:
-    match count:
-        case one():
-            return "one"
-        case two():
-            return "two"
+fn stamp(name String, score i32):
+    g Grade =
+        if score >= 90: Grade::high() elif score >= 60: Grade::mid(score) else: Grade::low()
+    match g:
+        case high():
+            io::out($"\${name}  high\\n")
+        case mid(n):
+            io::out($"\${name}  mid {n}\\n")
+        case low():
+            io::out($"\${name}  low\\n")
 
 fn main():
-    io::out($"\{text(Count::two())}\\n")
+    stamp("ada", 94)
+    stamp("grace", 81)
+    stamp("ken", 71)
+    stamp("linus", 40)
 `;
 
 const PACK = `use "@/core"
 
 fn join(...args) String:
-    out String
+    text String
+    gap bool = False
     for arg in args:
-        if out.size > 0:
-            out = out + " "
-        out = out + (arg as String)
-    return out
+        if gap:
+            text.push(' ')
+        gap = True
+        if arg.type == typeof(String):
+            text = text + (arg as String)
+        elif arg.type == typeof(i8[]):
+            text = text + String::new(arg as i8[])
+        elif arg.type == typeof(i32):
+            n i32 = arg as i32
+            text = text + String::new(n)
+        else:
+            text = text + $"\${arg.type}"
+    return text
 
 fn main():
-    io::out($"\{join("fn", "main", "prints")}\\n")
+    user String = "ada"
+    io::out($"\${join("login", user, 200)}\\n")
+    io::out($"\${join("cache", "miss")}\\n")
+    io::out($"\${join("shelf", "Dune", 1965)}\\n")
 `;
 
 const MAP = `use "@/core"
 
+fn show(ports &Map<String, i32>, name String):
+    if ports.contains(name):
+        io::out($"\${name}  {ports[name]}\\n")
+    else:
+        io::out($"\${name}  missing\\n")
+
 fn main():
-    ages Map<String, i32>
-    ages["ada"] = 36
-    io::out($"\{ages["ada"]}\\n")
+    ports Map<String, i32>
+    ports["http"] = 80
+    ports["https"] = 443
+    ports["ssh"] = 22
+    ports["ura"] = 4321
+    ports["dns"] = 53
+    io::out($"entries {ports.size()}\\n")
+    names Array<String> = ports.order()
+    for name in names:
+        show(&ports, name)
+    show(&ports, "ftp")
+    ports["http"] = 8080
+    io::out($"http now {ports["http"]}\\n")
 `;
 
 const CALL = `use "@/core"
 
 fn greet(name String) String:
-    return $"hello \{name}"
+    return $"hello {name}"
+
+fn tag(name String, score i32) String:
+    return $"\${greet(name)}  {score}"
+
+fn pass(score i32) bool:
+    return score >= 70
+
+fn line(name String, score i32):
+    io::out($"\${tag(name, score)}\\n")
+    if pass(score):
+        io::out("  pass\\n")
+    else:
+        io::out("  retry\\n")
 
 fn main():
-    io::out($"\{greet("ada")}\\n")
+    io::out("roll\\n")
+    line("ada", 94)
+    line("grace", 81)
+    line("ken", 66)
+    line("linus", 48)
 `;
 
 const FORM = `use "@/core"
@@ -81,14 +167,20 @@ const FORM = `use "@/core"
 template<T>:
     struct Hold:
         value T
+        label String
 
         fn get() T:
             return self.value
 
+        fn line():
+            io::out($"\${self.label}  {self.value}\\n")
+
 fn main():
-    box Hold<String>
-    box.value = "Dune"
-    io::out($"\{box.get()}\\n")
+    title Hold<String> = { value: "Dune", label: "book" }
+    year Hold<i32> = { value: 1965, label: "year" }
+    title.line()
+    year.line()
+    io::out($"held {title.get()}\\n")
 `;
 
 const SOURCES = {
@@ -102,13 +194,13 @@ const SOURCES = {
 };
 
 const RESULTS = {
-  script: "hello, ura",
-  branch: "open",
-  match: "two",
-  pack: "fn main prints",
-  map: "36",
-  call: "hello ada",
-  form: "Dune",
+  script: "shelf 3\n  Dune  1965\n  Neuromancer  1984\n  Hyperion  1989",
+  branch: "scores\nada  94  high\ngrace  81  mid\nken  66  low\nlinus  48  fail\nmargaret  73  mid",
+  match: "ada  high\ngrace  mid 81\nken  mid 71\nlinus  low",
+  pack: "login ada 200\ncache miss\nshelf Dune 1965",
+  map: "entries 5\nhttp  80\nhttps  443\nssh  22\nura  4321\ndns  53\nftp  missing\nhttp now 8080",
+  call: "roll\nhello ada  94\n  pass\nhello grace  81\n  pass\nhello ken  66\n  retry\nhello linus  48\n  retry",
+  form: "book  Dune\nyear  1965\nheld Dune",
 };
 
 function tabInfo(tab) {

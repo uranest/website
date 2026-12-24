@@ -8,9 +8,9 @@ fn main():
         case ok():
 
     books Orm::Table = Orm::Table::named("books")
-    books.col("id", Orm::Col::serial().primary())
-    books.col("title", Orm::Col::text().need())
-    books.col("copies", Orm::Col::int().need())
+        .col("id", Orm::Col::serial().primary())
+        .col("title", Orm::Col::text().need())
+        .col("copies", Orm::Col::int().need())
     match db.add(&books):
         case fail(why): io::fatal(why)
         case ok():
@@ -18,7 +18,7 @@ fn main():
         case fail(why): io::fatal(why)
         case ok():
 
-    match books.insert("title", "Dune", "copies", "3"):
+    match books.insert("title", "Dune", "copies", 3):
         case fail(why): io::fatal(why)
         case ok():
 
@@ -27,5 +27,5 @@ fn main():
                     io::fatal(why)
                     return
                 case ok(got): got
-    io::out($"{rows[0][1]}\n")
+    io::out($"{rows[0][1]} {books.count()}\n")
     db.close()

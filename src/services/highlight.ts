@@ -271,19 +271,19 @@ export function highlightBash(src) {
   const out = [];
   const lines = src.split("\n");
   lines.forEach((line, idx) => {
-    if (line.trimStart().startsWith("#")) {
-      out.push({ cls: "tok-cm", text: line });
-    } else {
-      line.split(/(\s+)/).forEach((part) => {
-        const word = part.trim();
-        if (!word) out.push({ cls: "tok-id", text: part });
-        else if (/^(curl|irm|ura|git|cd|sh|iex|make|clone|init|install|run|powershell)$/.test(word)) out.push({ cls: "tok-fn", text: part });
-        else if (word.startsWith("-")) out.push({ cls: "tok-kw", text: part });
-        else if (word.startsWith("http") || word.includes("github")) out.push({ cls: "tok-str", text: part });
-        else if (/^(\||&&|;)$/.test(word)) out.push({ cls: "tok-op", text: part });
-        else out.push({ cls: "tok-id", text: part });
-      });
-    }
+    const cut = line.search(/(^|\s)#/);
+    const body = cut < 0 ? line : line.slice(0, cut);
+    const comment = cut < 0 ? "" : line.slice(cut);
+    body.split(/(\s+)/).forEach((part) => {
+      const word = part.trim();
+      if (!word) out.push({ cls: "tok-id", text: part });
+      else if (/^(curl|irm|ura|git|cd|sh|iex|make|clone|init|install|run|powershell)$/.test(word)) out.push({ cls: "tok-fn", text: part });
+      else if (word.startsWith("-")) out.push({ cls: "tok-kw", text: part });
+      else if (word.startsWith("http") || word.includes("github")) out.push({ cls: "tok-str", text: part });
+      else if (/^(\||&&|;)$/.test(word)) out.push({ cls: "tok-op", text: part });
+      else out.push({ cls: "tok-id", text: part });
+    });
+    if (comment) out.push({ cls: "tok-cm", text: comment });
     if (idx < lines.length - 1) out.push({ cls: "tok-id", text: "\n" });
   });
   return out;

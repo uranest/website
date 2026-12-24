@@ -1,6 +1,7 @@
 use "@/core"
 
-titles Array<String> = ["Dune", "Neuromancer", "Kindred"]
+mod catalog:
+    titles Array<String> = ["Dune", "Neuromancer", "Kindred"]
 
 fn main():
-    io::out($"{titles[0]}\n")
+    io::out($"{catalog::titles[0]}\n")

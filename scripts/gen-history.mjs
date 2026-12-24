@@ -17,6 +17,7 @@ const REPOS = [
   { name: "postgres", kind: "library" },
   { name: "clickhouse", kind: "library" },
   { name: "orm", kind: "library" },
+  { name: "csv", kind: "library" },
   { name: "mongo", kind: "library" },
   { name: "docker", kind: "library" },
   { name: "graphics", kind: "library" },

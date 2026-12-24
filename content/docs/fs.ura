@@ -8,6 +8,8 @@ fn main():
             io::err(why.chars())
         case pending():
             io::err("mkdir pending\n")
+    names Array<String> = fs::list("notes")
+    io::out($"notes {names.size()}\n")
     if fs::exists("notes"):
         io::out("notes exists\n")
     match fs::remove("notes"):

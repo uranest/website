@@ -212,12 +212,16 @@ function homePages() {
   return HOME_PAGES.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el);
 }
 
+function docTop(el: HTMLElement) {
+  return el.getBoundingClientRect().top + window.scrollY;
+}
+
 function homeIndex() {
   const els = homePages();
   const y = window.scrollY + 8;
   let i = 0;
   for (let n = 0; n < els.length; n++) {
-    if (els[n].offsetTop <= y + 12) i = n;
+    if (docTop(els[n]) <= y + 12) i = n;
   }
   return i;
 }
@@ -228,8 +232,13 @@ function markHome(i: number, prev: number) {
     el.classList.toggle("is-current", n === i);
     el.classList.toggle("is-leaving", n === prev && prev !== i);
   });
-  const rail = document.querySelector(".idea-rail a[href='#" + HOME_PAGES[i] + "']") as HTMLElement | null;
-  if (rail && rail.scrollIntoView) rail.scrollIntoView({ inline: "nearest", block: "nearest" });
+  document.querySelectorAll(".idea-rail a").forEach((node) => {
+    const a = node as HTMLAnchorElement;
+    const on = a.getAttribute("href") === "#" + HOME_PAGES[i];
+    a.classList.toggle("is-here", on);
+    if (on) a.setAttribute("aria-current", "true");
+    else a.removeAttribute("aria-current");
+  });
   window.clearTimeout(window.__uraHomeLeave);
   window.__uraHomeLeave = window.setTimeout(() => {
     els.forEach((el) => el.classList.remove("is-leaving"));
@@ -266,19 +275,11 @@ export function bootHomeWalk() {
     const last = els.length - 1;
     const prev = homeIndex();
     if (i !== prev) walk.classList.add("is-moving");
-    if (i > last) {
-      const footer = document.querySelector(".site-footer") as HTMLElement | null;
-      const top = footer ? footer.offsetTop : els[last].offsetTop;
-      markHome(last, prev);
-      document.documentElement.style.scrollSnapType = "none";
-      window.scrollTo(0, top);
-      lockUntil = performance.now() + 80;
-      return;
-    }
+    if (i > last) i = last;
     if (i < 0) i = 0;
     const target = els[i];
     markHome(i, prev);
-    const top = target.offsetTop;
+    const top = docTop(target);
     if (window.location.hash !== "#" + target.id) {
       history.replaceState(null, "", "#" + target.id);
     }
@@ -315,11 +316,6 @@ export function bootHomeWalk() {
     lastDir = dir;
     lastFlick = now;
     const i = homeIndex();
-    const last = homePages().length - 1;
-    if (dir > 0 && i >= last && window.scrollY >= homePages()[last].offsetTop - 4) {
-      goTo(last + 1, reducedMotion());
-      return;
-    }
     goTo(i + dir, reducedMotion());
   };
 
@@ -343,12 +339,12 @@ export function bootHomeWalk() {
     if (nested(event.target) && Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
     const strip = (event.target as HTMLElement).closest && (event.target as HTMLElement).closest(".lib-grid");
     if (strip && Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
-    const last = homePages()[homePages().length - 1];
-    if (last && window.scrollY > last.offsetTop + 40 && event.deltaY > 0) return;
-    if (last && window.scrollY > last.offsetTop + 40 && event.deltaY < 0) {
-      event.preventDefault();
-      stepBy(-1);
-      return;
+    const projectsGrid = (event.target as HTMLElement).closest && (event.target as HTMLElement).closest("#projects .lib-grid") as HTMLElement | null;
+    if (projectsGrid) {
+      const atTop = projectsGrid.scrollTop <= 0;
+      const atBot = projectsGrid.scrollTop + projectsGrid.clientHeight >= projectsGrid.scrollHeight - 1;
+      if (event.deltaY < 0 && !atTop) return;
+      if (event.deltaY > 0 && !atBot) return;
     }
     event.preventDefault();
     wheelAcc += event.deltaY;
@@ -393,8 +389,6 @@ export function bootHomeWalk() {
     const dx = touchX - t.clientX;
     if (Math.abs(dy) < 42 || Math.abs(dy) < Math.abs(dx)) return;
     if (nested(event.target)) return;
-    const last = homePages()[homePages().length - 1];
-    if (last && window.scrollY > last.offsetTop + 40) return;
     stepBy(dy > 0 ? 1 : -1);
   };
 
@@ -407,7 +401,6 @@ export function bootHomeWalk() {
     const i = HOME_PAGES.indexOf(id);
     if (i < 0) return;
     event.preventDefault();
-    event.stopPropagation();
     goTo(i, reducedMotion());
   };
 

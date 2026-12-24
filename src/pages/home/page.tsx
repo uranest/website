@@ -38,7 +38,7 @@ function Home() {
         <div className="home-page-body wrap-code">
           <p className="kicker">Tools</p>
           <h2 className="section-title">Tools</h2>
-          <p className="lede">Compiling a file walks these steps. ura install fetches packages into ~/.ura/deps.</p>
+          <p className="lede">Compiling a file walks these steps.</p>
           <PipeGraph />
         </div>
       </section>
@@ -47,6 +47,7 @@ function Home() {
         <div className="home-page-body wrap-code">
           <p className="kicker">Benchmark</p>
           <h2 className="section-title">Backend benchmark</h2>
+          <p className="lede">req/s · cold start · memory</p>
           <BenchChart />
         </div>
       </section>

@@ -1,1 +1,5 @@
-36
+entries 3
+http 80
+https 443
+ssh 22
+ftp missing
