@@ -1240,6 +1240,34 @@ export const PAGES = [
     ]
   },
   {
+    "slug": "library/clickhouse",
+    "kicker": "library",
+    "title": "clickhouse",
+    "text": "ura install clickhouse. Clickhouse::open is the driver. It talks to ClickHouse over HTTP on port 8123. This machine reports a refused connection on 127.0.0.1:8123.",
+    "code": "use \"@/core\"\nuse \"@/clickhouse\"\n\nfn main():\n    login Clickhouse::Login = {\n        host: \"127.0.0.1\",\n        port: 8123,\n        user: \"default\",\n        password: \"\",\n        name: \"default\"\n    }\n    match Clickhouse::open(login):\n        case fail(why):\n            io::err(why.chars())\n        case ok(db):\n            io::out(\"clickhouse open\\n\")\n            db.close()\n",
+    "output": "clickhouse open 127.0.0.1:8123: connect: Connection refused",
+    "label": "clickhouse.ura",
+    "lang": "ura",
+    "github": "https://github.com/uranest/clickhouse",
+    "notes": [
+      "Login holds host, port, user, password, name, and timeout. port 0 means 8123. An empty name means default. Clickhouse::open returns Promise<Clickhouse>. exec, query, and close live on the connection."
+    ],
+    "rows": [
+      {
+        "name": "Clickhouse::open",
+        "use": "Connect with a Login value."
+      },
+      {
+        "name": "exec / query",
+        "use": "Run SQL, or read rows."
+      },
+      {
+        "name": "close",
+        "use": "Close the driver."
+      }
+    ]
+  },
+  {
     "slug": "library/orm",
     "kicker": "library",
     "title": "orm",

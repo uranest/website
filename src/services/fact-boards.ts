@@ -566,6 +566,12 @@ export const BOARDS: Record<string, Board> = {
     { k: "query", v: "rows" },
   ]),
 
+  "library/clickhouse": one("clickhouse", "8123", [
+    { k: "Login", v: "host" },
+    { k: "open", v: "Promise" },
+    { k: "query", v: "rows" },
+  ]),
+
   "library/orm": one("orm", "table", [
     { k: "Table::named", v: "notes" },
     { k: "migrate", v: "create" },

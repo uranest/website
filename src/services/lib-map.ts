@@ -49,6 +49,7 @@ export const MAP_NODES: MapNode[] = [
     [
       { id: "sqlite", group: "backend" },
       { id: "postgres", group: "backend" },
+      { id: "clickhouse", group: "backend" },
       { id: "mongo", group: "backend" },
       { id: "docker", group: "backend" },
       { id: "vulkan", group: "graphics" },
@@ -77,6 +78,8 @@ export const MAP_EDGES: MapEdge[] = [
   { from: "http", to: "json" },
   { from: "db", to: "sqlite" },
   { from: "db", to: "postgres" },
+  { from: "http", to: "clickhouse" },
+  { from: "json", to: "clickhouse" },
   { from: "db", to: "orm" },
   { from: "db", to: "mongo" },
   { from: "gpu", to: "vulkan" },

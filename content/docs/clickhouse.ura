@@ -1,0 +1,17 @@
+use "@/core"
+use "@/clickhouse"
+
+fn main():
+    login Clickhouse::Login = {
+        host: "127.0.0.1",
+        port: 8123,
+        user: "default",
+        password: "",
+        name: "default"
+    }
+    match Clickhouse::open(login):
+        case fail(why):
+            io::err(why.chars())
+        case ok(db):
+            io::out("clickhouse open\n")
+            db.close()

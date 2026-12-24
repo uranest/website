@@ -551,6 +551,15 @@ const pages = [
     ],
   ),
   note(
+    repo(page("library/clickhouse", "library", "clickhouse", "ura install clickhouse. Clickhouse::open is the driver. It talks to ClickHouse over HTTP on port 8123. This machine reports a refused connection on 127.0.0.1:8123.", "clickhouse"), "clickhouse"),
+    ["Login holds host, port, user, password, name, and timeout. port 0 means 8123. An empty name means default. Clickhouse::open returns Promise<Clickhouse>. exec, query, and close live on the connection."],
+    [
+      { name: "Clickhouse::open", use: "Connect with a Login value." },
+      { name: "exec / query", use: "Run SQL, or read rows." },
+      { name: "close", use: "Close the driver." },
+    ],
+  ),
+  note(
     repo(page("library/orm", "library", "orm", "ura install orm. Table models sit on db. Connect, add a table, migrate, insert, then read the rows.", "orm"), "orm"),
     ["Orm::new takes Driver::SQLITE or Driver::POSTGRES. Table::named starts a table. col adds a column. add registers a table. migrate creates it. insert writes a row. all reads rows. The sample uses a file path so SQLite reads see the table."],
     [

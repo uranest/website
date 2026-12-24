@@ -14,7 +14,7 @@ export const TYPES = new Set([
   "bool", "char", "unic", "void",
   "String", "Array", "Map", "Set", "Maybe", "Range", "Any", "Heap",
   "Http", "Request", "Response", "Handler", "Socket",
-  "Db", "Driver", "Query", "Rows", "Sqlite",
+  "Db", "Driver", "Query", "Rows", "Sqlite", "Clickhouse",
 ]);
 
 export function looksLikeCall(src, i) {

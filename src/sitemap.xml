@@ -78,6 +78,7 @@
   <url><loc>http://127.0.0.1:4321/docs/library/db</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/sqlite</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/postgres</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/library/clickhouse</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/orm</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/docker</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/llvm</loc></url>

@@ -177,6 +177,13 @@ export const LIB_BENCHES: Record<string, LibBench> = {
     ],
   },
 
+  "library/clickhouse": {
+    title: "clickhouse",
+    parts: [
+      ura("open", "open", `use "@/core"\nuse "@/clickhouse"\n\nfn main():\n    login Clickhouse::Login = {\n        host: "127.0.0.1",\n        port: 8123,\n        user: "default",\n        password: "",\n        name: "default"\n    }\n    match Clickhouse::open(login):\n        case fail(why):\n            io::err(why.chars())\n        case ok(db):\n            io::out("clickhouse open\\n")\n            db.close()\n`, "clickhouse open 127.0.0.1:8123: connect: Connection refused"),
+    ],
+  },
+
   "library/orm": {
     title: "orm",
     parts: [
