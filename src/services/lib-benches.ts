@@ -217,7 +217,7 @@ export const LIB_BENCHES: Record<string, LibBench> = {
   "library/cuda": {
     title: "cuda",
     parts: [
-      ura("open", "open", `use "@/core"\nuse "@/cuda"\n\nfn main():\n    match Cuda::open():\n        case ok(gpu):\n            io::out($"{gpu.name()}\\n")\n        case fail(why):\n            io::err($"{why}\\n")\n`, "The Ura package cuda is installed.\nThe C library libcuda is missing.\nura install installs Ura packages. make installs the C library.\n\nCopy this command, paste it in the terminal, and press Enter:\nmake -C /home/mhrima/.ura/deps/cuda@0.0.1\n", false),
+      ura("open", "open", `use "@/core"\nuse "@/cuda"\n\nfn main():\n    match Cuda::open():\n        case ok(gpu):\n            io::out($"{gpu.name()}\\n")\n        case fail(why):\n            io::err($"{why}\\n")\n`, "The Ura package cuda is installed.\nThe C library libcuda is missing.\nura install installs Ura packages. make installs the C library.\n\nCopy this command, paste it in the terminal, and press Enter:\nmake -C /home/you/.ura/deps/cuda@0.0.1\n", false),
     ],
   },
 

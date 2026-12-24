@@ -1340,7 +1340,7 @@ export const PAGES = [
     "title": "cuda",
     "text": "ura install cuda. Cuda::open needs the C library libcuda. This machine reports that the Ura package is installed, that libcuda is missing, and the command make -C with the full package path.",
     "code": "use \"@/core\"\nuse \"@/cuda\"\n\nfn main():\n    match Cuda::open():  // needs the CUDA library\n        case ok(gpu):\n            io::out($\"{gpu.name()}\\n\")\n        case fail(why):\n            io::err($\"{why}\\n\")\n",
-    "output": "The Ura package cuda is installed.\nThe C library libcuda is missing.\nura install installs Ura packages. make installs the C library.\n\nCopy this command, paste it in the terminal, and press Enter:\nmake -C /home/mhrima/.ura/deps/cuda@0.0.1",
+    "output": "The Ura package cuda is installed.\nThe C library libcuda is missing.\nura install installs Ura packages. make installs the C library.\n\nCopy this command, paste it in the terminal, and press Enter:\nmake -C /home/you/.ura/deps/cuda@0.0.1",
     "label": "cuda.ura",
     "lang": "ura",
     "run": false,

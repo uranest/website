@@ -1,4 +1,5 @@
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -6,7 +7,10 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const docsDir = path.join(root, "content/docs");
 
 function read(file) {
-  return fs.readFileSync(file, "utf8");
+  let text = fs.readFileSync(file, "utf8");
+  const home = os.homedir();
+  if (home) text = text.split(home).join("/home/you");
+  return text;
 }
 
 function sample(name) {
@@ -240,7 +244,7 @@ const pages = [
     ["A Ura fn with a bare ... is rejected. C proto still uses ... for C variadic calls."],
   ),
   note(
-    page("language/fields", "structs", "Fields", "A struct holds named fields. Nested fields use a second dot.", "fields"),
+    page("language/fields", "structs", "Fields", "A struct holds named fields. Nested fields use a second dot. An empty struct is an error.", "fields"),
     ["A declared struct starts at zero. Write u.name = \"ada\" or fill a literal."],
   ),
   note(
@@ -252,7 +256,7 @@ const pages = [
     ["Unpack writes names that already exist, or declares them from the struct fields. A missing field is an error."],
   ),
   note(
-    page("language/methods", "structs", "Methods", "A method lives on the struct. self is the receiver.", "methods"),
+    page("language/methods", "structs", "Methods", "A method lives on the struct. self is the receiver. Methods with no fields belong in a mod.", "methods"),
     ["Inside a method, a bare field or method name is an error. Write self.name. A method on a &Struct receiver can change the original."],
   ),
   note(
