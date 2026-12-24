@@ -5,7 +5,7 @@ use "./books"
 fn main():
     db Db = Db::new(Db::Driver::SQLITE)
 
-    match db.connect(":memory:"):
+    match db.open(":memory:"):
         case fail(e):
             io::err(e.chars())
         case pending():
@@ -49,4 +49,4 @@ fn main():
     show("after stock edits", list(db, "", "title"))
     show("low stock", list(db, "copies < 3", "copies"))
 
-    db.shutdown()
+    db.close()

@@ -2,13 +2,10 @@ use "@/core"
 use "@/mongo"
 
 fn main():
-    opened Promise<Mongo::Db> = Mongo::Db::open("mongodb://127.0.0.1:27017", "app")
-    match opened:
-        case fail(why):
-            io::err(why.chars())
-            return
-        case pending():
-            return
-        case ok(db):
-            io::out("mongo ready\n")
-            db.close()
+    db Mongo::Db = match Mongo::open("mongodb://127.0.0.1:27017", "app"):
+                   case fail(why):
+                       io::fatal(why)
+                       return
+                   case ok(got): got
+    io::out("mongo ready\n")
+    db.close()

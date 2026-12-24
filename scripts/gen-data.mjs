@@ -337,6 +337,8 @@ const pages = [
         "ura.lock is written by ura. Keep it in git. Each line is dep name version url.",
         "ura update takes the newest safe version of each package. ura list shows what you have. ura remove json forgets a package.",
         "ura init --dep writes a library. @/ is gitignored because it is a set of links into ~/.ura/deps.",
+        "Load a library with use \"@/name\". A namespace is called as io::out or test::same. A local value starts with Type::new. A resource starts with Type::open and returns Promise. A facade starts with Type::new(backend), then open. Gpu::open picks the first backend that answers.",
+        "Bind a failed open with match. The fail arm calls io::fatal(why) and returns. case ok(got): got keeps the value. A statement match can call io::fatal(why) on the same line as case fail. Work through methods, then drop the value or call close when the status matters.",
       ],
     ),
     more: [
@@ -491,7 +493,7 @@ const pages = [
   note(
     repo(page("library/fs", "core", "fs", "File opens paths. Directory work lives in mod fs: fs::mkdir, fs::exists, fs::remove.", "fs"), "core"),
     [
-      "File::open reads. File::new creates. File::append opens for append. read, readfull, write, and close live on File.",
+      "File::open reads. File::create creates. File::append opens for append. read, readfull, write, and close live on File.",
       "fs::isFile, fs::isDir, and fs::rename are the other directory calls. Stat::new reads size and kind.",
     ],
   ),
@@ -504,7 +506,7 @@ const pages = [
         code: read(path.join(docsDir, file)),
       })),
     }, "graphics"),
-    ["Window::create opens a window. poll reads Event. Color::create builds a pixel color. The sample draws a paddle and a ball.", "Event.key names every letter A to Z, the digits NUM_0 to NUM_9, the arrows, SPACE ENTER TAB BACKSPACE ESCAPE, and CTRL SHIFT ALT. SDL repeats KEY_DOWN while a key is held: keep your own held table when one press must act once."],
+    ["Window::open opens a window. poll reads Event. Color::new builds a pixel color. The sample draws a paddle and a ball.", "Event.key names every letter A to Z, the digits NUM_0 to NUM_9, the arrows, SPACE ENTER TAB BACKSPACE ESCAPE, and CTRL SHIFT ALT. SDL repeats KEY_DOWN while a key is held: keep your own held table when one press must act once."],
   ),
   note(
     repo(show("library/http", "library", "http", "ura install http. Http::new() builds a server. A route returns Http::Response.", "http"), "http"),
@@ -529,7 +531,7 @@ const pages = [
     ["Json::array, Json::text, Json::num, Json::flag, and Json::nil build values. put writes a key. add appends to an array. field, textAt, numAt, has, asText, asNum, and asFlag read a value."],
   ),
   note(
-    repo(page("library/db", "library", "db", "ura install db. Db::new picks SQLite or Postgres. connect opens it. shutdown closes it.", "db"), "db"),
+    repo(page("library/db", "library", "db", "ura install db. Db::new picks SQLite or Postgres. open starts it. close ends it.", "db"), "db"),
     ["Query builds select, insert, and the other commands. App code should use db rather than a driver directly."],
   ),
   note(
@@ -560,11 +562,11 @@ const pages = [
     ],
   ),
   note(
-    repo(page("library/orm", "library", "orm", "ura install orm. Table models sit on db. Connect, add a table, migrate, insert, then read the rows.", "orm"), "orm"),
+    repo(page("library/orm", "library", "orm", "ura install orm. Table models sit on db. Open, add a table, migrate, insert, then read the rows.", "orm"), "orm"),
     ["Orm::new takes Driver::SQLITE or Driver::POSTGRES. Table::named starts a table. col adds a column. add registers a table. migrate creates it. insert writes a row. all reads rows. The sample uses a file path so SQLite reads see the table."],
     [
       { name: "Orm::new", use: "Pick the driver." },
-      { name: "connect / migrate", use: "Open the database, then create tables." },
+      { name: "open / migrate", use: "Open the database, then create tables." },
       { name: "insert / all", use: "Write a row, or read every row." },
     ],
   ),
@@ -606,11 +608,11 @@ const pages = [
     ],
   ),
   note(
-    repo(page("library/ai", "library", "ai", "ura install ai. Ai::ollama talks to Ollama. Ai::llama loads a GGUF file. ask sends one user turn. Here Ollama answers.", "ai"), "ai"),
-    ["Ai::ollama takes host, port, and model. Ai::llama loads a GGUF path. system sets the system prompt. ask sends one user turn and returns Promise<String>."],
+    repo(page("library/ai", "library", "ai", "ura install ai. Ai::new picks Ollama or llama. open starts that backend. ask sends one user turn. Here Ollama answers.", "ai"), "ai"),
+    ["Ai::new takes Ai::Backend::OLLAMA or Ai::Backend::LLAMA. Ollama open takes host, port, and model. Llama open takes a GGUF path and returns Promise. system sets the system prompt. ask sends one user turn and returns Promise<String>."],
     [
-      { name: "Ai::ollama", use: "Talk to a local Ollama server." },
-      { name: "Ai::llama", use: "Load a GGUF file through llama." },
+      { name: "Ai::new", use: "Pick the Ollama or llama backend." },
+      { name: "mind.open", use: "Start Ollama with host, port, and model, or load a GGUF path." },
       { name: "ask / chat", use: "Send one user turn, or a list of turns." },
     ],
   ),

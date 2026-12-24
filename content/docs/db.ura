@@ -3,13 +3,8 @@ use "@/db"
 
 fn main():
     db Db = Db::new(Db::Driver::SQLITE)
-    match db.connect(":memory:"):
-        case fail(why):
-            io::err(why.chars())
-            return
-        case pending():
-            io::err("connect pending\n")
-            return
+    match db.open(":memory:"):
+        case fail(why): io::fatal(why)
         case ok():
-            io::out("sqlite ready\n")
-    db.shutdown()
+    io::out("sqlite ready\n")
+    db.close()

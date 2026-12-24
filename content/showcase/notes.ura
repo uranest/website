@@ -8,7 +8,7 @@ type Res = Http::Response
 fn open() Db:
     db Db = Db::new(Db::Driver::SQLITE)
 
-    match db.connect("notes.db"):
+    match db.open("notes.db"):
         case fail(e):
             io::err(e.chars())
         case pending():
@@ -32,7 +32,7 @@ fn boot():
             io::err(e.chars())
         case pending():
 
-    db.shutdown()
+    db.close()
 
 fn list(req &Req) Res:
     db Db = open()
@@ -45,17 +45,17 @@ fn list(req &Req) Res:
         order: "id"
     }):
         case fail(e):
-            db.shutdown()
+            db.close()
             return Res::internalError().text(e)
         case pending():
-            db.shutdown()
+            db.close()
             return Res::internalError().text("pending\n")
         case ok(rows):
             body += $"notes {rows.size()}\n"
             for row in rows:
                 body += $"{row[0]}  {row[1]}  [{row[2]}]\n"
 
-    db.shutdown()
+    db.close()
     return Res::ok().text(body)
 
 fn add(req &Req) Res:
@@ -72,13 +72,13 @@ fn add(req &Req) Res:
 
     match db.exec(sql):
         case fail(e):
-            db.shutdown()
+            db.close()
             return Res::internalError().text(e)
         case pending():
-            db.shutdown()
+            db.close()
             return Res::internalError().text("pending\n")
 
-    db.shutdown()
+    db.close()
     return Res::created().text($"saved {title}\n")
 
 fn health(req &Req) Res:

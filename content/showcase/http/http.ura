@@ -13,7 +13,7 @@ type Res = Http::Response
 
 api.db = Db::new(Db::Driver::SQLITE)
 
-match api.db.connect(":memory:"):
+match api.db.open(":memory:"):
     case fail(e):
         io::err(e.chars())
     case pending():
@@ -60,6 +60,6 @@ calls Array<Call> = [
 for call in calls:
     api.hit(call[0], call[1], call[2])
 
-api.db.shutdown()
+api.db.close()
 
 // live: api.app.listen(8080)

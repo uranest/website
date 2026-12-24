@@ -2,8 +2,9 @@ use "@/core"
 use "@/opencl"
 
 fn main():
-    match OpenCL::open():  // needs an OpenCL platform
-        case ok(gpu):
-            io::out($"{gpu.name()}\n")
-        case fail(why):
-            io::err($"{why}\n")
+    gpu OpenCL = match OpenCL::open():
+                 case fail(why):
+                     io::fatal(why)
+                     return
+                 case ok(got): got
+    io::out($"{gpu.name()}\n")

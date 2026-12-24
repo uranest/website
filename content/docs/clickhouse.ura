@@ -9,9 +9,10 @@ fn main():
         password: "",
         name: "default"
     }
-    match Clickhouse::open(login):
-        case fail(why):
-            io::err(why.chars())
-        case ok(db):
-            io::out("clickhouse open\n")
-            db.close()
+    db Clickhouse = match Clickhouse::open(login):
+                    case fail(why):
+                        io::fatal(why)
+                        return
+                    case ok(got): got
+    io::out("clickhouse open\n")
+    db.close()

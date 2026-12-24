@@ -658,7 +658,9 @@ export const PAGES = [
     "notes": [
       "ura.lock is written by ura. Keep it in git. Each line is dep name version url.",
       "ura update takes the newest safe version of each package. ura list shows what you have. ura remove json forgets a package.",
-      "ura init --dep writes a library. @/ is gitignored because it is a set of links into ~/.ura/deps."
+      "ura init --dep writes a library. @/ is gitignored because it is a set of links into ~/.ura/deps.",
+      "Load a library with use \"@/name\". A namespace is called as io::out or test::same. A local value starts with Type::new. A resource starts with Type::open and returns Promise. A facade starts with Type::new(backend), then open. Gpu::open picks the first backend that answers.",
+      "Bind a failed open with match. The fail arm calls io::fatal(why) and returns. case ok(got): got keeps the value. A statement match can call io::fatal(why) on the same line as case fail. Work through methods, then drop the value or call close when the status matters."
     ],
     "more": [
       {
@@ -1077,7 +1079,7 @@ export const PAGES = [
     "lang": "ura",
     "github": "https://github.com/uranest/core",
     "notes": [
-      "File::open reads. File::new creates. File::append opens for append. read, readfull, write, and close live on File.",
+      "File::open reads. File::create creates. File::append opens for append. read, readfull, write, and close live on File.",
       "fs::isFile, fs::isDir, and fs::rename are the other directory calls. Stat::new reads size and kind."
     ]
   },
@@ -1086,7 +1088,7 @@ export const PAGES = [
     "kicker": "library",
     "title": "graphics",
     "text": "ura install graphics. Pick one backend: use \"@/graphics\" (SDL2 default), use \"@/graphics/raylib\", or use \"@/graphics/opengl\". The sample below uses the SDL2 default. Needs the matching native library from the package Makefile, and a display. LEFT and RIGHT move the paddle. ESC closes.",
-    "code": "use \"@/core\"\nuse \"@/graphics\"\nuse \"./shapes\"\nuse \"./draw\"\nuse \"./play\"\n\nfn main():\n    match Window::create(\"catch\", 320, 200):\n        case fail(why):\n            io::err($\"{why}\\n\")\n        case ok(w):\n            p Array<Color>\n            p.resize(64000)\n\n            pad Pad = {\n                x: 130,\n                dx: 0\n            }\n            ball Ball\n            reset(&ball)\n\n            e Event\n            bg Color = Color::create(18, 22, 30, 255)\n            pad_c Color = Color::create(70, 200, 110, 255)\n            ball_c Color = Color::create(240, 176, 64, 255)\n            io::out(\"catch\\n\")\n            io::out(\"LEFT RIGHT move, ESC closes\\n\")\n\n            while w.is_open():\n                // input\n                while w.poll(&e):\n                    steer(e, &pad, &w)\n\n                // paddle stays in view\n                pad.x += pad.dx\n                if pad.x < 0:\n                    pad.x = 0\n                if pad.x > 260:\n                    pad.x = 260\n\n                // ball step\n                ball.ax += ball.vx\n                ball.ay += ball.vy\n                bx i32 = ball.ax / 5\n                by i32 = ball.ay / 5\n\n                // walls\n                if bx <= 0:\n                    bx = 0\n                    ball.ax = 0\n                    ball.vx = 12\n                if bx >= 308:\n                    bx = 308\n                    ball.ax = 1540\n                    ball.vx = 0 - 12\n                if by <= 0:\n                    by = 0\n                    ball.ay = 0\n                    ball.vy = 8\n\n                ball_box Box = {\n                    x: bx,\n                    y: by,\n                    w: 12,\n                    h: 12\n                }\n                pad_box Box = {\n                    x: pad.x,\n                    y: 186,\n                    w: 60,\n                    h: 10\n                }\n\n                // paddle bounce\n                if ball.vy > 0:\n                    touching bool = hit(ball_box, pad_box)\n                    if touching:\n                        io::out(\"hit\\n\")\n                        ball.vy = 0 - 8\n                        by = 174\n                        ball.ay = 870\n                        ball_box.y = 174\n\n                // miss: reset ball\n                if by >= 200:\n                    io::out(\"miss\\n\")\n                    reset(&ball)\n\n                // draw\n                fill(&p, { x: 0, y: 0, w: 320, h: 200 }, bg)\n                fill(&p, pad_box, pad_c)\n                fill(&p, ball_box, ball_c)\n                w.draw(&p)\n                w.present()\n            io::out(\"closed\\n\")\n",
+    "code": "use \"@/core\"\nuse \"@/graphics\"\nuse \"./shapes\"\nuse \"./draw\"\nuse \"./play\"\n\nfn main():\n    w Window = match Window::open(\"catch\", 320, 200):\n               case fail(why):\n                   io::fatal(why)\n                   return\n               case ok(got): got\n    p Array<Color>\n    p.resize(64000)\n\n    pad Pad = {\n        x: 130,\n        dx: 0\n    }\n    ball Ball\n    reset(&ball)\n\n    e Event\n    bg Color = Color::new(18, 22, 30, 255)\n    pad_c Color = Color::new(70, 200, 110, 255)\n    ball_c Color = Color::new(240, 176, 64, 255)\n    io::out(\"catch\\n\")\n    io::out(\"LEFT RIGHT move, ESC closes\\n\")\n\n    while w.is_open():\n        while w.poll(&e):\n            steer(e, &pad, &w)\n\n        pad.x += pad.dx\n        if pad.x < 0:\n            pad.x = 0\n        if pad.x > 260:\n            pad.x = 260\n\n        ball.ax += ball.vx\n        ball.ay += ball.vy\n        bx i32 = ball.ax / 5\n        by i32 = ball.ay / 5\n\n        if bx <= 0:\n            bx = 0\n            ball.ax = 0\n            ball.vx = 12\n        if bx >= 308:\n            bx = 308\n            ball.ax = 1540\n            ball.vx = 0 - 12\n        if by <= 0:\n            by = 0\n            ball.ay = 0\n            ball.vy = 8\n\n        ball_box Box = {\n            x: bx,\n            y: by,\n            w: 12,\n            h: 12\n        }\n        pad_box Box = {\n            x: pad.x,\n            y: 186,\n            w: 60,\n            h: 10\n        }\n\n        if ball.vy > 0:\n            touching bool = hit(ball_box, pad_box)\n            if touching:\n                io::out(\"hit\\n\")\n                ball.vy = 0 - 8\n                by = 174\n                ball.ay = 870\n                ball_box.y = 174\n\n        if by >= 200:\n            io::out(\"miss\\n\")\n            reset(&ball)\n\n        fill(&p, { x: 0, y: 0, w: 320, h: 200 }, bg)\n        fill(&p, pad_box, pad_c)\n        fill(&p, ball_box, ball_c)\n        w.draw(&p)\n        w.present()\n    io::out(\"closed\\n\")\n",
     "output": "",
     "label": "graphics.ura",
     "lang": "ura",
@@ -1094,7 +1096,7 @@ export const PAGES = [
     "files": [
       {
         "file": "graphics.ura",
-        "code": "use \"@/core\"\nuse \"@/graphics\"\nuse \"./shapes\"\nuse \"./draw\"\nuse \"./play\"\n\nfn main():\n    match Window::create(\"catch\", 320, 200):\n        case fail(why):\n            io::err($\"{why}\\n\")\n        case ok(w):\n            p Array<Color>\n            p.resize(64000)\n\n            pad Pad = {\n                x: 130,\n                dx: 0\n            }\n            ball Ball\n            reset(&ball)\n\n            e Event\n            bg Color = Color::create(18, 22, 30, 255)\n            pad_c Color = Color::create(70, 200, 110, 255)\n            ball_c Color = Color::create(240, 176, 64, 255)\n            io::out(\"catch\\n\")\n            io::out(\"LEFT RIGHT move, ESC closes\\n\")\n\n            while w.is_open():\n                // input\n                while w.poll(&e):\n                    steer(e, &pad, &w)\n\n                // paddle stays in view\n                pad.x += pad.dx\n                if pad.x < 0:\n                    pad.x = 0\n                if pad.x > 260:\n                    pad.x = 260\n\n                // ball step\n                ball.ax += ball.vx\n                ball.ay += ball.vy\n                bx i32 = ball.ax / 5\n                by i32 = ball.ay / 5\n\n                // walls\n                if bx <= 0:\n                    bx = 0\n                    ball.ax = 0\n                    ball.vx = 12\n                if bx >= 308:\n                    bx = 308\n                    ball.ax = 1540\n                    ball.vx = 0 - 12\n                if by <= 0:\n                    by = 0\n                    ball.ay = 0\n                    ball.vy = 8\n\n                ball_box Box = {\n                    x: bx,\n                    y: by,\n                    w: 12,\n                    h: 12\n                }\n                pad_box Box = {\n                    x: pad.x,\n                    y: 186,\n                    w: 60,\n                    h: 10\n                }\n\n                // paddle bounce\n                if ball.vy > 0:\n                    touching bool = hit(ball_box, pad_box)\n                    if touching:\n                        io::out(\"hit\\n\")\n                        ball.vy = 0 - 8\n                        by = 174\n                        ball.ay = 870\n                        ball_box.y = 174\n\n                // miss: reset ball\n                if by >= 200:\n                    io::out(\"miss\\n\")\n                    reset(&ball)\n\n                // draw\n                fill(&p, { x: 0, y: 0, w: 320, h: 200 }, bg)\n                fill(&p, pad_box, pad_c)\n                fill(&p, ball_box, ball_c)\n                w.draw(&p)\n                w.present()\n            io::out(\"closed\\n\")\n"
+        "code": "use \"@/core\"\nuse \"@/graphics\"\nuse \"./shapes\"\nuse \"./draw\"\nuse \"./play\"\n\nfn main():\n    w Window = match Window::open(\"catch\", 320, 200):\n               case fail(why):\n                   io::fatal(why)\n                   return\n               case ok(got): got\n    p Array<Color>\n    p.resize(64000)\n\n    pad Pad = {\n        x: 130,\n        dx: 0\n    }\n    ball Ball\n    reset(&ball)\n\n    e Event\n    bg Color = Color::new(18, 22, 30, 255)\n    pad_c Color = Color::new(70, 200, 110, 255)\n    ball_c Color = Color::new(240, 176, 64, 255)\n    io::out(\"catch\\n\")\n    io::out(\"LEFT RIGHT move, ESC closes\\n\")\n\n    while w.is_open():\n        while w.poll(&e):\n            steer(e, &pad, &w)\n\n        pad.x += pad.dx\n        if pad.x < 0:\n            pad.x = 0\n        if pad.x > 260:\n            pad.x = 260\n\n        ball.ax += ball.vx\n        ball.ay += ball.vy\n        bx i32 = ball.ax / 5\n        by i32 = ball.ay / 5\n\n        if bx <= 0:\n            bx = 0\n            ball.ax = 0\n            ball.vx = 12\n        if bx >= 308:\n            bx = 308\n            ball.ax = 1540\n            ball.vx = 0 - 12\n        if by <= 0:\n            by = 0\n            ball.ay = 0\n            ball.vy = 8\n\n        ball_box Box = {\n            x: bx,\n            y: by,\n            w: 12,\n            h: 12\n        }\n        pad_box Box = {\n            x: pad.x,\n            y: 186,\n            w: 60,\n            h: 10\n        }\n\n        if ball.vy > 0:\n            touching bool = hit(ball_box, pad_box)\n            if touching:\n                io::out(\"hit\\n\")\n                ball.vy = 0 - 8\n                by = 174\n                ball.ay = 870\n                ball_box.y = 174\n\n        if by >= 200:\n            io::out(\"miss\\n\")\n            reset(&ball)\n\n        fill(&p, { x: 0, y: 0, w: 320, h: 200 }, bg)\n        fill(&p, pad_box, pad_c)\n        fill(&p, ball_box, ball_c)\n        w.draw(&p)\n        w.present()\n    io::out(\"closed\\n\")\n"
       },
       {
         "file": "shapes.ura",
@@ -1111,7 +1113,7 @@ export const PAGES = [
     ],
     "github": "https://github.com/uranest/graphics",
     "notes": [
-      "Window::create opens a window. poll reads Event. Color::create builds a pixel color. The sample draws a paddle and a ball.",
+      "Window::open opens a window. poll reads Event. Color::new builds a pixel color. The sample draws a paddle and a ball.",
       "Event.key names every letter A to Z, the digits NUM_0 to NUM_9, the arrows, SPACE ENTER TAB BACKSPACE ESCAPE, and CTRL SHIFT ALT. SDL repeats KEY_DOWN while a key is held: keep your own held table when one press must act once."
     ]
   },
@@ -1120,7 +1122,7 @@ export const PAGES = [
     "kicker": "library",
     "title": "http",
     "text": "ura install http. Http::new() builds a server. A route returns Http::Response.",
-    "code": "use \"@/core\"\nuse \"@/http\"\n\ntype Req = Http::Request\ntype Res = Http::Response\n\napp Http = Http::new()\n\napp.get(\"/\", req &Req) Res:\n    return Res::ok().text(\"hi\")\n\napp.get(\"/health\", req &Req) Res:\n    return Res::ok().json()\n\napp.get(\"/notes/:id\", req &Req) Res:\n    id String = req.param(\"id\")\n    return Res::ok().text(id)\n\nmatch app.listen(8080):\n    case fail(why):\n        io::err(why.chars())\n    case pending():\n        io::err(\"listen pending\\n\")\n",
+    "code": "use \"@/core\"\nuse \"@/http\"\n\ntype Req = Http::Request\ntype Res = Http::Response\n\napp Http = Http::new()\n\napp.get(\"/\", req &Req) Res:\n    return Res::ok().text(\"hi\")\n\napp.get(\"/health\", req &Req) Res:\n    return Res::ok().json()\n\napp.get(\"/notes/:id\", req &Req) Res:\n    id String = req.param(\"id\")\n    return Res::ok().text(id)\n\nmatch app.listen(8080):\n    case fail(why): io::fatal(why)\n    case ok():\n",
     "label": "http.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/http",
@@ -1173,8 +1175,8 @@ export const PAGES = [
     "slug": "library/db",
     "kicker": "library",
     "title": "db",
-    "text": "ura install db. Db::new picks SQLite or Postgres. connect opens it. shutdown closes it.",
-    "code": "use \"@/core\"\nuse \"@/db\"\n\nfn main():\n    db Db = Db::new(Db::Driver::SQLITE)\n    match db.connect(\":memory:\"):\n        case fail(why):\n            io::err(why.chars())\n            return\n        case pending():\n            io::err(\"connect pending\\n\")\n            return\n        case ok():\n            io::out(\"sqlite ready\\n\")\n    db.shutdown()\n",
+    "text": "ura install db. Db::new picks SQLite or Postgres. open starts it. close ends it.",
+    "code": "use \"@/core\"\nuse \"@/db\"\n\nfn main():\n    db Db = Db::new(Db::Driver::SQLITE)\n    match db.open(\":memory:\"):\n        case fail(why): io::fatal(why)\n        case ok():\n    io::out(\"sqlite ready\\n\")\n    db.close()\n",
     "output": "sqlite ready",
     "label": "db.ura",
     "lang": "ura",
@@ -1188,7 +1190,7 @@ export const PAGES = [
     "kicker": "library",
     "title": "sqlite",
     "text": "ura install sqlite. Sqlite::open is the driver. App code should use db.",
-    "code": "use \"@/core\"\nuse \"@/sqlite\"\n\nfn main():\n    match Sqlite::open(\":memory:\"):\n        case fail(why):\n            io::err(why.chars())\n        case pending():\n            io::err(\"sqlite pending\\n\")\n        case ok(db):\n            io::out(\"sqlite open\\n\")\n",
+    "code": "use \"@/core\"\nuse \"@/sqlite\"\n\nfn main():\n    db Sqlite = match Sqlite::open(\":memory:\"):\n                case fail(why):\n                    io::fatal(why)\n                    return\n                case ok(got): got\n    io::out(\"sqlite open\\n\")\n    db.close()\n",
     "output": "sqlite open",
     "label": "sqlite.ura",
     "lang": "ura",
@@ -1216,7 +1218,7 @@ export const PAGES = [
     "kicker": "library",
     "title": "postgres",
     "text": "ura install postgres. Postgres::open is the driver. App code should use db. This machine reports a refused connection on 127.0.0.1:5432.",
-    "code": "use \"@/core\"\nuse \"@/postgres\"\n\nfn main():\n    login Postgres::Login = {\n        host: \"127.0.0.1\",\n        port: 5432,\n        user: \"ura\",\n        password: \"ura\",\n        name: \"ura\"\n    }\n    match Postgres::open(login):\n        case fail(why):\n            io::err(why.chars())\n        case ok(db):\n            io::out(\"postgres open\\n\")\n            db.close()\n",
+    "code": "use \"@/core\"\nuse \"@/postgres\"\n\nfn main():\n    login Postgres::Login = {\n        host: \"127.0.0.1\",\n        port: 5432,\n        user: \"ura\",\n        password: \"ura\",\n        name: \"ura\"\n    }\n    db Postgres = match Postgres::open(login):\n                  case fail(why):\n                      io::fatal(why)\n                      return\n                  case ok(got): got\n    io::out(\"postgres open\\n\")\n    db.close()\n",
     "output": "postgres open 127.0.0.1:5432/ura: connection to server at \"127.0.0.1\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?",
     "label": "postgres.ura",
     "lang": "ura",
@@ -1244,7 +1246,7 @@ export const PAGES = [
     "kicker": "library",
     "title": "clickhouse",
     "text": "ura install clickhouse. Clickhouse::open is the driver. It talks to ClickHouse over HTTP on port 8123. This machine reports a refused connection on 127.0.0.1:8123.",
-    "code": "use \"@/core\"\nuse \"@/clickhouse\"\n\nfn main():\n    login Clickhouse::Login = {\n        host: \"127.0.0.1\",\n        port: 8123,\n        user: \"default\",\n        password: \"\",\n        name: \"default\"\n    }\n    match Clickhouse::open(login):\n        case fail(why):\n            io::err(why.chars())\n        case ok(db):\n            io::out(\"clickhouse open\\n\")\n            db.close()\n",
+    "code": "use \"@/core\"\nuse \"@/clickhouse\"\n\nfn main():\n    login Clickhouse::Login = {\n        host: \"127.0.0.1\",\n        port: 8123,\n        user: \"default\",\n        password: \"\",\n        name: \"default\"\n    }\n    db Clickhouse = match Clickhouse::open(login):\n                    case fail(why):\n                        io::fatal(why)\n                        return\n                    case ok(got): got\n    io::out(\"clickhouse open\\n\")\n    db.close()\n",
     "output": "clickhouse open 127.0.0.1:8123: connect: Connection refused",
     "label": "clickhouse.ura",
     "lang": "ura",
@@ -1271,8 +1273,8 @@ export const PAGES = [
     "slug": "library/orm",
     "kicker": "library",
     "title": "orm",
-    "text": "ura install orm. Table models sit on db. Connect, add a table, migrate, insert, then read the rows.",
-    "code": "use \"@/core\"\nuse \"@/orm\"\n\nfn main():\n    db Orm = Orm::new(Db::Driver::SQLITE)\n    match db.connect(\"orm-docs.db\"):\n        case fail(why):\n            io::err(why.chars())\n            return\n        case ok():\n            io::out(\"orm ready\\n\")\n\n    slot Orm::Table = Orm::Table::named(\"slots\")\n    slot.col(\"id\", Orm::Col::serial().primary())\n    slot.col(\"label\", Orm::Col::text().need())\n    match db.add(&slot):\n        case fail(why):\n            io::err(why.chars())\n            return\n        case ok():\n            io::out(\"table ready\\n\")\n\n    match db.migrate():\n        case fail(why):\n            io::err(why.chars())\n            return\n        case ok():\n            io::out(\"migrated\\n\")\n\n    match slot.insert(\"label\", \"Mon 10:00\"):\n        case fail(why):\n            io::err(why.chars())\n            return\n        case ok():\n            io::out(\"inserted\\n\")\n\n    got Promise<Rows> = slot.all()\n    match got:\n        case fail(why):\n            io::err(why.chars())\n            return\n        case ok(rows):\n            for row in rows:\n                io::out($\"{row[0]} {row[1]}\\n\")\n\n    match db.close():\n        case fail(why):\n            io::err(why.chars())\n        case ok():\n            io::out(\"closed\\n\")\n",
+    "text": "ura install orm. Table models sit on db. Open, add a table, migrate, insert, then read the rows.",
+    "code": "use \"@/core\"\nuse \"@/orm\"\n\nfn main():\n    db Orm = Orm::new(Db::Driver::SQLITE)\n    match db.open(\"orm-docs.db\"):\n        case fail(why): io::fatal(why)\n        case ok():\n    io::out(\"orm ready\\n\")\n\n    slot Orm::Table = Orm::Table::named(\"slots\")\n    slot.col(\"id\", Orm::Col::serial().primary())\n    slot.col(\"label\", Orm::Col::text().need())\n    match db.add(&slot):\n        case fail(why): io::fatal(why)\n        case ok():\n    io::out(\"table ready\\n\")\n\n    match db.migrate():\n        case fail(why): io::fatal(why)\n        case ok():\n    io::out(\"migrated\\n\")\n\n    match slot.insert(\"label\", \"Mon 10:00\"):\n        case fail(why): io::fatal(why)\n        case ok():\n    io::out(\"inserted\\n\")\n\n    rows Rows = match slot.all():\n                case fail(why):\n                    io::fatal(why)\n                    return\n                case ok(got): got\n    for row in rows:\n        io::out($\"{row[0]} {row[1]}\\n\")\n\n    match db.close():\n        case fail(why): io::fatal(why)\n        case ok():\n    io::out(\"closed\\n\")\n",
     "output": "orm ready\ntable ready\nmigrated\ninserted\n1 Mon 10:00\nclosed",
     "label": "orm.ura",
     "lang": "ura",
@@ -1286,7 +1288,7 @@ export const PAGES = [
         "use": "Pick the driver."
       },
       {
-        "name": "connect / migrate",
+        "name": "open / migrate",
         "use": "Open the database, then create tables."
       },
       {
@@ -1338,7 +1340,7 @@ export const PAGES = [
     "kicker": "library",
     "title": "vulkan",
     "text": "ura install vulkan. Vulkan::open returns the first device. name() is the GPU name. Needs the Vulkan library.",
-    "code": "use \"@/core\"\nuse \"@/vulkan\"\n\nfn main():\n    match Vulkan::open():  // first Vulkan device\n        case ok(gpu):\n            io::out($\"{gpu.name()}\\n\")\n        case fail(why):\n            io::err($\"{why}\\n\")\n",
+    "code": "use \"@/core\"\nuse \"@/vulkan\"\n\nfn main():\n    gpu Vulkan = match Vulkan::open():\n                 case fail(why):\n                     io::fatal(why)\n                     return\n                 case ok(got): got\n    io::out($\"{gpu.name()}\\n\")\n",
     "output": "AMD Radeon RX 6500 (RADV NAVI24)",
     "label": "vulkan.ura",
     "lang": "ura",
@@ -1353,7 +1355,7 @@ export const PAGES = [
     "kicker": "library",
     "title": "opencl",
     "text": "ura install opencl. OpenCL::open needs an OpenCL platform. This machine reports: opencl: no platform.",
-    "code": "use \"@/core\"\nuse \"@/opencl\"\n\nfn main():\n    match OpenCL::open():  // needs an OpenCL platform\n        case ok(gpu):\n            io::out($\"{gpu.name()}\\n\")\n        case fail(why):\n            io::err($\"{why}\\n\")\n",
+    "code": "use \"@/core\"\nuse \"@/opencl\"\n\nfn main():\n    gpu OpenCL = match OpenCL::open():\n                 case fail(why):\n                     io::fatal(why)\n                     return\n                 case ok(got): got\n    io::out($\"{gpu.name()}\\n\")\n",
     "output": "opencl: no platform",
     "label": "opencl.ura",
     "lang": "ura",
@@ -1368,7 +1370,7 @@ export const PAGES = [
     "kicker": "library",
     "title": "cuda",
     "text": "ura install cuda. Cuda::open needs the C library libcuda. This machine reports that the Ura package is installed, that libcuda is missing, and the command make -C with the full package path.",
-    "code": "use \"@/core\"\nuse \"@/cuda\"\n\nfn main():\n    match Cuda::open():  // needs the CUDA library\n        case ok(gpu):\n            io::out($\"{gpu.name()}\\n\")\n        case fail(why):\n            io::err($\"{why}\\n\")\n",
+    "code": "use \"@/core\"\nuse \"@/cuda\"\n\nfn main():\n    gpu Cuda = match Cuda::open():\n               case fail(why):\n                   io::fatal(why)\n                   return\n               case ok(got): got\n    io::out($\"{gpu.name()}\\n\")\n",
     "output": "The Ura package cuda is installed.\nThe C library libcuda is missing.\nura install installs Ura packages. make installs the C library.\n\nCopy this command, paste it in the terminal, and press Enter:\nmake -C /home/you/.ura/deps/cuda@0.0.1",
     "label": "cuda.ura",
     "lang": "ura",
@@ -1383,7 +1385,7 @@ export const PAGES = [
     "kicker": "library",
     "title": "gpu",
     "text": "ura install gpu. Gpu::open tries Vulkan, then OpenCL, then CUDA. Here Vulkan answers first.",
-    "code": "use \"@/core\"\nuse \"@/gpu\"\n\nfn main():\n    // tries Vulkan, then OpenCL, then CUDA\n    match Gpu::open():\n        case ok(gpu):\n            io::out($\"{gpu.name()}\\n\")\n        case fail(why):\n            io::err($\"{why}\\n\")\n",
+    "code": "use \"@/core\"\nuse \"@/gpu\"\n\nfn main():\n    // tries Vulkan, then OpenCL, then CUDA\n    gpu Gpu = match Gpu::open():\n              case fail(why):\n                  io::fatal(why)\n                  return\n              case ok(got): got\n    io::out($\"{gpu.name()}\\n\")\n",
     "output": "AMD Radeon RX 6500 (RADV NAVI24)",
     "label": "gpu.ura",
     "lang": "ura",
@@ -1398,7 +1400,7 @@ export const PAGES = [
     "kicker": "library",
     "title": "mongo",
     "text": "ura install mongo. Mongo::open needs MongoDB on 27017. Documents go in and out as JSON. This machine reports a refused connection on 127.0.0.1:27017.",
-    "code": "use \"@/core\"\nuse \"@/mongo\"\n\nfn main():\n    opened Promise<Mongo::Db> = Mongo::Db::open(\"mongodb://127.0.0.1:27017\", \"app\")\n    match opened:\n        case fail(why):\n            io::err(why.chars())\n            return\n        case pending():\n            return\n        case ok(db):\n            io::out(\"mongo ready\\n\")\n            db.close()\n",
+    "code": "use \"@/core\"\nuse \"@/mongo\"\n\nfn main():\n    db Mongo::Db = match Mongo::open(\"mongodb://127.0.0.1:27017\", \"app\"):\n                   case fail(why):\n                       io::fatal(why)\n                       return\n                   case ok(got): got\n    io::out(\"mongo ready\\n\")\n    db.close()\n",
     "output": "No suitable servers found (`serverSelectionTryOnce` set): [connection refused calling hello on '127.0.0.1:27017']",
     "label": "mongo.ura",
     "lang": "ura",
@@ -1425,23 +1427,23 @@ export const PAGES = [
     "slug": "library/ai",
     "kicker": "library",
     "title": "ai",
-    "text": "ura install ai. Ai::ollama talks to Ollama. Ai::llama loads a GGUF file. ask sends one user turn. Here Ollama answers.",
-    "code": "use \"@/core\"\nuse \"@/ai\"\n\nfn main():\n    mind Ai = Ai::ollama(\"127.0.0.1\", 11434, \"qwen2.5:3b\")\n    mind.system = \"Answer in one short sentence.\"\n    asked Promise<String> = mind.ask(\"Say hello.\")\n    match asked:\n        case fail(why):\n            io::err(why.chars())\n            return\n        case pending():\n            return\n        case ok(got):\n            io::out(got.chars())\n            io::out(\"\\n\")\n",
+    "text": "ura install ai. Ai::new picks Ollama or llama. open starts that backend. ask sends one user turn. Here Ollama answers.",
+    "code": "use \"@/core\"\nuse \"@/ai\"\n\nfn main():\n    mind Ai = Ai::new(Ai::Backend::OLLAMA)\n    match mind.open(\"127.0.0.1\", 11434, \"qwen2.5:3b\"):\n        case fail(why): io::fatal(why)\n        case ok():\n    mind.system = \"Answer in one short sentence.\"\n    got String = match mind.ask(\"Say hello.\"):\n                 case fail(why):\n                     io::fatal(why)\n                     return\n                 case ok(text): text\n    io::out(got.chars())\n    io::out(\"\\n\")\n",
     "output": "Hello! How can I assist you today?",
     "label": "ai.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/ai",
     "notes": [
-      "Ai::ollama takes host, port, and model. Ai::llama loads a GGUF path. system sets the system prompt. ask sends one user turn and returns Promise<String>."
+      "Ai::new takes Ai::Backend::OLLAMA or Ai::Backend::LLAMA. Ollama open takes host, port, and model. Llama open takes a GGUF path and returns Promise. system sets the system prompt. ask sends one user turn and returns Promise<String>."
     ],
     "rows": [
       {
-        "name": "Ai::ollama",
-        "use": "Talk to a local Ollama server."
+        "name": "Ai::new",
+        "use": "Pick the Ollama or llama backend."
       },
       {
-        "name": "Ai::llama",
-        "use": "Load a GGUF file through llama."
+        "name": "mind.open",
+        "use": "Start Ollama with host, port, and model, or load a GGUF path."
       },
       {
         "name": "ask / chat",
@@ -1454,7 +1456,7 @@ export const PAGES = [
     "kicker": "library",
     "title": "llama",
     "text": "ura install llama. Llama::open loads a GGUF file. This machine reports: llama: model failed.",
-    "code": "use \"@/core\"\nuse \"@/llama\"\n\nfn main():\n    opened Promise<Llama> = Llama::open(\"model.gguf\")\n    match opened:\n        case fail(why):\n            io::err(why.chars())\n            return\n        case pending():\n            return\n        case ok(mind):\n            io::out(\"llama ready\\n\")\n            mind.close()\n",
+    "code": "use \"@/core\"\nuse \"@/llama\"\n\nfn main():\n    mind Llama = match Llama::open(\"model.gguf\"):\n                 case fail(why):\n                     io::fatal(why)\n                     return\n                 case ok(got): got\n    io::out(\"llama ready\\n\")\n    mind.close()\n",
     "output": "gguf_init_from_file: failed to open GGUF file 'model.gguf' (No such file or directory)\nllama_model_load: error loading model: llama_model_loader: failed to load model from model.gguf\nllama_model_load_from_file_impl: failed to load model\nllama: model failed",
     "label": "llama.ura",
     "lang": "ura",
@@ -1779,7 +1781,7 @@ export const PROGRAMS = [
     "files": [
       {
         "file": "db.ura",
-        "code": "use \"@/core\"\nuse \"@/db\"\nuse \"./books\"\n\nfn main():\n    db Db = Db::new(Db::Driver::SQLITE)\n\n    match db.connect(\":memory:\"):\n        case fail(e):\n            io::err(e.chars())\n        case pending():\n            io::err(\"pending\\n\")\n\n    run(db, {\n        cmd: \"create\",\n        table: \"books\",\n        body: \"id integer primary key, title text, copies integer\"\n    })\n\n    titles Array<i8[]> = [\n        \"Dune\",\n        \"Neuromancer\",\n        \"The Left Hand of Darkness\",\n        \"Snow Crash\",\n        \"Hyperion\",\n        \"Foundation\",\n        \"Kindred\",\n        \"Blindsight\"\n    ]\n    copies Array<i32> = [3, 1, 2, 5, 2, 4, 1, 3]\n\n    for i in Range::new(0, titles.size()):\n        add(db, titles[i], copies[i])\n\n    show(\"catalog\", list(db, \"\", \"id\"))\n\n    patch(db, \"copies = copies + 2\", \"title = 'Dune'\")\n    patch(db, \"copies = 0\", \"title = 'Kindred'\")\n\n    run(db, {\n        cmd: \"delete\",\n        table: \"books\",\n        where: \"copies = 0\"\n    })\n\n    add(db, \"Ancillary Justice\", 2)\n    add(db, \"The Dispossessed\", 6)\n\n    show(\"after stock edits\", list(db, \"\", \"title\"))\n    show(\"low stock\", list(db, \"copies < 3\", \"copies\"))\n\n    db.shutdown()\n"
+        "code": "use \"@/core\"\nuse \"@/db\"\nuse \"./books\"\n\nfn main():\n    db Db = Db::new(Db::Driver::SQLITE)\n\n    match db.open(\":memory:\"):\n        case fail(e):\n            io::err(e.chars())\n        case pending():\n            io::err(\"pending\\n\")\n\n    run(db, {\n        cmd: \"create\",\n        table: \"books\",\n        body: \"id integer primary key, title text, copies integer\"\n    })\n\n    titles Array<i8[]> = [\n        \"Dune\",\n        \"Neuromancer\",\n        \"The Left Hand of Darkness\",\n        \"Snow Crash\",\n        \"Hyperion\",\n        \"Foundation\",\n        \"Kindred\",\n        \"Blindsight\"\n    ]\n    copies Array<i32> = [3, 1, 2, 5, 2, 4, 1, 3]\n\n    for i in Range::new(0, titles.size()):\n        add(db, titles[i], copies[i])\n\n    show(\"catalog\", list(db, \"\", \"id\"))\n\n    patch(db, \"copies = copies + 2\", \"title = 'Dune'\")\n    patch(db, \"copies = 0\", \"title = 'Kindred'\")\n\n    run(db, {\n        cmd: \"delete\",\n        table: \"books\",\n        where: \"copies = 0\"\n    })\n\n    add(db, \"Ancillary Justice\", 2)\n    add(db, \"The Dispossessed\", 6)\n\n    show(\"after stock edits\", list(db, \"\", \"title\"))\n    show(\"low stock\", list(db, \"copies < 3\", \"copies\"))\n\n    db.close()\n"
       },
       {
         "file": "books.ura",
@@ -1793,7 +1795,7 @@ export const PROGRAMS = [
     "files": [
       {
         "file": "http.ura",
-        "code": "use \"@/core\"\nuse \"@/db\"\nuse \"@/http\"\nuse \"./api\"\nuse \"./notes\"\nuse \"./write\"\n\n// no fn main: top-level code is the program, like Python.\n// ura adds main for you.\n\ntype Req = Http::Request\ntype Res = Http::Response\n\napi.db = Db::new(Db::Driver::SQLITE)\n\nmatch api.db.connect(\":memory:\"):\n    case fail(e):\n        io::err(e.chars())\n    case pending():\n\nquery({\n    cmd: \"create\",\n    table: \"notes\",\n    body: \"id integer primary key, title text, tag text\"\n})\n\napi.docs.get(\"/\", req &Req) Res:\n    return Res::ok().html(\"<h1>notes api</h1>\")\napi.docs.get(\"/docs\", req &Req) Res:\n    text String = \"GET /notes\\n\"\n                  \"POST /notes\\n\"\n                  \"PUT /notes\\n\"\n                  \"DELETE /notes\"\n    return Res::ok().text(text)\napi.app.mount(api.docs)\n\napi.app.get(\"/health\", health)\napi.app.get(\"/notes\", list)\napi.app.post(\"/notes\", add)\napi.app.put(\"/notes\", edit)\napi.app.delete(\"/notes\", drop)\n\ncalls Array<Call> = [\n    [\"GET\", \"/\", \"\"],\n    [\"GET\", \"/docs\", \"\"],\n    [\"GET\", \"/health\", \"\"],\n    [\"POST\", \"/notes\", \"Dune|sf\"],\n    [\"POST\", \"/notes\", \"Neuromancer|sf\"],\n    [\"POST\", \"/notes\", \"Kindred|lit\"],\n    [\"POST\", \"/notes\", \"Snow Crash|sf\"],\n    [\"POST\", \"/notes\", \"The Dispossessed|sf\"],\n    [\"GET\", \"/notes\", \"\"],\n    [\"PUT\", \"/notes\", \"Dune|classic\"],\n    [\"DELETE\", \"/notes\", \"Kindred\"],\n    [\"GET\", \"/notes\", \"\"],\n    [\"GET\", \"/missing\", \"\"],\n    [\"POST\", \"/health\", \"\"]\n]\n\nfor call in calls:\n    api.hit(call[0], call[1], call[2])\n\napi.db.shutdown()\n\n// live: api.app.listen(8080)\n"
+        "code": "use \"@/core\"\nuse \"@/db\"\nuse \"@/http\"\nuse \"./api\"\nuse \"./notes\"\nuse \"./write\"\n\n// no fn main: top-level code is the program, like Python.\n// ura adds main for you.\n\ntype Req = Http::Request\ntype Res = Http::Response\n\napi.db = Db::new(Db::Driver::SQLITE)\n\nmatch api.db.open(\":memory:\"):\n    case fail(e):\n        io::err(e.chars())\n    case pending():\n\nquery({\n    cmd: \"create\",\n    table: \"notes\",\n    body: \"id integer primary key, title text, tag text\"\n})\n\napi.docs.get(\"/\", req &Req) Res:\n    return Res::ok().html(\"<h1>notes api</h1>\")\napi.docs.get(\"/docs\", req &Req) Res:\n    text String = \"GET /notes\\n\"\n                  \"POST /notes\\n\"\n                  \"PUT /notes\\n\"\n                  \"DELETE /notes\"\n    return Res::ok().text(text)\napi.app.mount(api.docs)\n\napi.app.get(\"/health\", health)\napi.app.get(\"/notes\", list)\napi.app.post(\"/notes\", add)\napi.app.put(\"/notes\", edit)\napi.app.delete(\"/notes\", drop)\n\ncalls Array<Call> = [\n    [\"GET\", \"/\", \"\"],\n    [\"GET\", \"/docs\", \"\"],\n    [\"GET\", \"/health\", \"\"],\n    [\"POST\", \"/notes\", \"Dune|sf\"],\n    [\"POST\", \"/notes\", \"Neuromancer|sf\"],\n    [\"POST\", \"/notes\", \"Kindred|lit\"],\n    [\"POST\", \"/notes\", \"Snow Crash|sf\"],\n    [\"POST\", \"/notes\", \"The Dispossessed|sf\"],\n    [\"GET\", \"/notes\", \"\"],\n    [\"PUT\", \"/notes\", \"Dune|classic\"],\n    [\"DELETE\", \"/notes\", \"Kindred\"],\n    [\"GET\", \"/notes\", \"\"],\n    [\"GET\", \"/missing\", \"\"],\n    [\"POST\", \"/health\", \"\"]\n]\n\nfor call in calls:\n    api.hit(call[0], call[1], call[2])\n\napi.db.close()\n\n// live: api.app.listen(8080)\n"
       },
       {
         "file": "api.ura",

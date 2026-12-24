@@ -3,48 +3,38 @@ use "@/orm"
 
 fn main():
     db Orm = Orm::new(Db::Driver::SQLITE)
-    match db.connect("orm-docs.db"):
-        case fail(why):
-            io::err(why.chars())
-            return
+    match db.open("orm-docs.db"):
+        case fail(why): io::fatal(why)
         case ok():
-            io::out("orm ready\n")
+    io::out("orm ready\n")
 
     slot Orm::Table = Orm::Table::named("slots")
     slot.col("id", Orm::Col::serial().primary())
     slot.col("label", Orm::Col::text().need())
     match db.add(&slot):
-        case fail(why):
-            io::err(why.chars())
-            return
+        case fail(why): io::fatal(why)
         case ok():
-            io::out("table ready\n")
+    io::out("table ready\n")
 
     match db.migrate():
-        case fail(why):
-            io::err(why.chars())
-            return
+        case fail(why): io::fatal(why)
         case ok():
-            io::out("migrated\n")
+    io::out("migrated\n")
 
     match slot.insert("label", "Mon 10:00"):
-        case fail(why):
-            io::err(why.chars())
-            return
+        case fail(why): io::fatal(why)
         case ok():
-            io::out("inserted\n")
+    io::out("inserted\n")
 
-    got Promise<Rows> = slot.all()
-    match got:
-        case fail(why):
-            io::err(why.chars())
-            return
-        case ok(rows):
-            for row in rows:
-                io::out($"{row[0]} {row[1]}\n")
+    rows Rows = match slot.all():
+                case fail(why):
+                    io::fatal(why)
+                    return
+                case ok(got): got
+    for row in rows:
+        io::out($"{row[0]} {row[1]}\n")
 
     match db.close():
-        case fail(why):
-            io::err(why.chars())
+        case fail(why): io::fatal(why)
         case ok():
-            io::out("closed\n")
+    io::out("closed\n")

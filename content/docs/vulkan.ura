@@ -2,8 +2,9 @@ use "@/core"
 use "@/vulkan"
 
 fn main():
-    match Vulkan::open():  // first Vulkan device
-        case ok(gpu):
-            io::out($"{gpu.name()}\n")
-        case fail(why):
-            io::err($"{why}\n")
+    gpu Vulkan = match Vulkan::open():
+                 case fail(why):
+                     io::fatal(why)
+                     return
+                 case ok(got): got
+    io::out($"{gpu.name()}\n")

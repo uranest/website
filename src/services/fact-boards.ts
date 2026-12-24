@@ -530,7 +530,7 @@ export const BOARDS: Record<string, Board> = {
   ], ["mkdir", "exists", "remove"]),
 
   "library/graphics": one("window", "SDL2", [
-    { k: "Window::create", v: "open" },
+    { k: "Window::open", v: "open" },
     { k: "poll", v: "Event" },
     { k: "LEFT RIGHT", v: "paddle" },
   ]),
@@ -608,8 +608,8 @@ export const BOARDS: Record<string, Board> = {
   ]),
 
   "library/ai": one("ai", "ask", [
-    { k: "Ai::ollama", v: "server" },
-    { k: "Ai::llama", v: "GGUF" },
+    { k: "Ai::new", v: "backend" },
+    { k: "open", v: "start" },
     { k: "ask", v: "turn" },
   ]),
 

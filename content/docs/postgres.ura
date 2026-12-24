@@ -9,9 +9,10 @@ fn main():
         password: "ura",
         name: "ura"
     }
-    match Postgres::open(login):
-        case fail(why):
-            io::err(why.chars())
-        case ok(db):
-            io::out("postgres open\n")
-            db.close()
+    db Postgres = match Postgres::open(login):
+                  case fail(why):
+                      io::fatal(why)
+                      return
+                  case ok(got): got
+    io::out("postgres open\n")
+    db.close()

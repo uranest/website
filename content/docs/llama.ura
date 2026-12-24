@@ -2,13 +2,10 @@ use "@/core"
 use "@/llama"
 
 fn main():
-    opened Promise<Llama> = Llama::open("model.gguf")
-    match opened:
-        case fail(why):
-            io::err(why.chars())
-            return
-        case pending():
-            return
-        case ok(mind):
-            io::out("llama ready\n")
-            mind.close()
+    mind Llama = match Llama::open("model.gguf"):
+                 case fail(why):
+                     io::fatal(why)
+                     return
+                 case ok(got): got
+    io::out("llama ready\n")
+    mind.close()

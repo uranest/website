@@ -3,8 +3,9 @@ use "@/gpu"
 
 fn main():
     // tries Vulkan, then OpenCL, then CUDA
-    match Gpu::open():
-        case ok(gpu):
-            io::out($"{gpu.name()}\n")
-        case fail(why):
-            io::err($"{why}\n")
+    gpu Gpu = match Gpu::open():
+              case fail(why):
+                  io::fatal(why)
+                  return
+              case ok(got): got
+    io::out($"{gpu.name()}\n")

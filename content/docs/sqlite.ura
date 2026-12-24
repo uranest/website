@@ -2,10 +2,10 @@ use "@/core"
 use "@/sqlite"
 
 fn main():
-    match Sqlite::open(":memory:"):
-        case fail(why):
-            io::err(why.chars())
-        case pending():
-            io::err("sqlite pending\n")
-        case ok(db):
-            io::out("sqlite open\n")
+    db Sqlite = match Sqlite::open(":memory:"):
+                case fail(why):
+                    io::fatal(why)
+                    return
+                case ok(got): got
+    io::out("sqlite open\n")
+    db.close()

@@ -159,7 +159,7 @@ export const LIB_BENCHES: Record<string, LibBench> = {
   "library/db": {
     title: "db",
     parts: [
-      ura("connect", "connect", `use "@/core"\nuse "@/db"\n\nfn main():\n    db Db = Db::new(Db::Driver::SQLITE)\n    match db.connect(":memory:"):\n        case fail(why):\n            io::err(why.chars())\n            return\n        case pending():\n            io::err("connect pending\\n")\n            return\n        case ok():\n            io::out("sqlite ready\\n")\n    db.shutdown()\n`, "sqlite ready"),
+      ura("open", "open", `use "@/core"\nuse "@/db"\n\nfn main():\n    db Db = Db::new(Db::Driver::SQLITE)\n    match db.open(":memory:"):\n        case fail(why): io::fatal(why)\n        case ok():\n    io::out("sqlite ready\\n")\n    db.close()\n`, "sqlite ready"),
     ],
   },
 
@@ -187,8 +187,8 @@ export const LIB_BENCHES: Record<string, LibBench> = {
   "library/orm": {
     title: "orm",
     parts: [
-      ura("connect", "connect", `use "@/core"\nuse "@/orm"\n\nfn main():\n    db Orm = Orm::new(Db::Driver::SQLITE)\n    match db.connect("orm-docs.db"):\n        case fail(why):\n            io::err(why.chars())\n            return\n        case ok():\n            io::out("orm ready\\n")\n    match db.close():\n        case fail(why):\n            io::err(why.chars())\n        case ok():\n            io::out("closed\\n")\n`, "orm ready\nclosed"),
-      ura("insert", "insert", `use "@/core"\nuse "@/orm"\n\nfn main():\n    db Orm = Orm::new(Db::Driver::SQLITE)\n    match db.connect("orm-docs.db"):\n        case fail(why):\n            io::err(why.chars())\n            return\n        case ok():\n            io::out("orm ready\\n")\n\n    slot Orm::Table = Orm::Table::named("slots")\n    slot.col("id", Orm::Col::serial().primary())\n    slot.col("label", Orm::Col::text().need())\n    match db.add(&slot):\n        case fail(why):\n            io::err(why.chars())\n            return\n        case ok():\n            io::out("table ready\\n")\n\n    match db.migrate():\n        case fail(why):\n            io::err(why.chars())\n            return\n        case ok():\n            io::out("migrated\\n")\n\n    match slot.insert("label", "Mon 10:00"):\n        case fail(why):\n            io::err(why.chars())\n            return\n        case ok():\n            io::out("inserted\\n")\n\n    got Promise<Rows> = slot.all()\n    match got:\n        case fail(why):\n            io::err(why.chars())\n            return\n        case ok(rows):\n            for row in rows:\n                io::out($"{row[0]} {row[1]}\\n")\n\n    match db.close():\n        case fail(why):\n            io::err(why.chars())\n        case ok():\n            io::out("closed\\n")\n`, "orm ready\ntable ready\nmigrated\ninserted\n1 Mon 10:00\nclosed"),
+      ura("open", "open", `use "@/core"\nuse "@/orm"\n\nfn main():\n    db Orm = Orm::new(Db::Driver::SQLITE)\n    match db.open("orm-docs.db"):\n        case fail(why): io::fatal(why)\n        case ok():\n    io::out("orm ready\\n")\n    match db.close():\n        case fail(why): io::fatal(why)\n        case ok():\n    io::out("closed\\n")\n`, "orm ready\nclosed"),
+      ura("insert", "insert", `use "@/core"\nuse "@/orm"\n\nfn main():\n    db Orm = Orm::new(Db::Driver::SQLITE)\n    match db.open("orm-docs.db"):\n        case fail(why): io::fatal(why)\n        case ok():\n    io::out("orm ready\\n")\n\n    slot Orm::Table = Orm::Table::named("slots")\n    slot.col("id", Orm::Col::serial().primary())\n    slot.col("label", Orm::Col::text().need())\n    match db.add(&slot):\n        case fail(why):\n            io::err(why.chars())\n            return\n        case ok():\n            io::out("table ready\\n")\n\n    match db.migrate():\n        case fail(why):\n            io::err(why.chars())\n            return\n        case ok():\n            io::out("migrated\\n")\n\n    match slot.insert("label", "Mon 10:00"):\n        case fail(why):\n            io::err(why.chars())\n            return\n        case ok():\n            io::out("inserted\\n")\n\n    got Promise<Rows> = slot.all()\n    match got:\n        case fail(why):\n            io::err(why.chars())\n            return\n        case ok(rows):\n            for row in rows:\n                io::out($"{row[0]} {row[1]}\\n")\n\n    match db.close():\n        case fail(why):\n            io::err(why.chars())\n        case ok():\n            io::out("closed\\n")\n`, "orm ready\ntable ready\nmigrated\ninserted\n1 Mon 10:00\nclosed"),
     ],
   },
 
@@ -238,14 +238,14 @@ export const LIB_BENCHES: Record<string, LibBench> = {
   "library/mongo": {
     title: "mongo",
     parts: [
-      ura("open", "open", `use "@/core"\nuse "@/mongo"\n\nfn main():\n    opened Promise<Mongo::Db> = Mongo::Db::open("mongodb://127.0.0.1:27017", "app")\n    match opened:\n        case fail(why):\n            io::err(why.chars())\n            return\n        case pending():\n            return\n        case ok(db):\n            io::out("mongo ready\\n")\n            db.close()\n`, "No suitable servers found (`serverSelectionTryOnce` set): [connection refused calling hello on '127.0.0.1:27017']"),
+      ura("open", "open", `use "@/core"\nuse "@/mongo"\n\nfn main():\n    db Mongo::Db = match Mongo::open("mongodb://127.0.0.1:27017", "app"):\n                   case fail(why):\n                       io::fatal(why)\n                       return\n                   case ok(got): got\n    io::out("mongo ready\\n")\n    db.close()\n`, "No suitable servers found (`serverSelectionTryOnce` set): [connection refused calling hello on '127.0.0.1:27017']"),
     ],
   },
 
   "library/ai": {
     title: "ai",
     parts: [
-      ura("ollama", "ollama", `use "@/core"\nuse "@/ai"\n\nfn main():\n    mind Ai = Ai::ollama("127.0.0.1", 11434, "qwen2.5:3b")\n    mind.system = "Answer in one short sentence."\n    asked Promise<String> = mind.ask("Say hello.")\n    match asked:\n        case fail(why):\n            io::err(why.chars())\n            return\n        case pending():\n            return\n        case ok(got):\n            io::out(got.chars())\n            io::out("\\n")\n`, "Hello! How can I assist you today?"),
+      ura("ollama", "ollama", `use "@/core"\nuse "@/ai"\n\nfn main():\n    mind Ai = Ai::new(Ai::Backend::OLLAMA)\n    match mind.open("127.0.0.1", 11434, "qwen2.5:3b"):\n        case fail(why): io::fatal(why)\n        case ok():\n    mind.system = "Answer in one short sentence."\n    asked Promise<String> = mind.ask("Say hello.")\n    match asked:\n        case fail(why): io::fatal(why)\n        case ok(got):\n            io::out(got.chars())\n            io::out("\\n")\n`, "Hello! How can I assist you today?"),
     ],
   },
 

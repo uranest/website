@@ -5,91 +5,85 @@ use "./draw"
 use "./play"
 
 fn main():
-    match Window::create("catch", 320, 200):
-        case fail(why):
-            io::err($"{why}\n")
-        case ok(w):
-            p Array<Color>
-            p.resize(64000)
+    w Window = match Window::open("catch", 320, 200):
+               case fail(why):
+                   io::fatal(why)
+                   return
+               case ok(got): got
+    p Array<Color>
+    p.resize(64000)
 
-            pad Pad = {
-                x: 130,
-                dx: 0
-            }
-            ball Ball
+    pad Pad = {
+        x: 130,
+        dx: 0
+    }
+    ball Ball
+    reset(&ball)
+
+    e Event
+    bg Color = Color::new(18, 22, 30, 255)
+    pad_c Color = Color::new(70, 200, 110, 255)
+    ball_c Color = Color::new(240, 176, 64, 255)
+    io::out("catch\n")
+    io::out("LEFT RIGHT move, ESC closes\n")
+
+    while w.is_open():
+        while w.poll(&e):
+            steer(e, &pad, &w)
+
+        pad.x += pad.dx
+        if pad.x < 0:
+            pad.x = 0
+        if pad.x > 260:
+            pad.x = 260
+
+        ball.ax += ball.vx
+        ball.ay += ball.vy
+        bx i32 = ball.ax / 5
+        by i32 = ball.ay / 5
+
+        if bx <= 0:
+            bx = 0
+            ball.ax = 0
+            ball.vx = 12
+        if bx >= 308:
+            bx = 308
+            ball.ax = 1540
+            ball.vx = 0 - 12
+        if by <= 0:
+            by = 0
+            ball.ay = 0
+            ball.vy = 8
+
+        ball_box Box = {
+            x: bx,
+            y: by,
+            w: 12,
+            h: 12
+        }
+        pad_box Box = {
+            x: pad.x,
+            y: 186,
+            w: 60,
+            h: 10
+        }
+
+        if ball.vy > 0:
+            touching bool = hit(ball_box, pad_box)
+            if touching:
+                io::out("hit\n")
+                ball.vy = 0 - 8
+                by = 174
+                ball.ay = 870
+                ball_box.y = 174
+
+        if by >= 200:
+            io::out("miss\n")
             reset(&ball)
 
-            e Event
-            bg Color = Color::create(18, 22, 30, 255)
-            pad_c Color = Color::create(70, 200, 110, 255)
-            ball_c Color = Color::create(240, 176, 64, 255)
-            io::out("catch\n")
-            io::out("LEFT RIGHT move, ESC closes\n")
-
-            while w.is_open():
-                // input
-                while w.poll(&e):
-                    steer(e, &pad, &w)
-
-                // paddle stays in view
-                pad.x += pad.dx
-                if pad.x < 0:
-                    pad.x = 0
-                if pad.x > 260:
-                    pad.x = 260
-
-                // ball step
-                ball.ax += ball.vx
-                ball.ay += ball.vy
-                bx i32 = ball.ax / 5
-                by i32 = ball.ay / 5
-
-                // walls
-                if bx <= 0:
-                    bx = 0
-                    ball.ax = 0
-                    ball.vx = 12
-                if bx >= 308:
-                    bx = 308
-                    ball.ax = 1540
-                    ball.vx = 0 - 12
-                if by <= 0:
-                    by = 0
-                    ball.ay = 0
-                    ball.vy = 8
-
-                ball_box Box = {
-                    x: bx,
-                    y: by,
-                    w: 12,
-                    h: 12
-                }
-                pad_box Box = {
-                    x: pad.x,
-                    y: 186,
-                    w: 60,
-                    h: 10
-                }
-
-                // paddle bounce
-                if ball.vy > 0:
-                    touching bool = hit(ball_box, pad_box)
-                    if touching:
-                        io::out("hit\n")
-                        ball.vy = 0 - 8
-                        by = 174
-                        ball.ay = 870
-                        ball_box.y = 174
-
-                // miss: reset ball
-                if by >= 200:
-                    io::out("miss\n")
-                    reset(&ball)
-
-                // draw
-                fill(&p, { x: 0, y: 0, w: 320, h: 200 }, bg)
-                fill(&p, pad_box, pad_c)
-                fill(&p, ball_box, ball_c)
-                w.draw(&p)
-                w.present()
-            io::out("closed\n")
+        fill(&p, { x: 0, y: 0, w: 320, h: 200 }, bg)
+        fill(&p, pad_box, pad_c)
+        fill(&p, ball_box, ball_c)
+        w.draw(&p)
+        w.present()
+    io::out("closed\n")

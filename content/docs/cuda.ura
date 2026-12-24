@@ -2,8 +2,9 @@ use "@/core"
 use "@/cuda"
 
 fn main():
-    match Cuda::open():  // needs the CUDA library
-        case ok(gpu):
-            io::out($"{gpu.name()}\n")
-        case fail(why):
-            io::err($"{why}\n")
+    gpu Cuda = match Cuda::open():
+               case fail(why):
+                   io::fatal(why)
+                   return
+               case ok(got): got
+    io::out($"{gpu.name()}\n")
