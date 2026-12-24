@@ -16,6 +16,8 @@ function NavIcon(props) {
 
 function railNow() {
   if (typeof document === "undefined") return "hero";
+  const marked = document.querySelector(".home-page.is-current");
+  if (marked && marked.id) return marked.id;
   let current = "hero";
   for (const id of RAIL) {
     const el = document.getElementById(id);
@@ -58,7 +60,7 @@ export default function Shell(props, children) {
     <a
       href={"#" + id}
       className={here() === id
-        ? "relative rounded-md px-2.5 py-1.5 text-accent-hi no-underline"
+        ? "is-here relative rounded-md px-2.5 py-1.5 text-accent-hi no-underline"
         : "relative rounded-md px-2.5 py-1.5 text-muted no-underline hover:text-ink"}
       onclick={() => setHere(id)}
     >

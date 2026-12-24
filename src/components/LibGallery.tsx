@@ -293,7 +293,7 @@ export default function LibGallery(props: { gallery?: string }) {
             <div
               role="button"
               tabindex="0"
-              className="pane lib-card transition duration-200 ease-workshop hover:-translate-y-0.5 motion-reduce:hover:translate-y-0"
+              className="pane lib-card"
               style={{ "--i": String(i) }}
               onclick={() => {
                 setCopied("");

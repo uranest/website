@@ -20,6 +20,9 @@ declare global {
     __uraFeatPick?: (id: string) => void;
     __uraFeatNow?: () => string;
     __uraFeatKeys?: boolean;
+    __uraHomeLeave?: number;
+    __uraHomeWalkOff?: (() => void) | null;
+    __uraHomeWalkRoot?: Element | null;
   }
 
   var __URA_SSR__: boolean | undefined;
