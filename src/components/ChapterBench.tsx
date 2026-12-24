@@ -1,6 +1,5 @@
 import Ura, { State } from "ura";
 import CodePane from "@/components/CodePane.js";
-import FactStage from "@/components/FactStage.js";
 import { PAGES } from "@/services/site-data.js";
 
 function placePill() {
@@ -56,7 +55,6 @@ export default function ChapterBench(props) {
         </ura-loop>
       </div>
       <div className="chapter-body" key={slug}>
-        <FactStage slug={slug} />
         {sample(page)}
       </div>
       <exec call={() => placePill()} />

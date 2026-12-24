@@ -77,11 +77,13 @@
   <url><loc>http://127.0.0.1:4321/docs/library/graphics</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/http</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/json</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/library/term</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/db</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/sqlite</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/postgres</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/clickhouse</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/orm</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/library/csv</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/docker</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/llvm</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/vulkan</loc></url>
@@ -104,10 +106,26 @@
   <url><loc>http://127.0.0.1:4321/docs/language/jobs</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/language/macros</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/language/c</loc></url>
-  <url><loc>http://127.0.0.1:4321/docs/compiler/compiler</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/tooling/cli</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/tooling/flags</loc></url>
-  <url><loc>http://127.0.0.1:4321/docs/tooling/dumps</loc></url>
-  <url><loc>http://127.0.0.1:4321/docs/compiler/pipeline</loc></url>
-  <url><loc>http://127.0.0.1:4321/docs/compiler/llvm</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/examples/hello</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/examples/integers</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/examples/branches</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/examples/strings</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/examples/loops</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/examples/ranges</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/examples/arrays</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/examples/iteration</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/examples/structs</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/examples/methods</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/examples/copy</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/examples/nesting</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/examples/results</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/examples/maps</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/examples/sets</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/examples/inheritance</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/examples/references</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/examples/platforms</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/examples/http</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/examples/board</loc></url>
 </urlset>

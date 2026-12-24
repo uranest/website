@@ -14,6 +14,14 @@ Home, docs, libraries, and install share one motion language. Docs are not a man
 - Docs talk as little as they can. The board shows the fact. The program proves it.
 - Comments appear inside samples. They do not get their own lesson.
 
+## Samples
+
+- People names such as `ada` and `grace` are fine.
+- Book titles from this list may appear as catalog data: Dune, Neuromancer, The Left Hand of Darkness, Snow Crash, Hyperion, Foundation, Kindred, Blindsight, Ancillary Justice, The Dispossessed.
+- Samples do not carry character names from books, comics, or film.
+- Samples do not carry anime, movie, or comic quotes.
+- The program proves the fact. Motto lines are not stdout.
+
 ## Tokens
 
 | Token | Light | Dark |
@@ -30,9 +38,9 @@ Type: IBM Plex Sans, IBM Plex Mono.
 
 ## Home order
 
-Hero, libraries, tools, benchmark, projects, install.
+Language, libraries, tools, benchmark, projects, install. Each home section is one viewport. Scroll between those pages is animated. Reduced motion stays instant.
 
-The hero is the name, the three indent marks, then a live program. The sample is short enough to read in full.
+The hero is the kicker Language, the title Ura, Install / Introduction, then a full-width live program. One column. Display size `clamp(2.4rem, 6vw, 4.4rem)`. No identity lede. No indent marks. The live pane grows into leftover viewport. The sample is short enough to read in full.
 
 ## Docs
 
@@ -51,6 +59,7 @@ Every motion shows a language fact or a place in the walk:
 - Hero and chapter tab pills slide
 - Bit cells settle when the operator changes
 - Library packages orbit; hover draws that package’s links
+- Home pages snap and enter as a walk
 - Copy / Run press in 120ms
 
 Honor `prefers-reduced-motion`.

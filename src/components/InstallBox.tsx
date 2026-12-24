@@ -13,14 +13,20 @@ const EXT_UNIX = "git clone https://github.com/uranest/editors\ncd editors\nsh i
 export default function InstallBox() {
   return (
     <div className="pane install-pane">
-      <Cmd label="Install" code={CURL} />
-      <Cmd label="Verify" code={VERIFY} />
-      <Cmd label="Upgrade" code={UPGRADE} />
-      <Cmd label="Remove" code={REMOVE} />
-      <Cmd label="First program" code={FIRST} />
-      <Cmd label="Backend" code={BACKEND} />
-      <Cmd label="AI agent" code={AGENT} />
-      <Cmd label="Editors" code={EXT_UNIX} />
+      <div className="install-cols">
+        <div className="install-col">
+          <Cmd label="Install" code={CURL} />
+          <Cmd label="Verify" code={VERIFY} />
+          <Cmd label="Upgrade" code={UPGRADE} />
+          <Cmd label="Remove" code={REMOVE} />
+        </div>
+        <div className="install-col">
+          <Cmd label="First program" code={FIRST} />
+          <Cmd label="Backend" code={BACKEND} />
+          <Cmd label="AI agent" code={AGENT} />
+          <Cmd label="Editors" code={EXT_UNIX} />
+        </div>
+      </div>
       <p className="install-note">The installer sets up the editors it finds. The files are at https://github.com/uranest/editors. Compiler: https://github.com/uranest/ura. Site: https://uranest.github.io/website.</p>
     </div>
   );

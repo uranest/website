@@ -1,31 +1,50 @@
-import Ura, { navigate } from "ura";
+import Ura, { State, navigate } from "ura";
 import {
-  BENCH_NOTE,
   BENCH_PANELS,
-  BENCH_ROUTES_ALL,
-  benchGroups,
-  benchHostCards,
-  benchTable,
+  benchRows,
+  formatBenchValue,
 } from "@/services/bench.js";
 
-const GROUPS = benchGroups();
-const HOST = benchHostCards();
-const TABLE = benchTable();
-const COLS = BENCH_PANELS.map((panel) => ({
-  id: panel.id,
-  label: panel.label,
-  unit: panel.unit,
-}));
-const LEGEND = BENCH_ROUTES_ALL.map((panel) => ({
+const TABS = BENCH_PANELS.map((panel) => ({
   id: panel.id,
   label: panel.label,
 }));
 
+function panelOf(id: string) {
+  return BENCH_PANELS.find((panel) => panel.id === id) || BENCH_PANELS[0];
+}
+
+function rowsOf(id: string) {
+  const panel = panelOf(id);
+  return benchRows(panel).map((row) => ({
+    ...row,
+    text: formatBenchValue(row.value, panel.unit),
+  }));
+}
+
 export default function BenchChart() {
+  const [panelId, setPanel] = State("health");
+  const current = panelId();
+  const panel = panelOf(current);
+  const rows = rowsOf(current);
   return (
     <div className="bench-panel">
       <div className="bench-head">
-        <p className="bench-note">{BENCH_NOTE}</p>
+        <div className="bench-metrics" role="tablist" aria-label="Benchmark metric">
+          <ura-loop on={TABS}>
+            {(item) => (
+              <button
+                type="button"
+                role="tab"
+                className={current === item.id ? "bench-metric is-on" : "bench-metric"}
+                aria-selected={current === item.id ? "true" : "false"}
+                onclick={() => setPanel(item.id)}
+              >
+                {item.label}
+              </button>
+            )}
+          </ura-loop>
+        </div>
         <a
           className="btn"
           href="https://github.com/mohammedhrima/ura-speed"
@@ -36,100 +55,24 @@ export default function BenchChart() {
         </a>
       </div>
 
-      <section className="bench-board">
-        <header className="bench-card-head">
-          <h4>Throughput</h4>
-          <span>higher better · req/s</span>
-        </header>
-        <ul className="bench-legend">
-          <ura-loop on={LEGEND}>
-            {(item) => (
-              <li className={"bench-legend-item is-" + item.id}>
-                <i></i>
-                {item.label}
-              </li>
-            )}
-          </ura-loop>
-        </ul>
-        <div className="bench-plot" role="img" aria-label="Requests per second for each stack">
-          <ura-loop on={GROUPS}>
-            {(group) => (
-              <div className={group.highlight ? "bench-group is-ura" : "bench-group"}>
-                <div className="bench-cols">
-                  <ura-loop on={group.bars}>
-                    {(bar) => (
-                      <span
-                        className={"bench-col is-" + bar.id}
-                        title={group.name + " " + bar.label + " " + bar.full + " req/s"}
-                      >
-                        <b>{bar.text}</b>
-                        <i style={{ height: bar.pct + "%" }}></i>
-                      </span>
-                    )}
-                  </ura-loop>
-                </div>
-                <span className="bench-group-name">{group.name}</span>
-              </div>
-            )}
-          </ura-loop>
-        </div>
-      </section>
+      <p className="bench-hint">
+        {panel.hint} {panel.higherIsBetter ? "Higher is better." : "Lower is better."}{" "}
+        <span>{panel.unit}</span>
+      </p>
 
-      <div className="bench-host">
-        <ura-loop on={HOST}>
-          {(panel) => (
-            <section className="bench-card">
-              <header className="bench-card-head">
-                <h4>{panel.label}</h4>
-                <span>{panel.higherIsBetter ? "higher better" : "lower better"} · {panel.unit}</span>
-              </header>
-              <ul className="bench-bars">
-                <ura-loop on={panel.rows}>
-                  {(row) => (
-                    <li className={row.highlight ? "bench-bar is-ura" : "bench-bar"}>
-                      <span className="bench-bar-name">{row.name}</span>
-                      <span className="bench-bar-track">
-                        <i style={{ width: row.pct + "%" }}></i>
-                      </span>
-                      <b>{row.text}</b>
-                    </li>
-                  )}
-                </ura-loop>
-              </ul>
-            </section>
+      <ol className="bench-race" aria-label={panel.label + " by stack"}>
+        <ura-loop on={rows}>
+          {(row) => (
+            <li className={row.highlight ? "bench-race-row is-ura" : "bench-race-row"}>
+              <span className="bench-race-name">{row.name}</span>
+              <span className="bench-race-track">
+                <i style={{ width: row.pct + "%" }}></i>
+              </span>
+              <b>{row.text}</b>
+            </li>
           )}
         </ura-loop>
-      </div>
-
-      <div className="bench-table-wrap">
-        <table className="bench-table">
-          <thead>
-            <tr>
-              <th>Stack</th>
-              <ura-loop on={COLS}>
-                {(col) => (
-                  <th>
-                    {col.label}
-                    <span>{col.unit}</span>
-                  </th>
-                )}
-              </ura-loop>
-            </tr>
-          </thead>
-          <tbody>
-            <ura-loop on={TABLE}>
-              {(row) => (
-                <tr className={row.highlight ? "is-ura" : ""}>
-                  <th>{row.name}</th>
-                  <ura-loop on={row.cells}>
-                    {(cell) => <td>{cell.text}</td>}
-                  </ura-loop>
-                </tr>
-              )}
-            </ura-loop>
-          </tbody>
-        </table>
-      </div>
+      </ol>
 
       <p className="bench-foot">
         <code>@/http</code> + <code>@/orm</code> + SQLite.{" "}

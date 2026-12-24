@@ -4,4 +4,4 @@ fn main():
     city String = "Osaka"
     line String = String::new("next: ") + city  // + concatenates
     io::out($"{line}\n")
-    io::out($"chars: {line.size}\n")  // size is the length
+    io::out($"chars: {line.size()}\n")  // size() is the length

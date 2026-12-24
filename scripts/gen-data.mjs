@@ -54,6 +54,26 @@ function note(item, notes, rows) {
   return item;
 }
 
+function examplePages() {
+  const list = JSON.parse(fs.readFileSync(path.join(root, "content/examples.json"), "utf8"));
+  return list.map((item) => {
+    const file = item.file;
+    const pageItem = {
+      slug: `examples/${item.slug}`,
+      kicker: "examples",
+      title: item.title,
+      text: item.idea,
+      code: read(path.join(root, "content/examples", `${file}.ura`)),
+      label: `${file}.ura`,
+      lang: "ura",
+      run: item.skipRun !== true,
+    };
+    const outFile = path.join(root, "content/examples", `${file}.out`);
+    if (fs.existsSync(outFile)) pageItem.output = read(outFile).replace(/\n$/, "");
+    return pageItem;
+  });
+}
+
 const pages = [
   note(
     page("start/intro", "start", "Introduction", "Ura is compiled and statically typed. Indentation replaces braces. The compiler is C and emits machine code through LLVM 12. Made by Mohammed Hrima. This website is built with UraJS.", "hello"),
@@ -181,9 +201,9 @@ const pages = [
     ["The operator takes &Struct and returns String. A struct with no operator $ prints its fields."],
   ),
   note(
-    page("language/if", "control", "if", "if, elif, and else pick a path. Mid-line, if gives a value: listen = if port == 0: 8080 else: port.", "if"),
+    page("language/if", "control", "if", "if, elif, and else pick a path. Mid-line, if gives a value: band = if score >= 90: \"high\" elif score >= 60: \"mid\" else: \"low\".", "if"),
     [
-      "A value if needs an else. elif chains more tests. Nested ifs are normal indented blocks.",
+      "A value if needs an else. elif chains more tests. Keep a value if on one line: a newline before elif is a syntax error. Nested ifs are normal indented blocks.",
       "The condition is a bool. Comparisons, and, or, and not all produce one.",
     ],
   ),
@@ -247,10 +267,21 @@ const pages = [
     page("language/fields", "structs", "Fields", "A struct holds named fields. Nested fields use a second dot. An empty struct is an error.", "fields"),
     ["A declared struct starts at zero. Write u.name = \"ada\" or fill a literal."],
   ),
-  note(
-    page("language/literals", "structs", "Struct literal", "{ x: 3, y: 4 } builds a struct. Assign it to Point. Pass it to a fn. No C or C++ cast.", "literals"),
-    ["A missing field in a literal stays zero. The type on the left names the struct."],
-  ),
+  {
+    ...note(
+      page("language/literals", "structs", "Struct literal", "{ x: 3, y: 4 } builds a struct. An unnamed literal fills the type the left side already named. Array<Book> takes [{ title: \"Dune\", year: 1965 }].", "literals"),
+      [
+        "A missing field in a literal stays zero. The type on the left names the struct.",
+        "A struct that owns a String needs operator = before Array push. Write that operator outside the struct.",
+      ],
+    ),
+    more: [
+      {
+        ...sample("lookup"),
+        lang: "ura",
+      },
+    ],
+  },
   note(
     page("language/unpack", "structs", "Unpack", "A function can return an unnamed struct {name String, age i32}. {name, age} = pair() unpacks it.", "unpack"),
     ["Unpack writes names that already exist, or declares them from the struct fields. A missing field is an error."],
@@ -303,7 +334,7 @@ const pages = [
     ["File::open, Json::parse, and many I/O calls return Promise. Status is pending, ok(), or fail(text) with no ok payload."],
   ),
   note(
-    page("language/template", "templates", "template", "template<T> builds a struct or function for each type.", "templates"),
+    page("language/template", "templates", "template", "template<T> builds a struct or function for each type. Hold<String> and Hold<i32> are different instances.", "templates"),
     [
       "Box<i32> and Box<i8> are different instances. Call a template fn with twice<i32>(5).",
       "A template needs its type arguments. Too many or too few is an error.",
@@ -313,10 +344,11 @@ const pages = [
     page("language/alias", "templates", "Type alias", "type Opt = Maybe<i32> names an existing type.", "alias"),
   ),
   note(
-    page("language/mod", "modules", "mod", "A mod groups names: constants, enums, structs, and functions. Call them with mod::name.", "mod"),
+    page("language/mod", "modules", "mod", "mod groups names. Call a member with catalog::titles. The sample stores titles in catalog and prints titles[0].", "mod"),
     [
       "A nested module is ui::color::name(). A member called with . is an error.",
       "A module may be used before it is declared in the same file.",
+      "mod holds constants, lists, enums, structs, and functions.",
     ],
   ),
   note(
@@ -422,6 +454,7 @@ const pages = [
     [
       "core depends on cstd. Mutex, Cond, Thread, File, Socket, and Watch live here too.",
       "There is no math package. libm lives in cstd: cstd::sin, cstd::sqrt, cstd::PI.",
+      "fs::list, fs::walk, fs::stamp, and os::self live in core. Stamp watches file times.",
     ],
     [
       { name: "String", use: "Growable text. String::new(\"\") builds empty text." },
@@ -433,9 +466,9 @@ const pages = [
     ],
   ),
   note(
-    repo(page("library/string", "core", "String", "String is text with a size. upper, find, trim, to<T>(), and + live on it.", "string"), "core"),
+    repo(page("library/string", "core", "String", "String is text with a size. upper, find, trim, to<T>(), and + live on it. A later line that starts with a quote joins the string.", "string"), "core"),
     [
-      "String::new(\"text\") and String::new(n) build a String. chars() returns i8[]. size is the length.",
+      "String::new(\"text\") and String::new(n) build a String. chars() returns i8[]. size and size() are the length.",
       "trim, upper, lower, substr, replace, repeat, reverse, find, contains, startsWith, and endsWith are the usual edits.",
     ],
     [
@@ -447,7 +480,7 @@ const pages = [
     ],
   ),
   note(
-    repo(page("library/array", "core", "Array", "Array<T> grows. resize makes room, then index writes a slot. A new slot stays 0. size() is the length.", "array"), "core"),
+    repo(page("library/array", "core", "Array", "Array<T> grows. cols Array<String> = [\"id\", \"title\", \"copies\"] builds the list in one line. resize makes room, then index writes a slot.", "array"), "core"),
     ["push, insert, pop, remove, reverse, clear, first, last, and isEmpty are on Array. for name in list walks items by value."],
     [
       { name: "push / pop", use: "Add at the end, or take the last item." },
@@ -457,12 +490,12 @@ const pages = [
     ],
   ),
   note(
-    repo(page("library/map", "core", "Map", "Map<K, V> stores keys. put writes a key. get returns Maybe<V>.", "map"), "core"),
-    ["Map::new() builds an empty map. contains, remove, keys, size, and clear are on Map. Keys need operator < and ==."],
+    repo(page("library/map", "core", "Map", "Map<K, V> stores keys. ages[\"ada\"] = 36 writes a key. size(), contains(), keys(), and order() are methods. get returns Maybe<V>.", "map"), "core"),
+    ["Map::new() builds an empty map. size(), contains(), remove(), keys(), order(), and clear() are methods. keys() is sorted. order() is insertion order. Keys need operator < and ==."],
     [
-      { name: "put / get", use: "Write a key. get returns Maybe<V>." },
-      { name: "contains / remove", use: "Test a key, or drop it." },
-      { name: "keys / size", use: "The key list, and how many entries." },
+      { name: "[] / []=", use: "Read a key, or write a key. get returns Maybe<V>." },
+      { name: "contains() / remove()", use: "Test a key, or drop it." },
+      { name: "keys() / order() / size()", use: "Sorted keys, insertion order, and how many entries." },
     ],
   ),
   note(
@@ -484,52 +517,68 @@ const pages = [
     repo(page("library/pool", "core", "Pool", "Pool::thread holds worker threads. Pool::process forks children. @run submits a job to either.", "pool"), "core"),
   ),
   note(
-    repo(page("library/os", "core", "os", "os::argc is the argument count. os::argv holds the arguments.", "os"), "core"),
-    ["os::cpuCount is the processor count. os::cwd is the current directory. os::args() rebuilds argv as Array<String>."],
+    repo(page("library/os", "core", "os", "os::argc is the argument count. os::argv holds the arguments. os::self is this program's path.", "os"), "core"),
+    ["os::cpuCount is the processor count. os::cwd is the current directory. os::args() rebuilds argv as Array<String>. os::self is the running binary path."],
   ),
   note(
-    repo(page("library/cstd", "library", "cstd", "ura install cstd. C calls live in mod cstd. dprintf writes to a file descriptor. 1 is stdout.", "cstd"), "cstd"),
-    ["malloc, free, memcpy, and the libm names such as sqrt and sin live in cstd. Keep the C names as they are."],
+    repo(page("library/cstd", "library", "cstd", "ura install cstd. C calls live in mod cstd. dprintf writes to a file descriptor. 1 is stdout. C d_name stays the first name byte. Ura builds a String from those name bytes. A Ura String cannot overlay Linux dirent.", "cstd"), "cstd"),
+    ["malloc, free, memcpy, and the libm names such as sqrt and sin live in cstd. Keep the C names as they are.", "direntName returns i8[]. String::new copies those bytes. The C field is not a String."],
   ),
   note(
-    repo(page("library/fs", "core", "fs", "File opens paths. Directory work lives in mod fs: fs::mkdir, fs::exists, fs::remove.", "fs"), "core"),
+    repo(page("library/fs", "core", "fs", "File opens paths. Directory work lives in mod fs: mkdir, list, walk, stamp, join, and remove.", "fs"), "core"),
     [
       "File::open reads. File::create creates. File::append opens for append. read, readfull, write, and close live on File.",
-      "fs::isFile, fs::isDir, and fs::rename are the other directory calls. Stat::new reads size and kind.",
+      "fs::list names one folder. fs::walk lists files under a folder. fs::join, fs::dirName, and fs::baseName edit a path. fs::stamp reads the file time. Stamp::new watches a list of paths; changed() is true after a write.",
+      "fs::isFile, fs::isDir, and fs::rename are the other directory calls. Stat::new reads size and kind. os::self is this program's path.",
     ],
   ),
   note(
     repo({
       ...page("library/graphics", "library", "graphics", "ura install graphics. Pick one backend: use \"@/graphics\" (SDL2 default), use \"@/graphics/raylib\", or use \"@/graphics/opengl\". The sample below uses the SDL2 default. Needs the matching native library from the package Makefile, and a display. LEFT and RIGHT move the paddle. ESC closes.", "graphics"),
       run: false,
-      files: ["graphics.ura", "shapes.ura", "draw.ura", "play.ura"].map((file) => ({
+      files: ["graphics.ura", "vec.ura", "rect.ura", "paint.ura", "paddle.ura", "ball.ura"].map((file) => ({
         file,
         code: read(path.join(docsDir, file)),
       })),
     }, "graphics"),
-    ["Window::open opens a window. poll reads Event. Color::new builds a pixel color. The sample draws a paddle and a ball.", "Event.key names every letter A to Z, the digits NUM_0 to NUM_9, the arrows, SPACE ENTER TAB BACKSPACE ESCAPE, and CTRL SHIFT ALT. SDL repeats KEY_DOWN while a key is held: keep your own held table when one press must act once."],
+    ["Window::open opens a window. poll reads Event. Color::new builds a pixel color. Vec and Rect use operator +, -, +=, and ==. Rect::hits tests overlap. The sample draws a paddle and a ball.", "Event.key names every letter A to Z, the digits NUM_0 to NUM_9, the arrows, SPACE ENTER TAB BACKSPACE ESCAPE, and CTRL SHIFT ALT. SDL repeats KEY_DOWN while a key is held: keep your own held table when one press must act once."],
   ),
   note(
-    repo(show("library/http", "library", "http", "ura install http. Http::new() builds a server. A route returns Http::Response.", "http"), "http"),
+    repo(show("library/http", "library", "http", "ura install http. Http::new() builds a server. A route returns Http::Response. Status helpers return the reply. json(String) on status 400 or higher becomes {error}. A Json body can keep {detail}.", "http"), "http"),
     [
       "Write type Req = Http::Request and type Res = Http::Response in your file. Handlers can then use Req and Res.",
       "app.get and app.post register a route. app.listen(port) serves until the process stops.",
       "Res::ok().json() writes {\"ok\":true}. Res::notFound().json(\"no route\") writes {\"error\":\"no route\"}.",
+      "Res::invalid writes {detail} because the reader looks for detail.",
       "ok().text and ok().html write plain text and HTML. json(doc) writes a JSON value.",
       "Http::Client::tcp calls the server. client.get(path) returns the reply.",
-      "req.param reads a path slot. req.query reads a query name. req.doc reads a JSON object body.",
+      "HTTPS uses Http::Client::tls(host, 443). The client keeps cookies and follows redirects. client.follow(False) stops that. client.download(path, dest) writes the body to a file.",
+      "req.param reads a path slot. req.query reads a query name. req.doc reads a JSON object body. req.parts() and req.part(name) read a multipart upload.",
+      "crypt::hashBcrypt and crypt::checkBcrypt hash a password. crypt::fernetSeal and crypt::fernetOpen keep a saved secret.",
     ],
     [
       { name: "Http::new", use: "Build a server." },
       { name: "Http::Request", use: "The incoming request: path, headers, body, params." },
       { name: "Http::Response", use: "The reply. ok, created, notFound, then text, html, or json." },
       { name: "json()", use: "{\"ok\":true} on success. json(text) is {\"error\":text} from 400 up." },
-      { name: "Http::Client", use: "TCP, Unix socket, or an open fd." },
+      { name: "Http::Client", use: "TCP, TLS, Unix socket, or an open fd." },
     ],
   ),
   note(
-    repo(page("library/json", "library", "json", "ura install json. Json::object builds a value. encode writes text. Json::parse reads it back.", "json"), "json"),
-    ["Json::array, Json::text, Json::num, Json::flag, and Json::nil build values. put writes a key. add appends to an array. field, textAt, numAt, has, asText, asNum, and asFlag read a value."],
+    repo(page("library/json", "library", "json", "ura install json. Json::object builds a value. Json::decimal keeps 12.50. encode writes text. Json::parse reads it back.", "json"), "json"),
+    [
+      "Json::array, Json::text, Json::num, Json::decimal, Json::flag, and Json::nil build values. put writes a key. add appends to an array.",
+      "field, textAt, numAt, has, asText, asNum, asFlag, asDigits, and asString read a value. asString turns any value into text. asDigits keeps the fraction.",
+    ],
+  ),
+  note(
+    repo(page("library/term", "library", "term", "ura install term. term::banner draws a short boot mark. term::ok, info, warn, and fail print a timestamped [ok], [info], [warn], or [error] line. term::hit prints an HTTP request.", "term"), "term"),
+    ["term::banner draws the boot mark. term::ok, info, warn, and fail write one timestamped status line. term::kv writes a name and a value. term::hit writes an HTTP line. Colour comes from io."],
+    [
+      { name: "term::banner", use: "Short boot mark, then the title." },
+      { name: "term::ok", use: "Timestamped [ok] line. info, warn, and fail match." },
+      { name: "term::hit", use: "HTTP code, method, path, and time." },
+    ],
   ),
   note(
     repo(page("library/db", "library", "db", "ura install db. Db::new picks SQLite or Postgres. open starts it. close ends it.", "db"), "db"),
@@ -545,8 +594,11 @@ const pages = [
     ],
   ),
   note(
-    repo(page("library/postgres", "library", "postgres", "ura install postgres. Postgres::open is the driver. App code should use db. This machine reports a refused connection on 127.0.0.1:5432.", "postgres"), "postgres"),
-    ["Login holds host, port, user, password, and name. Postgres::open returns Promise<Postgres>. exec, query, and close live on the connection."],
+    repo(page("library/postgres", "library", "postgres", "ura install postgres. Postgres::open is the driver. App code should use db. Login holds host, port, user, and name.", "postgres"), "postgres"),
+    [
+      "Login holds host, port, user, password, and name. Postgres::open returns Promise<Postgres>. exec, query, and close live on the connection.",
+      "addUser creates a role. addDatabase creates a database when it is missing. listen, unlisten, notify, and notice talk LISTEN/NOTIFY. Cell text keeps the Postgres byte length.",
+    ],
     [
       { name: "Postgres::open", use: "Connect with a Login value." },
       { name: "exec / query", use: "Run SQL, or read rows." },
@@ -554,7 +606,7 @@ const pages = [
     ],
   ),
   note(
-    repo(page("library/clickhouse", "library", "clickhouse", "ura install clickhouse. Clickhouse::open is the driver. It talks to ClickHouse over HTTP on port 8123. This machine reports a refused connection on 127.0.0.1:8123.", "clickhouse"), "clickhouse"),
+    repo(page("library/clickhouse", "library", "clickhouse", "ura install clickhouse. Clickhouse::open is the driver. It talks to ClickHouse over HTTP on port 8123. ORM does not open ClickHouse.", "clickhouse"), "clickhouse"),
     ["Login holds host, port, user, password, name, and timeout. port 0 means 8123. An empty name means default. Clickhouse::open returns Promise<Clickhouse>. exec, query, and close live on the connection."],
     [
       { name: "Clickhouse::open", use: "Connect with a Login value." },
@@ -563,19 +615,32 @@ const pages = [
     ],
   ),
   note(
-    repo(page("library/orm", "library", "orm", "ura install orm. Table models sit on db. Open, add a table, migrate, insert, then read the rows.", "orm"), "orm"),
-    ["Orm::new takes Driver::SQLITE or Driver::POSTGRES. Table::named starts a table. col adds a column. add registers a table. migrate creates it. insert writes a row. all reads rows. The sample uses a file path so SQLite reads see the table."],
+    repo(page("library/orm", "library", "orm", "ura install orm. App code calls ORM. Table::named starts a table. col can chain. insert writes a row. count() reads how many rows. ORM does not open ClickHouse.", "orm"), "orm"),
+    ["Orm::new takes Driver::SQLITE or Driver::POSTGRES. Table::named starts a table. col adds a column and returns the table, so calls can chain. add registers a table. migrate creates it. insert writes a row. all reads rows. count() is zero when the table is empty. :memory: keeps migrate and insert on the same SQLite store."],
     [
       { name: "Orm::new", use: "Pick the driver." },
       { name: "open / migrate", use: "Open the database, then create tables." },
-      { name: "insert / all", use: "Write a row, or read every row." },
+      { name: "insert / all / count", use: "Write a row, read every row, or count them." },
     ],
   ),
   note(
-    repo(page("library/docker", "library", "docker", "ura install docker. Fill a Docker::Container, start it, exec a command, then stop.", "docker"), "docker"),
-    ["Docker::Container::new builds a container. image, name, and cmd set the run. start, exec, and stop talk to the Docker engine."],
+    repo(page("library/csv", "library", "csv", "ura install csv. csv::parse reads a header and rows. The header picks ; or ,. csv::number and csv::date read French cells.", "csv"), "csv"),
     [
-      { name: "start / stop", use: "Create and run, or stop the container." },
+      "csv::parse returns Promise<Table>. cell(row, name) matches the header without case. csv::read decodes UTF-8 or Latin-1, then parses.",
+      "csv::number turns 12,50 into 12.50. csv::date turns 23/1/26 into 2026-01-23. csv::datetime writes YYYY-MM-DD HH:MM:SS.",
+    ],
+    [
+      { name: "csv::parse", use: "Read CSV text into a Table. Delimiter comes from the header." },
+      { name: "table.cell", use: "Read a column by name." },
+      { name: "csv::number / date", use: "French number text with a dot, or YYYY-MM-DD." },
+    ],
+  ),
+  note(
+    repo(page("library/docker", "library", "docker", "ura install docker. Fill a Docker::Container, bind a host, mount a volume, start it, exec a command, then stop. A named container that already exists is started again.", "docker"), "docker"),
+    ["Docker::Container::new builds a container. image, name, bind, port, volume, env, and cmd set the run. start, ready, exec, and stop talk to the Docker engine."],
+    [
+      { name: "bind / port / volume", use: "Publish on a host address, map a TCP port, or mount a named volume." },
+      { name: "start / stop", use: "Create and run, start a named container again, or stop it." },
       { name: "exec", use: "Run a command inside and read stdout." },
     ],
   ),
@@ -600,7 +665,7 @@ const pages = [
     ["Gpu::open walks Vulkan, then OpenCL, then CUDA. name() reads the device that answered."],
   ),
   note(
-    repo(page("library/mongo", "library", "mongo", "ura install mongo. Mongo::open needs MongoDB on 27017. Documents go in and out as JSON. This machine reports a refused connection on 127.0.0.1:27017.", "mongo"), "mongo"),
+    repo(page("library/mongo", "library", "mongo", "ura install mongo. Mongo::open takes a URI and a database name. Documents go in and out as JSON.", "mongo"), "mongo"),
     ["Mongo::open takes a URI and a database name. find and insert take a collection. Documents are JSON. close ends the client."],
     [
       { name: "Mongo::open", use: "Connect to a URI and a database name." },
@@ -708,51 +773,73 @@ const pages = [
     title: "C",
     text: "proto declares a C function. Call it from Ura.",
   },
-  {
-    slug: "compiler/compiler",
-    kicker: "compiler",
-    title: "Compiler",
-    text: "ura builds a program. Flags change the compile. Dumps show each step. LLVM 12 makes the machine code.",
-  },
-  note(
-    bash("tooling/cli", "tooling", "CLI", "ura builds a program. Run ./main after the compile. ura run compiles and runs in one step. Flags take - or --. After ura run, -- starts the program's own arguments.", "ura main.ura\n./main\nura run main.ura\nura run main.ura -- a b\nura main.ura -live", "cli"),
+  bash(
+    "tooling/cli",
+    "tooling",
+    "CLI",
+    "",
     [
-      "ura tests compiles tests/_.ura in a folder. ura init, ura install, ura update, ura list, and ura remove manage a project and its packages. ura upgrade replaces this ura with the latest release.",
-      "ura init --backend writes app.ura, settings, shared, and modules/health. Compile with ura app.ura -o app.",
-      "ura init --agent copies AGENTS.md and LANGUAGE.md. ura install copies those files again.",
-    ],
+      "# build",
+      "ura main.ura                        # write ./main",
+      "ura main.ura math.ura               # more files, one program",
+      "./main                              # run the binary",
+      "ura tests                           # compile tests/_.ura",
+      "",
+      "# run",
+      "ura run main.ura                    # compile, then run",
+      "ura run main.ura -- a b             # pass a b to the program",
+      "ura run main.ura -live              # restart when a .ura file changes",
+      "",
+      "# project",
+      "ura init hello                      # new program",
+      "ura init --dep shapes               # new library named shapes, also -dep",
+      "ura init --backend api              # new HTTP backend, also -backend",
+      "ura init --agent                    # copy the agent guides, also -agent",
+      "",
+      "# packages",
+      "ura install                         # fetch packages in ura.lock",
+      "ura install json                    # add github.com/uranest/json",
+      "ura install json ./my/json 1.2.0    # another place, and a version",
+      "ura update                          # newest safe package versions",
+      "ura list                            # show installed packages",
+      "ura remove json                     # drop a package",
+      "ura upgrade                         # replace this ura with the latest release",
+      "",
+      "# more",
+      "ura -help                           # this list, also --help and -h",
+      "ura -version                        # ura and LLVM versions, also --version and -v",
+    ].join("\n"),
+    "cli",
   ),
-  {
-    ...bash("tooling/flags", "tooling", "Flags", "Each flag takes - or --. -san and --san are the same. The list below says what each flag is for.", "ura main.ura -O2\nura main.ura --O2\nura main.ura -O0\nura main.ura -Os\nura main.ura -san\nura main.ura --san\nura main.ura -o hello\nura main.ura --o hello\nura main.ura -live\nura main.ura --live\nura -help\nura --help\nura -h\nura -version\nura --version\nura -v", "flags"),
-    rows: [
-      { name: "-san", use: "Build with AddressSanitizer and UndefinedBehaviorSanitizer. A crash prints the file and line. Use it while you hunt memory bugs." },
-      { name: "-O", use: "Turn on optimize, same as -O2. LLVM runs the O2 passes, then clang links with -O2." },
-      { name: "-O0", use: "Skip LLVM optimize passes and ask clang for -O0. Compile stays quick, and the binary stays close to the source." },
-      { name: "-O1", use: "Light optimize. LLVM runs the O1 passes, then clang links with -O1." },
-      { name: "-O2", use: "Default optimize once you pass -O. Balanced speed for the finished program." },
-      { name: "-O3", use: "Heavier optimize. LLVM runs the O3 passes, then clang links with -O3." },
-      { name: "-Os", use: "Optimize for a smaller binary. LLVM runs the Os passes, then clang links with -Os." },
-      { name: "-Oz", use: "Optimize for the smallest binary. LLVM runs the Oz passes, then clang links with -Oz." },
-      { name: "-o name", use: "Write the executable as name. Without -o, ura uses the first source file stem, so main.ura becomes ./main." },
-      { name: "-live", use: "After the build, watch the .ura files in the compile. When one changes, ura rebuilds with the same command line. A listening server keeps the last binary until you start it again." },
-      { name: "-help", use: "Print usage and exit. --help and -h do the same." },
-      { name: "-version", use: "Print the ura version and the LLVM version, then exit. --version and -v do the same." },
-    ],
-  },
-  {
-    ...bash("tooling/dumps", "tooling", "Dumps", "Dump flags print or save a compile step. Each name takes - or --.", "ura main.ura -tokens\nura main.ura --ast\nura main.ura -ucg\nura main.ura --ll\nura main.ura -oast\nura main.ura -oucg\nura main.ura -oll", "dumps"),
-    rows: [
-      { name: "-tokens", use: "Print the tokens. Use it to see how the lexer split the source." },
-      { name: "-ast", use: "Print the analyzed tree. Use it to see types, names, and structure after the parser." },
-      { name: "-ucg", use: "Print the ucg instructions. Use it to see the compiler's own IR before LLVM." },
-      { name: "-ll", use: "Print the LLVM IR. Use it to see the module clang will turn into machine code." },
-      { name: "-oast", use: "Save the analyzed tree to main.ast." },
-      { name: "-oucg", use: "Save the ucg instructions to main.ucg." },
-      { name: "-oll", use: "Save the LLVM IR to main.ll." },
-    ],
-  },
-  bash("compiler/pipeline", "compiler", "Pipeline", "Source becomes tokens, then the tree, then ucg, then machine code.", "ura main.ura -ast\nura main.ura -ucg", "pipeline"),
-  bash("compiler/llvm", "compiler", "LLVM", "Ura lowers through ucg, then LLVM 12 with clang.", "make dev\nlua config/main.lua build", "llvm"),
+  bash(
+    "tooling/flags",
+    "tooling",
+    "Flags",
+    "",
+    [
+      "# - and -- are the same flag",
+      "ura main.ura -O              # optimize, same as -O2",
+      "ura main.ura -O0             # no optimize, fast compile",
+      "ura main.ura -O1             # light optimize",
+      "ura main.ura -O2             # default once -O is passed",
+      "ura main.ura -O3             # heavier optimize",
+      "ura main.ura -Os             # smaller binary",
+      "ura main.ura -Oz             # smallest binary",
+      "ura main.ura -san            # ASan and UBSan, crash prints file and line",
+      "ura main.ura -o hello        # write ./hello",
+      "",
+      "# dumps print one stage, then stop",
+      "ura main.ura -tokens         # print the token stream",
+      "ura main.ura -ast            # print the analyzed syntax tree",
+      "ura main.ura -ucg            # print ucg, the IR before LLVM",
+      "ura main.ura -ll             # print LLVM IR",
+      "ura main.ura -oast           # save that tree as main.ast",
+      "ura main.ura -oucg           # save that IR as main.ucg",
+      "ura main.ura -oll            # save that LLVM IR as main.ll",
+    ].join("\n"),
+    "flags",
+  ),
+  ...examplePages(),
 ];
 
 function showcase(name) {

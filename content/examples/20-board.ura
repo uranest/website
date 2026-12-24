@@ -33,22 +33,11 @@ fn stamp(g Grade):
             io::out("    -> low\n")
 
 fn main():
-    board Array<Item>
-
-    a Item
-    a.name = "ada"
-    a.score = 94
-    board.push(a)
-
-    b Item
-    b.name = "ken"
-    b.score = 71
-    board.push(b)
-
-    c Item
-    c.name = "linus"
-    c.score = 40
-    board.push(c)
+    board Array<Item> = [
+        { name: "ada", score: 94 },
+        { name: "ken", score: 71 },
+        { name: "linus", score: 40 }
+    ]
 
     io::out("board\n")
     for item in board:  // structs + array + spec + match

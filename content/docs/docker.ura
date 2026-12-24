@@ -5,6 +5,7 @@ fn main():
     box Docker::Container = Docker::Container::new()
     box.image = "alpine:3.20"
     box.name = "ura-docs"
+    box.bind("127.0.0.1")
     box.cmd("sleep 30")
 
     match box.start():

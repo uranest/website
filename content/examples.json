@@ -28,7 +28,7 @@
     "slug": "strings",
     "title": "Strings",
     "file": "04-strings",
-    "idea": "String is text with a size field. + concatenates. String::new builds one from a literal.",
+    "idea": "String is text with a size. size and size() are the same length. + concatenates. String::new builds one from a literal.",
     "skipRun": false
   },
   {
@@ -68,7 +68,7 @@
     "slug": "structs",
     "title": "Structs",
     "file": "09-structs",
-    "idea": "A struct groups fields. Declare a value, then assign each field.",
+    "idea": "A struct groups fields. An unnamed literal fills them when the type is already known.",
     "skipRun": false
   },
   {
@@ -108,7 +108,7 @@
     "slug": "maps",
     "title": "Maps",
     "file": "14-maps",
-    "idea": "Map<K, V> stores keys. put writes a key. get returns a Maybe.",
+    "idea": "Map<K, V> stores keys. ports[\"https\"] = 443 writes a key. size(), contains(), and order() are methods.",
     "skipRun": false
   },
   {

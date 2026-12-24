@@ -213,7 +213,7 @@ export const uraLanguage = StreamLanguage.define({
 export const bashLanguage = StreamLanguage.define({
   token(stream) {
     if (stream.eatSpace()) return null;
-    if (stream.sol() && stream.match("#")) {
+    if (stream.match("#")) {
       stream.skipToEnd();
       return "tok-cm";
     }

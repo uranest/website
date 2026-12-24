@@ -1,0 +1,39 @@
+use "@/core"
+use "@/graphics"
+use "./rect"
+use "./paint"
+
+struct Paddle:
+    x i32
+    speed i32
+
+    pub fn new() Paddle:
+        return {
+            x: 130,
+            speed: 0
+        }
+
+    fn box() Rect:
+        return Rect::new(self.x, court::height - 14, 60, 10)
+
+    fn steer(event Event, window &Window):
+        if event.kind == EventKind::KEY_DOWN:
+            if event.key == Key::LEFT:
+                self.speed = -4
+            if event.key == Key::RIGHT:
+                self.speed = 4
+            if event.key == Key::ESCAPE:
+                window.close()
+        if event.kind == EventKind::KEY_UP:
+            if event.key == Key::LEFT and self.speed < 0:
+                self.speed = 0
+            if event.key == Key::RIGHT and self.speed > 0:
+                self.speed = 0
+
+    fn step():
+        self.x += self.speed
+        if self.x < 0:
+            self.x = 0
+        edge i32 = court::width - 60
+        if self.x > edge:
+            self.x = edge

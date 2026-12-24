@@ -4,7 +4,7 @@ use "@/json"
 fn main():
     body Json = Json::object()
     body.put("Image", Json::text("postgres:16"))
-    body.put("AttachStdout", Json::flag(True))
+    body.put("Price", Json::decimal("12.50"))
     io::out($"{body.encode()}\n")
     parsed Promise<Json> = Json::parse(body.encode())
     match parsed:
@@ -16,4 +16,4 @@ fn main():
             return
         case ok(doc):
             io::out($"{doc.field("Image").asText()}\n")
-            io::out($"{doc.textAt("Image")} {doc.has("Image")}\n")
+            io::out($"{doc.field("Price").asString()} {doc.field("Price").asDigits()}\n")

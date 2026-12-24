@@ -243,13 +243,13 @@ export const PAGES = [
     "slug": "language/if",
     "kicker": "control",
     "title": "if",
-    "text": "if, elif, and else pick a path. Mid-line, if gives a value: listen = if port == 0: 8080 else: port.",
-    "code": "use \"@/core\"\n\nfn main():\n    port i32 = 0\n    if port == 0:\n        io::out(\"default port\\n\")\n    elif port == 8080:\n        io::out(\"already set\\n\")\n    else:\n        io::out(\"custom port\\n\")\n\n    // if as a value: pick a port without a temp dance\n    listen i32 = if port == 0: 8080 else: port\n    io::out($\"{listen}\\n\")\n",
-    "output": "default port\n8080",
+    "text": "if, elif, and else pick a path. Mid-line, if gives a value: band = if score >= 90: \"high\" elif score >= 60: \"mid\" else: \"low\".",
+    "code": "use \"@/core\"\n\nfn main():\n    port i32 = 0\n    if port == 0:\n        io::out(\"default port\\n\")\n    elif port == 8080:\n        io::out(\"already set\\n\")\n    else:\n        io::out(\"custom port\\n\")\n\n    // if as a value: keep the whole if/elif/else on one line\n    score i32 = 81\n    band String = if score >= 90: \"high\" elif score >= 60: \"mid\" else: \"low\"\n    io::out($\"{band}\\n\")\n",
+    "output": "default port\nmid",
     "label": "if.ura",
     "lang": "ura",
     "notes": [
-      "A value if needs an else. elif chains more tests. Nested ifs are normal indented blocks.",
+      "A value if needs an else. elif chains more tests. Keep a value if on one line: a newline before elif is a syntax error. Nested ifs are normal indented blocks.",
       "The condition is a bool. Comparisons, and, or, and not all produce one."
     ]
   },
@@ -424,13 +424,22 @@ export const PAGES = [
     "slug": "language/literals",
     "kicker": "structs",
     "title": "Struct literal",
-    "text": "{ x: 3, y: 4 } builds a struct. Assign it to Point. Pass it to a fn. No C or C++ cast.",
-    "code": "use \"@/core\"\n\nstruct Point:\n    x i32\n    y i32\n\nfn dist2(p Point) i32:\n    return p.x * p.x + p.y * p.y\n\nfn main():\n    // the type on the left names the struct. no C/C++ cast.\n    p Point = { x: 3, y: 4 }\n    q Point = { x: 5, y: 12 }\n    io::out($\"{dist2(p)}\\n\")\n    io::out($\"{dist2(q)}\\n\")\n    n i32 = dist2({ x: 8, y: 15 })\n    io::out($\"{n}\\n\")\n",
-    "output": "25\n169\n289",
+    "text": "{ x: 3, y: 4 } builds a struct. An unnamed literal fills the type the left side already named. Array<Book> takes [{ title: \"Dune\", year: 1965 }].",
+    "code": "use \"@/core\"\n\nstruct Book:\n    title String\n    year  i32\n\n    fn line():\n        io::out($\"  {self.title}  {self.year}\\n\")\n\noperator =(dst &Book, src &Book):\n    dst.title = src.title\n    dst.year = src.year\n\nfn main():\n    // the type on the left names the struct. no C/C++ cast.\n    shelf Array<Book> = [\n        { title: \"Dune\", year: 1965 },\n        { title: \"Neuromancer\", year: 1984 }\n    ]\n    io::out($\"shelf {shelf.size()}\\n\")\n    for book in shelf:\n        book.line()\n",
+    "output": "shelf 2\n  Dune  1965\n  Neuromancer  1984",
     "label": "literals.ura",
     "lang": "ura",
     "notes": [
-      "A missing field in a literal stays zero. The type on the left names the struct."
+      "A missing field in a literal stays zero. The type on the left names the struct.",
+      "A struct that owns a String needs operator = before Array push. Write that operator outside the struct."
+    ],
+    "more": [
+      {
+        "code": "use \"@/core\"\n\nstruct Query:\n    email String\n\nfn find(q Query) String:\n    return q.email\n\nfn main():\n    email String = \"ada@ura\"\n    found String = find({email: email})\n    io::out($\"{found}\\n\")\n",
+        "output": "ada@ura",
+        "label": "lookup.ura",
+        "lang": "ura"
+      }
     ]
   },
   {
@@ -586,9 +595,9 @@ export const PAGES = [
     "slug": "language/template",
     "kicker": "templates",
     "title": "template",
-    "text": "template<T> builds a struct or function for each type.",
-    "code": "use \"@/core\"\n\ntemplate<T>:  // one Box per type\n    struct Box:\n        value T\n\nfn main():\n    b Box<i32>\n    b.value = 7\n    io::out($\"{b.value}\\n\")\n",
-    "output": "7",
+    "text": "template<T> builds a struct or function for each type. Hold<String> and Hold<i32> are different instances.",
+    "code": "use \"@/core\"\n\ntemplate<T>:  // one Hold per type\n    struct Hold:\n        value T\n        label String\n\n        fn get() T:\n            return self.value\n\n        fn line():\n            io::out($\"{self.label}  {self.value}\\n\")\n\nfn main():\n    title Hold<String> = { value: \"Dune\", label: \"book\" }\n    year Hold<i32> = { value: 1965, label: \"year\" }\n    title.line()\n    year.line()\n    io::out($\"held {title.get()}\\n\")\n",
+    "output": "book  Dune\nyear  1965\nheld Dune",
     "label": "templates.ura",
     "lang": "ura",
     "notes": [
@@ -610,14 +619,15 @@ export const PAGES = [
     "slug": "language/mod",
     "kicker": "modules",
     "title": "mod",
-    "text": "A mod groups names: constants, enums, structs, and functions. Call them with mod::name.",
-    "code": "use \"@/core\"\n\nmod ui:\n    WIDTH i32 = 80\n    enum Color:\n        red\n        green\n        blue\n    struct Point:\n        x i32\n        y i32\n    fn paint(c Color):\n        match c:\n            case Color::green:\n                io::out(\"green\\n\")\n            default:\n                io::out(\"other\\n\")\n\n    mod color:\n        fn name() String:\n            return String::new(\"ui\")\n\nfn main():\n    p ui::Point = { x: 2, y: 7 }\n    io::out($\"{ui::WIDTH} {p.x},{p.y} {ui::color::name()}\\n\")\n    ui::paint(ui::Color::green)\n",
-    "output": "80 2,7 ui\ngreen",
+    "text": "mod groups names. Call a member with catalog::titles. The sample stores titles in catalog and prints titles[0].",
+    "code": "use \"@/core\"\n\nmod catalog:\n    titles Array<String> = [\"Dune\", \"Neuromancer\", \"Kindred\"]\n\nfn main():\n    io::out($\"{catalog::titles[0]}\\n\")\n",
+    "output": "Dune",
     "label": "mod.ura",
     "lang": "ura",
     "notes": [
       "A nested module is ui::color::name(). A member called with . is an error.",
-      "A module may be used before it is declared in the same file."
+      "A module may be used before it is declared in the same file.",
+      "mod holds constants, lists, enums, structs, and functions."
     ]
   },
   {
@@ -670,8 +680,8 @@ export const PAGES = [
         "lang": "text"
       },
       {
-        "code": "use \"@/core\"\n\nfn main():\n    names Array<String>\n    names.push(String::new(\"ada\"))\n    ages Map<String, i32>\n    ages.put(\"ada\", 36)\n    io::out($\"{names[0]} {ages.size()} {max::i32Type}\\n\")\n",
-        "output": "ada 1 2147483647",
+        "code": "use \"@/core\"\n\nfn main():\n    names Array<String> = [\"ada\", \"grace\"]\n    ages Map<String, i32>\n    ages[\"ada\"] = 36\n    io::out($\"{names[0]} {names.size()} {ages.size()} {max::i32Type}\\n\")\n",
+        "output": "ada 2 1 2147483647",
         "label": "core.ura",
         "lang": "ura"
       }
@@ -844,14 +854,15 @@ export const PAGES = [
     "kicker": "library",
     "title": "core",
     "text": "use \"@/core\" loads String, Array, Map, Set, Range, Maybe, Promise, Heap, Pool, io, os, fs, net, time, max, and min. ura install core fetches it.",
-    "code": "use \"@/core\"\n\nfn main():\n    names Array<String>\n    names.push(String::new(\"ada\"))\n    ages Map<String, i32>\n    ages.put(\"ada\", 36)\n    io::out($\"{names[0]} {ages.size()} {max::i32Type}\\n\")\n",
-    "output": "ada 1 2147483647",
+    "code": "use \"@/core\"\n\nfn main():\n    names Array<String> = [\"ada\", \"grace\"]\n    ages Map<String, i32>\n    ages[\"ada\"] = 36\n    io::out($\"{names[0]} {names.size()} {ages.size()} {max::i32Type}\\n\")\n",
+    "output": "ada 2 1 2147483647",
     "label": "core.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/core",
     "notes": [
       "core depends on cstd. Mutex, Cond, Thread, File, Socket, and Watch live here too.",
-      "There is no math package. libm lives in cstd: cstd::sin, cstd::sqrt, cstd::PI."
+      "There is no math package. libm lives in cstd: cstd::sin, cstd::sqrt, cstd::PI.",
+      "fs::list, fs::walk, fs::stamp, and os::self live in core. Stamp watches file times."
     ],
     "rows": [
       {
@@ -884,14 +895,14 @@ export const PAGES = [
     "slug": "library/string",
     "kicker": "core",
     "title": "String",
-    "text": "String is text with a size. upper, find, trim, to<T>(), and + live on it.",
+    "text": "String is text with a size. upper, find, trim, to<T>(), and + live on it. A later line that starts with a quote joins the string.",
     "code": "use \"@/core\"\n\nfn main():\n    raw String = \"  Ada Lovelace  \"\n    name String = raw.trim()\n    io::out($\"{name}\\n\")\n    io::out($\"{name.upper()}\\n\")\n    io::out($\"{name.lower()} {name.substr(0, 3)}\\n\")\n    if name.contains(\"Love\"):\n        io::out(\"found\\n\")\n    if name.startsWith(\"Ada\") and name.endsWith(\"lace\"):\n        io::out(\"ada\\n\")\n    text String = \"-42\"\n    io::out($\"{text.to<i32>()}\\n\")\n    empty String = String::new(\"\")\n    io::out($\"empty {empty.size}\\n\")\n",
     "output": "Ada Lovelace\nADA LOVELACE\nada lovelace Ada\nfound\nada\n-42\nempty 0",
     "label": "string.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/core",
     "notes": [
-      "String::new(\"text\") and String::new(n) build a String. chars() returns i8[]. size is the length.",
+      "String::new(\"text\") and String::new(n) build a String. chars() returns i8[]. size and size() are the length.",
       "trim, upper, lower, substr, replace, repeat, reverse, find, contains, startsWith, and endsWith are the usual edits."
     ],
     "rows": [
@@ -921,7 +932,7 @@ export const PAGES = [
     "slug": "library/array",
     "kicker": "core",
     "title": "Array",
-    "text": "Array<T> grows. resize makes room, then index writes a slot. A new slot stays 0. size() is the length.",
+    "text": "Array<T> grows. cols Array<String> = [\"id\", \"title\", \"copies\"] builds the list in one line. resize makes room, then index writes a slot.",
     "code": "use \"@/core\"\n\nfn main():\n    scores Array<i32> = [10, 20]\n    scores.push(30)\n    scores.insert(1, 15)\n    last i32 = scores.pop()\n    slots Array<i32>\n    slots.resize(4)\n    slots[1] = 20\n    slots[3] = 40\n    io::out($\"{scores.size()} {scores[1]} {last} {slots[1]} {slots[2]} {slots.size()}\\n\")\n",
     "output": "3 15 30 20 0 4",
     "label": "array.ura",
@@ -953,27 +964,27 @@ export const PAGES = [
     "slug": "library/map",
     "kicker": "core",
     "title": "Map",
-    "text": "Map<K, V> stores keys. put writes a key. get returns Maybe<V>.",
-    "code": "use \"@/core\"\n\nfn main():\n    ages Map<String, i32>\n    ages.put(\"ada\", 36)\n    ages.put(\"grace\", 45)\n    got Maybe<i32> = ages.get(\"ada\")\n    n i32 = match got:\n        case some(v): v\n        case none():  0\n    ages.remove(\"grace\")\n    io::out($\"{n} {ages.size()} {ages.contains(\"ada\")} {ages.contains(\"grace\")}\\n\")\n",
-    "output": "36 1 True False",
+    "text": "Map<K, V> stores keys. ages[\"ada\"] = 36 writes a key. size(), contains(), keys(), and order() are methods. get returns Maybe<V>.",
+    "code": "use \"@/core\"\n\nfn main():\n    ports Map<String, i32>\n    ports[\"http\"] = 80\n    ports[\"https\"] = 443\n    ports[\"ssh\"] = 22\n    io::out($\"entries {ports.size()}\\n\")\n    for name in ports.order():\n        io::out($\"{name} {ports[name]}\\n\")\n    if ports.contains(\"ftp\"):\n        io::out(\"ftp yes\\n\")\n    else:\n        io::out(\"ftp missing\\n\")\n",
+    "output": "entries 3\nhttp 80\nhttps 443\nssh 22\nftp missing",
     "label": "map.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/core",
     "notes": [
-      "Map::new() builds an empty map. contains, remove, keys, size, and clear are on Map. Keys need operator < and ==."
+      "Map::new() builds an empty map. size(), contains(), remove(), keys(), order(), and clear() are methods. keys() is sorted. order() is insertion order. Keys need operator < and ==."
     ],
     "rows": [
       {
-        "name": "put / get",
-        "use": "Write a key. get returns Maybe<V>."
+        "name": "[] / []=",
+        "use": "Read a key, or write a key. get returns Maybe<V>."
       },
       {
-        "name": "contains / remove",
+        "name": "contains() / remove()",
         "use": "Test a key, or drop it."
       },
       {
-        "name": "keys / size",
-        "use": "The key list, and how many entries."
+        "name": "keys() / order() / size()",
+        "use": "Sorted keys, insertion order, and how many entries."
       }
     ]
   },
@@ -1045,43 +1056,45 @@ export const PAGES = [
     "slug": "library/os",
     "kicker": "core",
     "title": "os",
-    "text": "os::argc is the argument count. os::argv holds the arguments.",
-    "code": "use \"@/core\"\n\nfn main():\n    // argc is how many arguments\n    io::out($\"{os::argc} {os::cpuCount()}\\n\")\n",
-    "output": "1 20",
+    "text": "os::argc is the argument count. os::argv holds the arguments. os::self is this program's path.",
+    "code": "use \"@/core\"\n\nfn main():\n    // argc is how many arguments\n    io::out($\"{os::argc}\\n\")\n    io::out($\"{fs::baseName(os::self())}\\n\")\n",
+    "output": "1\nmain",
     "label": "os.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/core",
     "notes": [
-      "os::cpuCount is the processor count. os::cwd is the current directory. os::args() rebuilds argv as Array<String>."
+      "os::cpuCount is the processor count. os::cwd is the current directory. os::args() rebuilds argv as Array<String>. os::self is the running binary path."
     ]
   },
   {
     "slug": "library/cstd",
     "kicker": "library",
     "title": "cstd",
-    "text": "ura install cstd. C calls live in mod cstd. dprintf writes to a file descriptor. 1 is stdout.",
+    "text": "ura install cstd. C calls live in mod cstd. dprintf writes to a file descriptor. 1 is stdout. C d_name stays the first name byte. Ura builds a String from those name bytes. A Ura String cannot overlay Linux dirent.",
     "code": "use \"@/cstd\"\n\nfn main():\n    // fd 1 is stdout\n    cstd::dprintf(1, \"hello from cstd\\n\")\n    mem i8[] = cstd::malloc(8)\n    cstd::free(mem)\n    cstd::dprintf(1, \"sqrt %.0f\\n\", cstd::sqrt(9.0))\n    return\n",
     "output": "hello from cstd\nsqrt 3",
     "label": "cstd.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/cstd",
     "notes": [
-      "malloc, free, memcpy, and the libm names such as sqrt and sin live in cstd. Keep the C names as they are."
+      "malloc, free, memcpy, and the libm names such as sqrt and sin live in cstd. Keep the C names as they are.",
+      "direntName returns i8[]. String::new copies those bytes. The C field is not a String."
     ]
   },
   {
     "slug": "library/fs",
     "kicker": "core",
     "title": "fs",
-    "text": "File opens paths. Directory work lives in mod fs: fs::mkdir, fs::exists, fs::remove.",
-    "code": "use \"@/core\"\n\nfn main():\n    match fs::mkdir(\"notes\"):\n        case ok():\n            io::out(\"made notes\\n\")\n        case fail(why):\n            io::err(why.chars())\n        case pending():\n            io::err(\"mkdir pending\\n\")\n    if fs::exists(\"notes\"):\n        io::out(\"notes exists\\n\")\n    match fs::remove(\"notes\"):\n        case ok():\n            io::out(\"removed notes\\n\")\n        case fail(why):\n            io::err(why.chars())\n        case pending():\n            io::err(\"remove pending\\n\")\n",
-    "output": "made notes\nnotes exists\nremoved notes",
+    "text": "File opens paths. Directory work lives in mod fs: mkdir, list, walk, stamp, join, and remove.",
+    "code": "use \"@/core\"\n\nfn main():\n    match fs::mkdir(\"notes\"):\n        case ok():\n            io::out(\"made notes\\n\")\n        case fail(why):\n            io::err(why.chars())\n        case pending():\n            io::err(\"mkdir pending\\n\")\n    names Array<String> = fs::list(\"notes\")\n    io::out($\"notes {names.size()}\\n\")\n    if fs::exists(\"notes\"):\n        io::out(\"notes exists\\n\")\n    match fs::remove(\"notes\"):\n        case ok():\n            io::out(\"removed notes\\n\")\n        case fail(why):\n            io::err(why.chars())\n        case pending():\n            io::err(\"remove pending\\n\")\n",
+    "output": "made notes\nnotes 0\nnotes exists\nremoved notes",
     "label": "fs.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/core",
     "notes": [
       "File::open reads. File::create creates. File::append opens for append. read, readfull, write, and close live on File.",
-      "fs::isFile, fs::isDir, and fs::rename are the other directory calls. Stat::new reads size and kind."
+      "fs::list names one folder. fs::walk lists files under a folder. fs::join, fs::dirName, and fs::baseName edit a path. fs::stamp reads the file time. Stamp::new watches a list of paths; changed() is true after a write.",
+      "fs::isFile, fs::isDir, and fs::rename are the other directory calls. Stat::new reads size and kind. os::self is this program's path."
     ]
   },
   {
@@ -1089,7 +1102,7 @@ export const PAGES = [
     "kicker": "library",
     "title": "graphics",
     "text": "ura install graphics. Pick one backend: use \"@/graphics\" (SDL2 default), use \"@/graphics/raylib\", or use \"@/graphics/opengl\". The sample below uses the SDL2 default. Needs the matching native library from the package Makefile, and a display. LEFT and RIGHT move the paddle. ESC closes.",
-    "code": "use \"@/core\"\nuse \"@/graphics\"\nuse \"./shapes\"\nuse \"./draw\"\nuse \"./play\"\n\nfn main():\n    w Window = match Window::open(\"catch\", 320, 200):\n               case fail(why):\n                   io::fatal(why)\n                   return\n               case ok(got): got\n    p Array<Color>\n    p.resize(64000)\n\n    pad Pad = {\n        x: 130,\n        dx: 0\n    }\n    ball Ball\n    reset(&ball)\n\n    e Event\n    bg Color = Color::new(18, 22, 30, 255)\n    pad_c Color = Color::new(70, 200, 110, 255)\n    ball_c Color = Color::new(240, 176, 64, 255)\n    io::out(\"catch\\n\")\n    io::out(\"LEFT RIGHT move, ESC closes\\n\")\n\n    while w.is_open():\n        while w.poll(&e):\n            steer(e, &pad, &w)\n\n        pad.x += pad.dx\n        if pad.x < 0:\n            pad.x = 0\n        if pad.x > 260:\n            pad.x = 260\n\n        ball.ax += ball.vx\n        ball.ay += ball.vy\n        bx i32 = ball.ax / 5\n        by i32 = ball.ay / 5\n\n        if bx <= 0:\n            bx = 0\n            ball.ax = 0\n            ball.vx = 12\n        if bx >= 308:\n            bx = 308\n            ball.ax = 1540\n            ball.vx = 0 - 12\n        if by <= 0:\n            by = 0\n            ball.ay = 0\n            ball.vy = 8\n\n        ball_box Box = {\n            x: bx,\n            y: by,\n            w: 12,\n            h: 12\n        }\n        pad_box Box = {\n            x: pad.x,\n            y: 186,\n            w: 60,\n            h: 10\n        }\n\n        if ball.vy > 0:\n            touching bool = hit(ball_box, pad_box)\n            if touching:\n                io::out(\"hit\\n\")\n                ball.vy = 0 - 8\n                by = 174\n                ball.ay = 870\n                ball_box.y = 174\n\n        if by >= 200:\n            io::out(\"miss\\n\")\n            reset(&ball)\n\n        fill(&p, { x: 0, y: 0, w: 320, h: 200 }, bg)\n        fill(&p, pad_box, pad_c)\n        fill(&p, ball_box, ball_c)\n        w.draw(&p)\n        w.present()\n    io::out(\"closed\\n\")\n",
+    "code": "use \"@/core\"\nuse \"@/graphics\"\nuse \"./vec\"\nuse \"./rect\"\nuse \"./paint\"\nuse \"./paddle\"\nuse \"./ball\"\n\nfn main():\n    window Window = match Window::open(\"catch\", court::width, court::height):\n                    case fail(why):\n                        io::fatal(why)\n                        return\n                    case ok(got): got\n\n    pixels Array<Color>\n    pixels.resize(court::width * court::height)\n\n    paddle Paddle = Paddle::new()\n    ball Ball = Ball::new()\n    event Event\n    night Color = Color::new(18, 22, 30, 255)\n    leaf Color = Color::new(70, 200, 110, 255)\n    gold Color = Color::new(240, 176, 64, 255)\n    io::out(\"catch\\n\")\n    io::out(\"LEFT RIGHT move, ESC closes\\n\")\n\n    while window.is_open():\n        while window.poll(&event):\n            paddle.steer(event, &window)\n\n        paddle.step()\n        ball.step(paddle.box())\n\n        paint(&pixels, Rect::new(0, 0, court::width, court::height), night)\n        paint(&pixels, paddle.box(), leaf)\n        paint(&pixels, ball.box(), gold)\n        match window.draw(&pixels):\n            case fail(why):\n                io::err($\"{why}\\n\")\n                window.close()\n            case pending():\n            case ok():\n        window.present()\n    io::out(\"closed\\n\")\n",
     "output": "",
     "label": "graphics.ura",
     "lang": "ura",
@@ -1097,24 +1110,32 @@ export const PAGES = [
     "files": [
       {
         "file": "graphics.ura",
-        "code": "use \"@/core\"\nuse \"@/graphics\"\nuse \"./shapes\"\nuse \"./draw\"\nuse \"./play\"\n\nfn main():\n    w Window = match Window::open(\"catch\", 320, 200):\n               case fail(why):\n                   io::fatal(why)\n                   return\n               case ok(got): got\n    p Array<Color>\n    p.resize(64000)\n\n    pad Pad = {\n        x: 130,\n        dx: 0\n    }\n    ball Ball\n    reset(&ball)\n\n    e Event\n    bg Color = Color::new(18, 22, 30, 255)\n    pad_c Color = Color::new(70, 200, 110, 255)\n    ball_c Color = Color::new(240, 176, 64, 255)\n    io::out(\"catch\\n\")\n    io::out(\"LEFT RIGHT move, ESC closes\\n\")\n\n    while w.is_open():\n        while w.poll(&e):\n            steer(e, &pad, &w)\n\n        pad.x += pad.dx\n        if pad.x < 0:\n            pad.x = 0\n        if pad.x > 260:\n            pad.x = 260\n\n        ball.ax += ball.vx\n        ball.ay += ball.vy\n        bx i32 = ball.ax / 5\n        by i32 = ball.ay / 5\n\n        if bx <= 0:\n            bx = 0\n            ball.ax = 0\n            ball.vx = 12\n        if bx >= 308:\n            bx = 308\n            ball.ax = 1540\n            ball.vx = 0 - 12\n        if by <= 0:\n            by = 0\n            ball.ay = 0\n            ball.vy = 8\n\n        ball_box Box = {\n            x: bx,\n            y: by,\n            w: 12,\n            h: 12\n        }\n        pad_box Box = {\n            x: pad.x,\n            y: 186,\n            w: 60,\n            h: 10\n        }\n\n        if ball.vy > 0:\n            touching bool = hit(ball_box, pad_box)\n            if touching:\n                io::out(\"hit\\n\")\n                ball.vy = 0 - 8\n                by = 174\n                ball.ay = 870\n                ball_box.y = 174\n\n        if by >= 200:\n            io::out(\"miss\\n\")\n            reset(&ball)\n\n        fill(&p, { x: 0, y: 0, w: 320, h: 200 }, bg)\n        fill(&p, pad_box, pad_c)\n        fill(&p, ball_box, ball_c)\n        w.draw(&p)\n        w.present()\n    io::out(\"closed\\n\")\n"
+        "code": "use \"@/core\"\nuse \"@/graphics\"\nuse \"./vec\"\nuse \"./rect\"\nuse \"./paint\"\nuse \"./paddle\"\nuse \"./ball\"\n\nfn main():\n    window Window = match Window::open(\"catch\", court::width, court::height):\n                    case fail(why):\n                        io::fatal(why)\n                        return\n                    case ok(got): got\n\n    pixels Array<Color>\n    pixels.resize(court::width * court::height)\n\n    paddle Paddle = Paddle::new()\n    ball Ball = Ball::new()\n    event Event\n    night Color = Color::new(18, 22, 30, 255)\n    leaf Color = Color::new(70, 200, 110, 255)\n    gold Color = Color::new(240, 176, 64, 255)\n    io::out(\"catch\\n\")\n    io::out(\"LEFT RIGHT move, ESC closes\\n\")\n\n    while window.is_open():\n        while window.poll(&event):\n            paddle.steer(event, &window)\n\n        paddle.step()\n        ball.step(paddle.box())\n\n        paint(&pixels, Rect::new(0, 0, court::width, court::height), night)\n        paint(&pixels, paddle.box(), leaf)\n        paint(&pixels, ball.box(), gold)\n        match window.draw(&pixels):\n            case fail(why):\n                io::err($\"{why}\\n\")\n                window.close()\n            case pending():\n            case ok():\n        window.present()\n    io::out(\"closed\\n\")\n"
       },
       {
-        "file": "shapes.ura",
-        "code": "struct Box:\n    x i32\n    y i32\n    w i32\n    h i32\n\nstruct Pad:\n    x i32\n    dx i32\n\nstruct Ball:\n    ax i32\n    ay i32\n    vx i32\n    vy i32\n"
+        "file": "vec.ura",
+        "code": "struct Vec:\n    x i32\n    y i32\n\n    pub fn new(x i32, y i32) Vec:\n        return {\n            x: x,\n            y: y\n        }\n\noperator + (left &Vec, right &Vec) Vec:\n    return Vec::new(left.x + right.x, left.y + right.y)\n\noperator - (left &Vec, right &Vec) Vec:\n    return Vec::new(left.x - right.x, left.y - right.y)\n\noperator += (left &Vec, right &Vec):\n    left.x += right.x\n    left.y += right.y\n\noperator == (left &Vec, right &Vec) bool:\n    return left.x == right.x and left.y == right.y\n"
       },
       {
-        "file": "draw.ura",
-        "code": "use \"@/core\"\nuse \"@/graphics\"\nuse \"./shapes\"\n\n// paint a clipped box\nfn fill(p &Array<Color>, box Box, c Color):\n    x0 i32 = box.x\n    y0 i32 = box.y\n    x1 i32 = box.x + box.w\n    y1 i32 = box.y + box.h\n    if x0 < 0:\n        x0 = 0\n    if y0 < 0:\n        y0 = 0\n    if x1 > 320:\n        x1 = 320\n    if y1 > 200:\n        y1 = 200\n    for y in Range::new(y0, y1):\n        row i32 = y * 320\n        for x in Range::new(x0, x1):\n            p[row + x] = c\n"
+        "file": "rect.ura",
+        "code": "use \"./vec\"\n\nstruct Rect:\n    x i32\n    y i32\n    w i32\n    h i32\n\n    pub fn new(x i32, y i32, w i32, h i32) Rect:\n        return {\n            x: x,\n            y: y,\n            w: w,\n            h: h\n        }\n\n    fn right() i32:\n        return self.x + self.w\n\n    fn bottom() i32:\n        return self.y + self.h\n\n    fn hits(other Rect) bool:\n        if self.right() <= other.x:\n            return False\n        if other.right() <= self.x:\n            return False\n        if self.bottom() <= other.y:\n            return False\n        if other.bottom() <= self.y:\n            return False\n        return True\n\noperator + (box &Rect, delta &Vec) Rect:\n    return Rect::new(box.x + delta.x, box.y + delta.y, box.w, box.h)\n\noperator == (left &Rect, right &Rect) bool:\n    samePos bool = Vec::new(left.x, left.y) == Vec::new(right.x, right.y)\n    return samePos and left.w == right.w and left.h == right.h\n"
       },
       {
-        "file": "play.ura",
-        "code": "use \"@/core\"\nuse \"@/graphics\"\nuse \"./shapes\"\n\n// true when two boxes overlap\nfn hit(a Box, b Box) bool:\n    if a.x + a.w <= b.x:\n        return False\n    if b.x + b.w <= a.x:\n        return False\n    if a.y + a.h <= b.y:\n        return False\n    if b.y + b.h <= a.y:\n        return False\n    return True\n\n// hold LEFT / RIGHT. ESC closes.\nfn steer(e Event, pad &Pad, w &Window):\n    if e.kind == EventKind::KEY_DOWN:\n        if e.key == Key::LEFT:\n            pad.dx = 0 - 4\n        if e.key == Key::RIGHT:\n            pad.dx = 4\n        if e.key == Key::ESCAPE:\n            w.close()\n    if e.kind == EventKind::KEY_UP:\n        if e.key == Key::LEFT:\n            pad.dx = 0\n        if e.key == Key::RIGHT:\n            pad.dx = 0\n\nfn reset(ball &Ball):\n    ball.ax = 770\n    ball.ay = 80\n    ball.vx = 12\n    ball.vy = 8\n"
+        "file": "paint.ura",
+        "code": "use \"@/core\"\nuse \"@/graphics\"\nuse \"./rect\"\n\nmod court:\n    width i32 = 320\n    height i32 = 200\n\nfn paint(pixels &Array<Color>, box Rect, color Color):\n    x0 i32 = box.x\n    y0 i32 = box.y\n    x1 i32 = box.right()\n    y1 i32 = box.bottom()\n    if x0 < 0:\n        x0 = 0\n    if y0 < 0:\n        y0 = 0\n    if x1 > court::width:\n        x1 = court::width\n    if y1 > court::height:\n        y1 = court::height\n    for y in Range::new(y0, y1):\n        row i32 = y * court::width\n        for x in Range::new(x0, x1):\n            pixels[row + x] = color\n"
+      },
+      {
+        "file": "paddle.ura",
+        "code": "use \"@/core\"\nuse \"@/graphics\"\nuse \"./rect\"\nuse \"./paint\"\n\nstruct Paddle:\n    x i32\n    speed i32\n\n    pub fn new() Paddle:\n        return {\n            x: 130,\n            speed: 0\n        }\n\n    fn box() Rect:\n        return Rect::new(self.x, court::height - 14, 60, 10)\n\n    fn steer(event Event, window &Window):\n        if event.kind == EventKind::KEY_DOWN:\n            if event.key == Key::LEFT:\n                self.speed = -4\n            if event.key == Key::RIGHT:\n                self.speed = 4\n            if event.key == Key::ESCAPE:\n                window.close()\n        if event.kind == EventKind::KEY_UP:\n            if event.key == Key::LEFT and self.speed < 0:\n                self.speed = 0\n            if event.key == Key::RIGHT and self.speed > 0:\n                self.speed = 0\n\n    fn step():\n        self.x += self.speed\n        if self.x < 0:\n            self.x = 0\n        edge i32 = court::width - 60\n        if self.x > edge:\n            self.x = edge\n"
+      },
+      {
+        "file": "ball.ura",
+        "code": "use \"@/core\"\nuse \"./vec\"\nuse \"./rect\"\nuse \"./paint\"\n\nstruct Ball:\n    pos Vec\n    vel Vec\n\n    pub fn new() Ball:\n        ball Ball\n        ball.reset()\n        return ball\n\n    fn reset():\n        self.pos = Vec::new(154, 16)\n        self.vel = Vec::new(2, 2)\n\n    fn box() Rect:\n        return Rect::new(self.pos.x, self.pos.y, 12, 12)\n\n    fn step(paddle Rect):\n        next Rect = self.box() + self.vel\n        self.pos += self.vel\n\n        if next.x <= 0:\n            self.pos.x = 0\n            self.vel = self.vel - Vec::new(2 * self.vel.x, 0)\n        if next.right() >= court::width:\n            self.pos.x = court::width - next.w\n            self.vel = self.vel - Vec::new(2 * self.vel.x, 0)\n        if next.y <= 0:\n            self.pos.y = 0\n            self.vel = self.vel - Vec::new(0, 2 * self.vel.y)\n\n        next = self.box()\n        if self.vel.y > 0 and next.hits(paddle):\n            io::out(\"hit\\n\")\n            self.vel = self.vel - Vec::new(0, 2 * self.vel.y)\n            self.pos.y = paddle.y - next.h\n\n        next = self.box()\n        if next.y >= court::height:\n            io::out(\"miss\\n\")\n            self.reset()\n"
       }
     ],
     "github": "https://github.com/uranest/graphics",
     "notes": [
-      "Window::open opens a window. poll reads Event. Color::new builds a pixel color. The sample draws a paddle and a ball.",
+      "Window::open opens a window. poll reads Event. Color::new builds a pixel color. Vec and Rect use operator +, -, +=, and ==. Rect::hits tests overlap. The sample draws a paddle and a ball.",
       "Event.key names every letter A to Z, the digits NUM_0 to NUM_9, the arrows, SPACE ENTER TAB BACKSPACE ESCAPE, and CTRL SHIFT ALT. SDL repeats KEY_DOWN while a key is held: keep your own held table when one press must act once."
     ]
   },
@@ -1122,8 +1143,8 @@ export const PAGES = [
     "slug": "library/http",
     "kicker": "library",
     "title": "http",
-    "text": "ura install http. Http::new() builds a server. A route returns Http::Response.",
-    "code": "use \"@/core\"\nuse \"@/http\"\n\ntype Req = Http::Request\ntype Res = Http::Response\n\napp Http = Http::new()\n\napp.get(\"/\", req &Req) Res:\n    return Res::ok().text(\"hi\")\n\napp.get(\"/health\", req &Req) Res:\n    return Res::ok().json()\n\napp.get(\"/notes/:id\", req &Req) Res:\n    id String = req.param(\"id\")\n    return Res::ok().text(id)\n\nmatch app.listen(8080):\n    case fail(why): io::fatal(why)\n    case ok():\n",
+    "text": "ura install http. Http::new() builds a server. A route returns Http::Response. Status helpers return the reply. json(String) on status 400 or higher becomes {error}. A Json body can keep {detail}.",
+    "code": "use \"@/core\"\nuse \"@/http\"\n\ntype Res = Http::Response\n\nfn main():\n    miss Res = Res::notFound().json(\"no route\")\n    bad Res = Res::badRequest().text(\"need title\")\n    boom Res = Res::internalError().json(\"server\")\n    keys Array<String> = [\"title\"]\n    missReq Res = Res::invalid(keys)\n    io::out($\"{miss.status} {miss.data}\\n\")\n    io::out($\"{bad.status} {bad.data}\\n\")\n    io::out($\"{boom.status} {boom.data}\\n\")\n    io::out($\"{missReq.data}\\n\")\n",
     "label": "http.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/http",
@@ -1131,9 +1152,12 @@ export const PAGES = [
       "Write type Req = Http::Request and type Res = Http::Response in your file. Handlers can then use Req and Res.",
       "app.get and app.post register a route. app.listen(port) serves until the process stops.",
       "Res::ok().json() writes {\"ok\":true}. Res::notFound().json(\"no route\") writes {\"error\":\"no route\"}.",
+      "Res::invalid writes {detail} because the reader looks for detail.",
       "ok().text and ok().html write plain text and HTML. json(doc) writes a JSON value.",
       "Http::Client::tcp calls the server. client.get(path) returns the reply.",
-      "req.param reads a path slot. req.query reads a query name. req.doc reads a JSON object body."
+      "HTTPS uses Http::Client::tls(host, 443). The client keeps cookies and follows redirects. client.follow(False) stops that. client.download(path, dest) writes the body to a file.",
+      "req.param reads a path slot. req.query reads a query name. req.doc reads a JSON object body. req.parts() and req.part(name) read a multipart upload.",
+      "crypt::hashBcrypt and crypt::checkBcrypt hash a password. crypt::fernetSeal and crypt::fernetOpen keep a saved secret."
     ],
     "rows": [
       {
@@ -1154,7 +1178,7 @@ export const PAGES = [
       },
       {
         "name": "Http::Client",
-        "use": "TCP, Unix socket, or an open fd."
+        "use": "TCP, TLS, Unix socket, or an open fd."
       }
     ]
   },
@@ -1162,14 +1186,43 @@ export const PAGES = [
     "slug": "library/json",
     "kicker": "library",
     "title": "json",
-    "text": "ura install json. Json::object builds a value. encode writes text. Json::parse reads it back.",
-    "code": "use \"@/core\"\nuse \"@/json\"\n\nfn main():\n    body Json = Json::object()\n    body.put(\"Image\", Json::text(\"postgres:16\"))\n    body.put(\"AttachStdout\", Json::flag(True))\n    io::out($\"{body.encode()}\\n\")\n    parsed Promise<Json> = Json::parse(body.encode())\n    match parsed:\n        case fail(why):\n            io::err(why.chars())\n            return\n        case pending():\n            io::err(\"parse pending\\n\")\n            return\n        case ok(doc):\n            io::out($\"{doc.field(\"Image\").asText()}\\n\")\n            io::out($\"{doc.textAt(\"Image\")} {doc.has(\"Image\")}\\n\")\n",
-    "output": "{\"Image\":\"postgres:16\",\"AttachStdout\":true}\npostgres:16\npostgres:16 True",
+    "text": "ura install json. Json::object builds a value. Json::decimal keeps 12.50. encode writes text. Json::parse reads it back.",
+    "code": "use \"@/core\"\nuse \"@/json\"\n\nfn main():\n    body Json = Json::object()\n    body.put(\"Image\", Json::text(\"postgres:16\"))\n    body.put(\"Price\", Json::decimal(\"12.50\"))\n    io::out($\"{body.encode()}\\n\")\n    parsed Promise<Json> = Json::parse(body.encode())\n    match parsed:\n        case fail(why):\n            io::err(why.chars())\n            return\n        case pending():\n            io::err(\"parse pending\\n\")\n            return\n        case ok(doc):\n            io::out($\"{doc.field(\"Image\").asText()}\\n\")\n            io::out($\"{doc.field(\"Price\").asString()} {doc.field(\"Price\").asDigits()}\\n\")\n",
+    "output": "{\"Image\":\"postgres:16\",\"Price\":12.50}\npostgres:16\n12.50 12.50",
     "label": "json.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/json",
     "notes": [
-      "Json::array, Json::text, Json::num, Json::flag, and Json::nil build values. put writes a key. add appends to an array. field, textAt, numAt, has, asText, asNum, and asFlag read a value."
+      "Json::array, Json::text, Json::num, Json::decimal, Json::flag, and Json::nil build values. put writes a key. add appends to an array.",
+      "field, textAt, numAt, has, asText, asNum, asFlag, asDigits, and asString read a value. asString turns any value into text. asDigits keeps the fraction."
+    ]
+  },
+  {
+    "slug": "library/term",
+    "kicker": "library",
+    "title": "term",
+    "text": "ura install term. term::banner draws a short boot mark. term::ok, info, warn, and fail print a timestamped [ok], [info], [warn], or [error] line. term::hit prints an HTTP request.",
+    "code": "use \"@/core\"\nuse \"@/term\"\n\nfn main():\n    term::banner(\"backend\", \"HTTP API\")\n    term::ok(\"listen  http://127.0.0.1:8080\")\n    term::kv(\"store\", \"127.0.0.1:5432\")\n    term::info(\"watching .ura files\")\n    term::hit(200, \"GET\", \"/health\", 0)\n",
+    "output": "     u r a\n     ───────────\n     backend  ·  HTTP API\n\n15:55:12.484  [ok]     listen  http://127.0.0.1:8080\n15:55:12.484  [info]   store     127.0.0.1:5432\n15:55:12.484  [info]   watching .ura files\n15:55:12.484  [ok]     200       GET    /health  0ms",
+    "label": "term.ura",
+    "lang": "ura",
+    "github": "https://github.com/uranest/term",
+    "notes": [
+      "term::banner draws the boot mark. term::ok, info, warn, and fail write one timestamped status line. term::kv writes a name and a value. term::hit writes an HTTP line. Colour comes from io."
+    ],
+    "rows": [
+      {
+        "name": "term::banner",
+        "use": "Short boot mark, then the title."
+      },
+      {
+        "name": "term::ok",
+        "use": "Timestamped [ok] line. info, warn, and fail match."
+      },
+      {
+        "name": "term::hit",
+        "use": "HTTP code, method, path, and time."
+      }
     ]
   },
   {
@@ -1218,14 +1271,15 @@ export const PAGES = [
     "slug": "library/postgres",
     "kicker": "library",
     "title": "postgres",
-    "text": "ura install postgres. Postgres::open is the driver. App code should use db. This machine reports a refused connection on 127.0.0.1:5432.",
+    "text": "ura install postgres. Postgres::open is the driver. App code should use db. Login holds host, port, user, and name.",
     "code": "use \"@/core\"\nuse \"@/postgres\"\n\nfn main():\n    login Postgres::Login = Postgres::Login::new(\"127.0.0.1\", 5432)\n    login.account = Postgres::User::new(\"ura\", \"\", \"ura\")\n    login.name = \"ura\"\n    db Postgres = match Postgres::open(login):\n                  case fail(why):\n                      io::fatal(why)\n                      return\n                  case ok(got): got\n    io::out(\"postgres open\\n\")\n    db.close()\n",
-    "output": "postgres open 127.0.0.1:5432/ura: connection to server at \"127.0.0.1\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?",
+    "output": "postgres open",
     "label": "postgres.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/postgres",
     "notes": [
-      "Login holds host, port, user, password, and name. Postgres::open returns Promise<Postgres>. exec, query, and close live on the connection."
+      "Login holds host, port, user, password, and name. Postgres::open returns Promise<Postgres>. exec, query, and close live on the connection.",
+      "addUser creates a role. addDatabase creates a database when it is missing. listen, unlisten, notify, and notice talk LISTEN/NOTIFY. Cell text keeps the Postgres byte length."
     ],
     "rows": [
       {
@@ -1246,9 +1300,9 @@ export const PAGES = [
     "slug": "library/clickhouse",
     "kicker": "library",
     "title": "clickhouse",
-    "text": "ura install clickhouse. Clickhouse::open is the driver. It talks to ClickHouse over HTTP on port 8123. This machine reports a refused connection on 127.0.0.1:8123.",
+    "text": "ura install clickhouse. Clickhouse::open is the driver. It talks to ClickHouse over HTTP on port 8123. ORM does not open ClickHouse.",
     "code": "use \"@/core\"\nuse \"@/clickhouse\"\n\nfn main():\n    login Clickhouse::Login = Clickhouse::Login::new(\"127.0.0.1\", 8123)\n    login.account = Clickhouse::User::new(\"default\", \"\", \"\")\n    login.name = \"default\"\n    db Clickhouse = match Clickhouse::open(login):\n                    case fail(why):\n                        io::fatal(why)\n                        return\n                    case ok(got): got\n    io::out(\"clickhouse open\\n\")\n    db.close()\n",
-    "output": "clickhouse open 127.0.0.1:8123: connect: Connection refused",
+    "output": "clickhouse open",
     "label": "clickhouse.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/clickhouse",
@@ -1274,14 +1328,14 @@ export const PAGES = [
     "slug": "library/orm",
     "kicker": "library",
     "title": "orm",
-    "text": "ura install orm. Table models sit on db. Open, add a table, migrate, insert, then read the rows.",
-    "code": "use \"@/core\"\nuse \"@/orm\"\n\nfn main():\n    db Orm = Orm::new(Db::Driver::SQLITE)\n    match db.open(\"orm-docs.db\"):\n        case fail(why): io::fatal(why)\n        case ok():\n    io::out(\"orm ready\\n\")\n\n    slot Orm::Table = Orm::Table::named(\"slots\")\n    slot.col(\"id\", Orm::Col::serial().primary())\n    slot.col(\"label\", Orm::Col::text().need())\n    match db.add(&slot):\n        case fail(why): io::fatal(why)\n        case ok():\n    io::out(\"table ready\\n\")\n\n    match db.migrate():\n        case fail(why): io::fatal(why)\n        case ok():\n    io::out(\"migrated\\n\")\n\n    match slot.insert(\"label\", \"Mon 10:00\"):\n        case fail(why): io::fatal(why)\n        case ok():\n    io::out(\"inserted\\n\")\n\n    rows Rows = match slot.all():\n                case fail(why):\n                    io::fatal(why)\n                    return\n                case ok(got): got\n    for row in rows:\n        io::out($\"{row[0]} {row[1]}\\n\")\n\n    match db.close():\n        case fail(why): io::fatal(why)\n        case ok():\n    io::out(\"closed\\n\")\n",
-    "output": "orm ready\ntable ready\nmigrated\ninserted\n1 Mon 10:00\nclosed",
+    "text": "ura install orm. App code calls ORM. Table::named starts a table. col can chain. insert writes a row. count() reads how many rows. ORM does not open ClickHouse.",
+    "code": "use \"@/core\"\nuse \"@/orm\"\n\nfn main():\n    db Orm = Orm::new(Db::Driver::SQLITE)\n    match db.open(\":memory:\"):\n        case fail(why): io::fatal(why)\n        case ok():\n\n    books Orm::Table = Orm::Table::named(\"books\")\n        .col(\"id\", Orm::Col::serial().primary())\n        .col(\"title\", Orm::Col::text().need())\n        .col(\"copies\", Orm::Col::int().need())\n    match db.add(&books):\n        case fail(why): io::fatal(why)\n        case ok():\n    match db.migrate():\n        case fail(why): io::fatal(why)\n        case ok():\n\n    match books.insert(\"title\", \"Dune\", \"copies\", 3):\n        case fail(why): io::fatal(why)\n        case ok():\n\n    rows Rows = match books.all():\n                case fail(why):\n                    io::fatal(why)\n                    return\n                case ok(got): got\n    io::out($\"{rows[0][1]} {books.count()}\\n\")\n    db.close()\n",
+    "output": "Dune 1",
     "label": "orm.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/orm",
     "notes": [
-      "Orm::new takes Driver::SQLITE or Driver::POSTGRES. Table::named starts a table. col adds a column. add registers a table. migrate creates it. insert writes a row. all reads rows. The sample uses a file path so SQLite reads see the table."
+      "Orm::new takes Driver::SQLITE or Driver::POSTGRES. Table::named starts a table. col adds a column and returns the table, so calls can chain. add registers a table. migrate creates it. insert writes a row. all reads rows. count() is zero when the table is empty. :memory: keeps migrate and insert on the same SQLite store."
     ],
     "rows": [
       {
@@ -1293,8 +1347,37 @@ export const PAGES = [
         "use": "Open the database, then create tables."
       },
       {
-        "name": "insert / all",
-        "use": "Write a row, or read every row."
+        "name": "insert / all / count",
+        "use": "Write a row, read every row, or count them."
+      }
+    ]
+  },
+  {
+    "slug": "library/csv",
+    "kicker": "library",
+    "title": "csv",
+    "text": "ura install csv. csv::parse reads a header and rows. The header picks ; or ,. csv::number and csv::date read French cells.",
+    "code": "use \"@/core\"\nuse \"@/csv\"\n\nfn main():\n    text String = \"Name;Price;When\\n\"\n                  \"Notebook;12,50;23/1/26\\n\"\n    match csv::parse(text):\n        case fail(why): io::err(why.chars())\n        case pending(): io::err(\"csv pending\\n\")\n        case ok(table):\n            io::out($\"{table.cell(0, \"Name\")} {csv::number(table.cell(0, \"Price\"))} {csv::date(table.cell(0, \"When\"))}\\n\")\n",
+    "output": "Notebook 12.50 2026-01-23",
+    "label": "csv.ura",
+    "lang": "ura",
+    "github": "https://github.com/uranest/csv",
+    "notes": [
+      "csv::parse returns Promise<Table>. cell(row, name) matches the header without case. csv::read decodes UTF-8 or Latin-1, then parses.",
+      "csv::number turns 12,50 into 12.50. csv::date turns 23/1/26 into 2026-01-23. csv::datetime writes YYYY-MM-DD HH:MM:SS."
+    ],
+    "rows": [
+      {
+        "name": "csv::parse",
+        "use": "Read CSV text into a Table. Delimiter comes from the header."
+      },
+      {
+        "name": "table.cell",
+        "use": "Read a column by name."
+      },
+      {
+        "name": "csv::number / date",
+        "use": "French number text with a dot, or YYYY-MM-DD."
       }
     ]
   },
@@ -1302,19 +1385,23 @@ export const PAGES = [
     "slug": "library/docker",
     "kicker": "library",
     "title": "docker",
-    "text": "ura install docker. Fill a Docker::Container, start it, exec a command, then stop.",
-    "code": "use \"@/core\"\nuse \"@/docker\"\n\nfn main():\n    box Docker::Container = Docker::Container::new()\n    box.image = \"alpine:3.20\"\n    box.name = \"ura-docs\"\n    box.cmd(\"sleep 30\")\n\n    match box.start():\n        case fail(why):\n            io::err(why.chars())\n            return\n        case pending():\n            io::err(\"docker: start pending\\n\")\n            return\n        case ok():\n            io::out(\"started\\n\")\n\n    ran Promise<String> = box.exec(\"echo docker ready\")\n    match ran:\n        case fail(why):\n            io::err(why.chars())\n            box.stop()\n            return\n        case pending():\n            io::err(\"docker: exec pending\\n\")\n            box.stop()\n            return\n        case ok(got):\n            io::out(got.chars())\n\n    match box.stop():\n        case fail(why):\n            io::err(why.chars())\n        case pending():\n            io::err(\"docker: stop pending\\n\")\n        case ok():\n            io::out(\"stopped\\n\")\n",
+    "text": "ura install docker. Fill a Docker::Container, bind a host, mount a volume, start it, exec a command, then stop. A named container that already exists is started again.",
+    "code": "use \"@/core\"\nuse \"@/docker\"\n\nfn main():\n    box Docker::Container = Docker::Container::new()\n    box.image = \"alpine:3.20\"\n    box.name = \"ura-docs\"\n    box.bind(\"127.0.0.1\")\n    box.cmd(\"sleep 30\")\n\n    match box.start():\n        case fail(why):\n            io::err(why.chars())\n            return\n        case pending():\n            io::err(\"docker: start pending\\n\")\n            return\n        case ok():\n            io::out(\"started\\n\")\n\n    ran Promise<String> = box.exec(\"echo docker ready\")\n    match ran:\n        case fail(why):\n            io::err(why.chars())\n            box.stop()\n            return\n        case pending():\n            io::err(\"docker: exec pending\\n\")\n            box.stop()\n            return\n        case ok(got):\n            io::out(got.chars())\n\n    match box.stop():\n        case fail(why):\n            io::err(why.chars())\n        case pending():\n            io::err(\"docker: stop pending\\n\")\n        case ok():\n            io::out(\"stopped\\n\")\n",
     "output": "started\ndocker ready\nstopped",
     "label": "docker.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/docker",
     "notes": [
-      "Docker::Container::new builds a container. image, name, and cmd set the run. start, exec, and stop talk to the Docker engine."
+      "Docker::Container::new builds a container. image, name, bind, port, volume, env, and cmd set the run. start, ready, exec, and stop talk to the Docker engine."
     ],
     "rows": [
       {
+        "name": "bind / port / volume",
+        "use": "Publish on a host address, map a TCP port, or mount a named volume."
+      },
+      {
         "name": "start / stop",
-        "use": "Create and run, or stop the container."
+        "use": "Create and run, start a named container again, or stop it."
       },
       {
         "name": "exec",
@@ -1400,9 +1487,9 @@ export const PAGES = [
     "slug": "library/mongo",
     "kicker": "library",
     "title": "mongo",
-    "text": "ura install mongo. Mongo::open needs MongoDB on 27017. Documents go in and out as JSON. This machine reports a refused connection on 127.0.0.1:27017.",
+    "text": "ura install mongo. Mongo::open takes a URI and a database name. Documents go in and out as JSON.",
     "code": "use \"@/core\"\nuse \"@/mongo\"\n\nfn main():\n    db Mongo::Db = match Mongo::open(\"mongodb://127.0.0.1:27017\", \"app\"):\n                   case fail(why):\n                       io::fatal(why)\n                       return\n                   case ok(got): got\n    io::out(\"mongo ready\\n\")\n    db.close()\n",
-    "output": "No suitable servers found (`serverSelectionTryOnce` set): [connection refused calling hello on '127.0.0.1:27017']",
+    "output": "mongo ready",
     "label": "mongo.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/mongo",
@@ -1591,140 +1678,242 @@ export const PAGES = [
     "text": "proto declares a C function. Call it from Ura."
   },
   {
-    "slug": "compiler/compiler",
-    "kicker": "compiler",
-    "title": "Compiler",
-    "text": "ura builds a program. Flags change the compile. Dumps show each step. LLVM 12 makes the machine code."
-  },
-  {
     "slug": "tooling/cli",
     "kicker": "tooling",
     "title": "CLI",
-    "text": "ura builds a program. Run ./main after the compile. ura run compiles and runs in one step. Flags take - or --. After ura run, -- starts the program's own arguments.",
-    "code": "ura main.ura\n./main\nura run main.ura\nura run main.ura -- a b\nura main.ura -live",
+    "text": "",
+    "code": "# build\nura main.ura                        # write ./main\nura main.ura math.ura               # more files, one program\n./main                              # run the binary\nura tests                           # compile tests/_.ura\n\n# run\nura run main.ura                    # compile, then run\nura run main.ura -- a b             # pass a b to the program\nura run main.ura -live              # restart when a .ura file changes\n\n# project\nura init hello                      # new program\nura init --dep shapes               # new library named shapes, also -dep\nura init --backend api              # new HTTP backend, also -backend\nura init --agent                    # copy the agent guides, also -agent\n\n# packages\nura install                         # fetch packages in ura.lock\nura install json                    # add github.com/uranest/json\nura install json ./my/json 1.2.0    # another place, and a version\nura update                          # newest safe package versions\nura list                            # show installed packages\nura remove json                     # drop a package\nura upgrade                         # replace this ura with the latest release\n\n# more\nura -help                           # this list, also --help and -h\nura -version                        # ura and LLVM versions, also --version and -v",
     "label": "cli",
-    "lang": "bash",
-    "notes": [
-      "ura tests compiles tests/_.ura in a folder. ura init, ura install, ura update, ura list, and ura remove manage a project and its packages. ura upgrade replaces this ura with the latest release.",
-      "ura init --backend writes app.ura, settings, shared, and modules/health. Compile with ura app.ura -o app.",
-      "ura init --agent copies AGENTS.md and LANGUAGE.md. ura install copies those files again."
-    ]
+    "lang": "bash"
   },
   {
     "slug": "tooling/flags",
     "kicker": "tooling",
     "title": "Flags",
-    "text": "Each flag takes - or --. -san and --san are the same. The list below says what each flag is for.",
-    "code": "ura main.ura -O2\nura main.ura --O2\nura main.ura -O0\nura main.ura -Os\nura main.ura -san\nura main.ura --san\nura main.ura -o hello\nura main.ura --o hello\nura main.ura -live\nura main.ura --live\nura -help\nura --help\nura -h\nura -version\nura --version\nura -v",
+    "text": "",
+    "code": "# - and -- are the same flag\nura main.ura -O              # optimize, same as -O2\nura main.ura -O0             # no optimize, fast compile\nura main.ura -O1             # light optimize\nura main.ura -O2             # default once -O is passed\nura main.ura -O3             # heavier optimize\nura main.ura -Os             # smaller binary\nura main.ura -Oz             # smallest binary\nura main.ura -san            # ASan and UBSan, crash prints file and line\nura main.ura -o hello        # write ./hello\n\n# dumps print one stage, then stop\nura main.ura -tokens         # print the token stream\nura main.ura -ast            # print the analyzed syntax tree\nura main.ura -ucg            # print ucg, the IR before LLVM\nura main.ura -ll             # print LLVM IR\nura main.ura -oast           # save that tree as main.ast\nura main.ura -oucg           # save that IR as main.ucg\nura main.ura -oll            # save that LLVM IR as main.ll",
     "label": "flags",
-    "lang": "bash",
-    "rows": [
-      {
-        "name": "-san",
-        "use": "Build with AddressSanitizer and UndefinedBehaviorSanitizer. A crash prints the file and line. Use it while you hunt memory bugs."
-      },
-      {
-        "name": "-O",
-        "use": "Turn on optimize, same as -O2. LLVM runs the O2 passes, then clang links with -O2."
-      },
-      {
-        "name": "-O0",
-        "use": "Skip LLVM optimize passes and ask clang for -O0. Compile stays quick, and the binary stays close to the source."
-      },
-      {
-        "name": "-O1",
-        "use": "Light optimize. LLVM runs the O1 passes, then clang links with -O1."
-      },
-      {
-        "name": "-O2",
-        "use": "Default optimize once you pass -O. Balanced speed for the finished program."
-      },
-      {
-        "name": "-O3",
-        "use": "Heavier optimize. LLVM runs the O3 passes, then clang links with -O3."
-      },
-      {
-        "name": "-Os",
-        "use": "Optimize for a smaller binary. LLVM runs the Os passes, then clang links with -Os."
-      },
-      {
-        "name": "-Oz",
-        "use": "Optimize for the smallest binary. LLVM runs the Oz passes, then clang links with -Oz."
-      },
-      {
-        "name": "-o name",
-        "use": "Write the executable as name. Without -o, ura uses the first source file stem, so main.ura becomes ./main."
-      },
-      {
-        "name": "-live",
-        "use": "After the build, watch the .ura files in the compile. When one changes, ura rebuilds with the same command line. A listening server keeps the last binary until you start it again."
-      },
-      {
-        "name": "-help",
-        "use": "Print usage and exit. --help and -h do the same."
-      },
-      {
-        "name": "-version",
-        "use": "Print the ura version and the LLVM version, then exit. --version and -v do the same."
-      }
-    ]
-  },
-  {
-    "slug": "tooling/dumps",
-    "kicker": "tooling",
-    "title": "Dumps",
-    "text": "Dump flags print or save a compile step. Each name takes - or --.",
-    "code": "ura main.ura -tokens\nura main.ura --ast\nura main.ura -ucg\nura main.ura --ll\nura main.ura -oast\nura main.ura -oucg\nura main.ura -oll",
-    "label": "dumps",
-    "lang": "bash",
-    "rows": [
-      {
-        "name": "-tokens",
-        "use": "Print the tokens. Use it to see how the lexer split the source."
-      },
-      {
-        "name": "-ast",
-        "use": "Print the analyzed tree. Use it to see types, names, and structure after the parser."
-      },
-      {
-        "name": "-ucg",
-        "use": "Print the ucg instructions. Use it to see the compiler's own IR before LLVM."
-      },
-      {
-        "name": "-ll",
-        "use": "Print the LLVM IR. Use it to see the module clang will turn into machine code."
-      },
-      {
-        "name": "-oast",
-        "use": "Save the analyzed tree to main.ast."
-      },
-      {
-        "name": "-oucg",
-        "use": "Save the ucg instructions to main.ucg."
-      },
-      {
-        "name": "-oll",
-        "use": "Save the LLVM IR to main.ll."
-      }
-    ]
-  },
-  {
-    "slug": "compiler/pipeline",
-    "kicker": "compiler",
-    "title": "Pipeline",
-    "text": "Source becomes tokens, then the tree, then ucg, then machine code.",
-    "code": "ura main.ura -ast\nura main.ura -ucg",
-    "label": "pipeline",
     "lang": "bash"
   },
   {
-    "slug": "compiler/llvm",
-    "kicker": "compiler",
-    "title": "LLVM",
-    "text": "Ura lowers through ucg, then LLVM 12 with clang.",
-    "code": "make dev\nlua config/main.lua build",
-    "label": "llvm",
-    "lang": "bash"
+    "slug": "examples/hello",
+    "kicker": "examples",
+    "title": "Hello",
+    "text": "Top-level code runs as the program. io::out writes text. fn main(): is optional.",
+    "code": "use \"@/core\"  // io, String, Array\n\nio::out(\"hello, ura\\n\")  // write text\n",
+    "label": "01-hello.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "hello, ura"
+  },
+  {
+    "slug": "examples/integers",
+    "kicker": "examples",
+    "title": "Integers",
+    "text": "Values have types. i32 is a 32-bit integer. $\"...\" interpolates a value into a string.",
+    "code": "use \"@/core\"\n\nfn main():\n    workers i32 = 10   // i32 is a 32-bit integer\n    wage i32 = 100\n    total i32 = workers * wage\n    total += 50\n    // $\"...\" interpolates a value\n    io::out($\"payroll: {total}\\n\")\n",
+    "label": "02-integers.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "payroll: 1050"
+  },
+  {
+    "slug": "examples/branches",
+    "kicker": "examples",
+    "title": "Branches",
+    "text": "if / else choose a path. The condition is a bool: True or False.",
+    "code": "use \"@/core\"\n\nfn main():\n    ready bool = True  // True or False\n    if ready:          // if / else pick a path\n        io::out(\"open\\n\")\n    else:\n        io::out(\"closed\\n\")\n",
+    "label": "03-branches.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "open"
+  },
+  {
+    "slug": "examples/strings",
+    "kicker": "examples",
+    "title": "Strings",
+    "text": "String is text with a size. size and size() are the same length. + concatenates. String::new builds one from a literal.",
+    "code": "use \"@/core\"\n\nfn main():\n    city String = \"Osaka\"\n    line String = String::new(\"next: \") + city  // + concatenates\n    io::out($\"{line}\\n\")\n    io::out($\"chars: {line.size()}\\n\")  // size() is the length\n",
+    "label": "04-strings.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "next: Osaka\nchars: 11"
+  },
+  {
+    "slug": "examples/loops",
+    "kicker": "examples",
+    "title": "Loops",
+    "text": "while repeats a block while the condition stays true.",
+    "code": "use \"@/core\"\n\nfn main():\n    day i32 = 0\n    while day < 3:  // repeat while the condition is true\n        io::out($\"day {day}\\n\")\n        day += 1\n    io::out(\"done\\n\")\n",
+    "label": "05-loops.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "day 0\nday 1\nday 2\ndone"
+  },
+  {
+    "slug": "examples/ranges",
+    "kicker": "examples",
+    "title": "Ranges",
+    "text": "for i in Range::new(a, b) walks a inclusive to b exclusive.",
+    "code": "use \"@/core\"\n\nfn main():\n    for i in Range::new(1, 5):  // 1 inclusive, 5 exclusive\n        io::out($\"slot {i}\\n\")\n",
+    "label": "06-ranges.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "slot 1\nslot 2\nslot 3\nslot 4"
+  },
+  {
+    "slug": "examples/arrays",
+    "kicker": "examples",
+    "title": "Arrays",
+    "text": "Array<T> is a growable list. Index from 0. resize makes room, then index writes a slot.",
+    "code": "use \"@/core\"\n\nfn main():\n    scores Array<i32> = [10, 20, 30]  // growable list, index from 0\n    io::out($\"first: {scores[0]}\\n\")\n    io::out($\"last:  {scores[2]}\\n\")\n    io::out($\"count: {scores.size()}\\n\")\n\n    slots Array<i32>  // resize, then write a slot\n    slots.resize(4)\n    slots[1] = 20\n    slots[3] = 40\n    io::out($\"slot:  {slots[1]} hole: {slots[2]} size: {slots.size()}\\n\")\n",
+    "label": "07-arrays.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "first: 10\nlast:  30\ncount: 3\nslot:  20 hole: 0 size: 4"
+  },
+  {
+    "slug": "examples/iteration",
+    "kicker": "examples",
+    "title": "Iteration",
+    "text": "for name in names visits each element. Methods like upper() belong to the value.",
+    "code": "use \"@/core\"\n\nfn main():\n    names Array<String>\n    names.push(String::new(\"ada\"))\n    names.push(String::new(\"grace\"))\n    names.push(String::new(\"linus\"))\n    for name in names:  // each element\n        io::out($\"{name.upper()}\\n\")  // methods live on the value\n",
+    "label": "08-iteration.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "ADA\nGRACE\nLINUS"
+  },
+  {
+    "slug": "examples/structs",
+    "kicker": "examples",
+    "title": "Structs",
+    "text": "A struct groups fields. An unnamed literal fills them when the type is already known.",
+    "code": "use \"@/core\"\n\nstruct User:  // named fields\n    name  String\n    score i32\n\nfn main():\n    u User = { name: \"ada\", score: 42 }\n    io::out($\"{u.name}: {u.score}\\n\")\n",
+    "label": "09-structs.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "ada: 42"
+  },
+  {
+    "slug": "examples/methods",
+    "kicker": "examples",
+    "title": "Methods",
+    "text": "A function inside a struct is a method. self is the receiver.",
+    "code": "use \"@/core\"\n\nstruct User:\n    name  String\n    score i32\n\n    fn line():  // method; self is the receiver\n        io::out($\"{self.name}: {self.score}\\n\")\n\nfn main():\n    u User\n    u.name = \"grace\"\n    u.score = 99\n    u.line()\n",
+    "label": "10-methods.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "grace: 99"
+  },
+  {
+    "slug": "examples/copy",
+    "kicker": "examples",
+    "title": "Copy",
+    "text": "operator = runs when one struct is copied into another.",
+    "code": "use \"@/core\"\n\nstruct Point:\n    x i32\n    y i32\n    tag i32\n\noperator =(dst &Point, src &Point):  // runs on copy\n    dst = {\n        x: src.x,\n        y: src.y,\n        tag: 99,\n    }\n\nfn main():\n    a Point = {\n        x: 3,\n        y: 4,\n        tag: 1,\n    }\n    b Point = a\n    io::out($\"{b.x} {b.y} {b.tag}\\n\")\n",
+    "label": "11-copy.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "3 4 99"
+  },
+  {
+    "slug": "examples/nesting",
+    "kicker": "examples",
+    "title": "Nesting",
+    "text": "A struct field can be another struct. Reach it with a second dot.",
+    "code": "use \"@/core\"\n\nstruct Pulse:\n    bpm i32\n\nstruct Patient:\n    name String\n    hand Pulse  // a field can be another struct\n\nfn main():\n    p Patient\n    p.name = \"ken\"\n    p.hand.bpm = 72  // second dot reaches the inner field\n    io::out($\"{p.name}: {p.hand.bpm} bpm\\n\")\n",
+    "label": "12-nesting.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "ken: 72 bpm"
+  },
+  {
+    "slug": "examples/results",
+    "kicker": "examples",
+    "title": "Results",
+    "text": "spec is a tagged result. match handles every case.",
+    "code": "use \"@/core\"\n\nspec Age:  // tagged result\n    ok(years i32)\n    too_old()\n    none()\n\nfn report(a Age):\n    match a:  // every case\n        case ok(years):\n            io::out($\"age {years}\\n\")\n        case too_old():\n            io::out(\"rejected\\n\")\n        case none():\n            io::out(\"missing\\n\")\n\nfn main():\n    report(Age::ok(21))\n    report(Age::too_old())\n    report(Age::none())\n",
+    "label": "13-results.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "age 21\nrejected\nmissing"
+  },
+  {
+    "slug": "examples/maps",
+    "kicker": "examples",
+    "title": "Maps",
+    "text": "Map<K, V> stores keys. ports[\"https\"] = 443 writes a key. size(), contains(), and order() are methods.",
+    "code": "use \"@/core\"\n\nfn main():\n    ports Map<String, i32>\n    ports[\"http\"] = 80\n    ports[\"https\"] = 443\n    io::out($\"https {ports[\"https\"]}\\n\")\n    io::out($\"entries: {ports.size()}\\n\")\n    for name in ports.order():\n        io::out($\"{name}\\n\")\n",
+    "label": "14-maps.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "https 443\nentries: 2\nhttp\nhttps"
+  },
+  {
+    "slug": "examples/sets",
+    "kicker": "examples",
+    "title": "Sets",
+    "text": "Set<T> keeps unique values. add of a duplicate does nothing.",
+    "code": "use \"@/core\"\n\nfn main():\n    seen Set<String> = Set::new()  // unique values\n    seen.add(\"core\")\n    seen.add(\"http\")\n    seen.add(\"core\")  // duplicate does nothing\n\n    io::out($\"unique: {seen.size()}\\n\")\n    has_http bool = seen.contains(\"http\")\n    io::out($\"http? {has_http}\\n\")\n",
+    "label": "15-sets.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "unique: 2\nhttp? True"
+  },
+  {
+    "slug": "examples/inheritance",
+    "kicker": "examples",
+    "title": "From",
+    "text": "struct Child from Parent reuses fields and methods.",
+    "code": "use \"@/core\"\n\nstruct Box:\n    w i32\n    h i32\n\n    fn area() i32:\n        return self.w * self.h\n\nstruct Label from Box:  // reuses fields and methods\n    title String\n\n    fn show():\n        io::out($\"{self.title}: {self.area()}\\n\")\n\nfn main():\n    b Label\n    b.w = 4\n    b.h = 5\n    b.title = \"panel\"\n    b.show()\n",
+    "label": "16-inheritance.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "panel: 20"
+  },
+  {
+    "slug": "examples/references",
+    "kicker": "examples",
+    "title": "References",
+    "text": "&T is a reference. Pass &u so the function can change the original.",
+    "code": "use \"@/core\"\n\nstruct User:\n    name  String\n    score i32\n\nfn bump(u &User, add i32):  // &T can change the original\n    u.score += add\n\nfn main():\n    u User = {\n        name: \"ada\",\n        score: 40,\n    }\n    bump(&u, 2)\n    io::out($\"{u.name}: {u.score}\\n\")\n",
+    "label": "17-references.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "ada: 42"
+  },
+  {
+    "slug": "examples/platforms",
+    "kicker": "examples",
+    "title": "Platforms",
+    "text": "@if os == \"linux\" keeps only the matching branch at compile time.",
+    "code": "use \"@/core\"\n\nfn main():\n    @if os == \"linux\":  // kept only when this matches at compile time\n        io::out(\"linux\\n\")\n    @elif os == \"macos\":\n        io::out(\"macos\\n\")\n    @elif os == \"windows\":\n        io::out(\"windows\\n\")\n    @else:\n        io::out(\"other\\n\")\n    @end\n",
+    "label": "18-platforms.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "linux"
+  },
+  {
+    "slug": "examples/http",
+    "kicker": "examples",
+    "title": "Http",
+    "text": "Http routes a path to a handler. listen starts the server.",
+    "code": "use \"@/core\"\nuse \"@/http\"\n\ntype Req = Http::Request\ntype Res = Http::Response\n\napp Http = Http::new()\n\napp.get(\"/\", req &Req) Res:\n    return Res::ok().html(\"<h1>ura</h1>\")\n\napp.get(\"/health\", req &Req) Res:\n    return Res::ok().json()\n\nmatch app.listen(8080):\n    case fail(why):\n        io::err(why.chars())\n",
+    "label": "19-http.ura",
+    "lang": "ura",
+    "run": false,
+    "output": "GET /        -> <h1>ura</h1>\nGET /health  -> {\"ok\":true}"
+  },
+  {
+    "slug": "examples/board",
+    "kicker": "examples",
+    "title": "Board",
+    "text": "Structs, arrays, spec, and match in one program.",
+    "code": "use \"@/core\"\n\nspec Grade:\n    low()\n    mid(n i32)\n    high()\n\nstruct Item:\n    name  String\n    score i32\n\n    fn line():\n        io::out($\"  {self.name}  {self.score}\\n\")\n\noperator =(dst &Item, src &Item):\n    dst.name = src.name\n    dst.score = src.score\n\nfn grade(item &Item) Grade:\n    if item.score >= 90:\n        return Grade::high()\n    if item.score >= 60:\n        return Grade::mid(item.score)\n    return Grade::low()\n\nfn stamp(g Grade):\n    match g:\n        case high():\n            io::out(\"    -> high\\n\")\n        case mid(n):\n            io::out($\"    -> mid {n}\\n\")\n        case low():\n            io::out(\"    -> low\\n\")\n\nfn main():\n    board Array<Item> = [\n        { name: \"ada\", score: 94 },\n        { name: \"ken\", score: 71 },\n        { name: \"linus\", score: 40 }\n    ]\n\n    io::out(\"board\\n\")\n    for item in board:  // structs + array + spec + match\n        item.line()\n        stamp(grade(&item))\n",
+    "label": "20-board.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "board\n  ada  94\n    -> high\n  ken  71\n    -> mid 71\n  linus  40\n    -> low"
   }
 ];
 export const HELLO = {

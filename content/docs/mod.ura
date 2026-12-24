@@ -1,26 +1,7 @@
 use "@/core"
 
-mod ui:
-    WIDTH i32 = 80
-    enum Color:
-        red
-        green
-        blue
-    struct Point:
-        x i32
-        y i32
-    fn paint(c Color):
-        match c:
-            case Color::green:
-                io::out("green\n")
-            default:
-                io::out("other\n")
-
-    mod color:
-        fn name() String:
-            return String::new("ui")
+mod catalog:
+    titles Array<String> = ["Dune", "Neuromancer", "Kindred"]
 
 fn main():
-    p ui::Point = { x: 2, y: 7 }
-    io::out($"{ui::WIDTH} {p.x},{p.y} {ui::color::name()}\n")
-    ui::paint(ui::Color::green)
+    io::out($"{catalog::titles[0]}\n")

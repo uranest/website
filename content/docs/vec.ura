@@ -1,0 +1,22 @@
+struct Vec:
+    x i32
+    y i32
+
+    pub fn new(x i32, y i32) Vec:
+        return {
+            x: x,
+            y: y
+        }
+
+operator + (left &Vec, right &Vec) Vec:
+    return Vec::new(left.x + right.x, left.y + right.y)
+
+operator - (left &Vec, right &Vec) Vec:
+    return Vec::new(left.x - right.x, left.y - right.y)
+
+operator += (left &Vec, right &Vec):
+    left.x += right.x
+    left.y += right.y
+
+operator == (left &Vec, right &Vec) bool:
+    return left.x == right.x and left.y == right.y

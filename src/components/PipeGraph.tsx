@@ -15,8 +15,8 @@ function centers() {
   const root = document.querySelector(".pipe-story");
   if (!root) return [];
   const box = root.getBoundingClientRect();
-  return [...root.querySelectorAll(".pipe-step")].map((step) => {
-    const r = step.getBoundingClientRect();
+  return [...root.querySelectorAll(".pipe-mark")].map((mark) => {
+    const r = mark.getBoundingClientRect();
     return {
       x: r.left - box.left + r.width / 2,
       y: r.top - box.top + r.height / 2,
@@ -75,15 +75,22 @@ export default function PipeGraph() {
       <div className="pipe-story">
         <svg className="pipe-links" aria-hidden="true">
           <path className="pipe-wire" fill="none" />
-          <circle className="pipe-dot" r="4" />
+          <circle className="pipe-dot" r="5" />
         </svg>
         <ura-loop on={STEPS}>
           {(item, i) => (
-            <div className={i === at ? "pipe-step is-on" : "pipe-step"}>{item.label}</div>
+            <div className={i === at ? "pipe-step is-on" : i < at ? "pipe-step is-done" : "pipe-step"}>
+              <span className="pipe-mark" aria-hidden="true"></span>
+              <span className="pipe-index">{String(i + 1).padStart(2, "0")}</span>
+              <span className="pipe-label">{item.label}</span>
+              <span className="pipe-note">{item.note}</span>
+            </div>
           )}
         </ura-loop>
       </div>
-      <p className="pipe-note">{STEPS[at].note}</p>
+      <p className="pipe-install">
+        <code>ura install</code> fetches packages into <code>~/.ura/deps</code>.
+      </p>
     </div>
   );
 }

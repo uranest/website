@@ -1,0 +1,45 @@
+use "@/core"
+use "./vec"
+use "./rect"
+use "./paint"
+
+struct Ball:
+    pos Vec
+    vel Vec
+
+    pub fn new() Ball:
+        ball Ball
+        ball.reset()
+        return ball
+
+    fn reset():
+        self.pos = Vec::new(154, 16)
+        self.vel = Vec::new(2, 2)
+
+    fn box() Rect:
+        return Rect::new(self.pos.x, self.pos.y, 12, 12)
+
+    fn step(paddle Rect):
+        next Rect = self.box() + self.vel
+        self.pos += self.vel
+
+        if next.x <= 0:
+            self.pos.x = 0
+            self.vel = self.vel - Vec::new(2 * self.vel.x, 0)
+        if next.right() >= court::width:
+            self.pos.x = court::width - next.w
+            self.vel = self.vel - Vec::new(2 * self.vel.x, 0)
+        if next.y <= 0:
+            self.pos.y = 0
+            self.vel = self.vel - Vec::new(0, 2 * self.vel.y)
+
+        next = self.box()
+        if self.vel.y > 0 and next.hits(paddle):
+            io::out("hit\n")
+            self.vel = self.vel - Vec::new(0, 2 * self.vel.y)
+            self.pos.y = paddle.y - next.h
+
+        next = self.box()
+        if next.y >= court::height:
+            io::out("miss\n")
+            self.reset()

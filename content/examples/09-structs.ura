@@ -5,7 +5,5 @@ struct User:  // named fields
     score i32
 
 fn main():
-    u User
-    u.name = "ada"
-    u.score = 42
+    u User = { name: "ada", score: 42 }
     io::out($"{u.name}: {u.score}\n")

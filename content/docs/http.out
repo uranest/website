@@ -1,0 +1,4 @@
+404 {"error":"no route"}
+400 need title
+500 {"error":"server"}
+{"detail":[{"type":"missing","loc":["body","title"],"msg":"Field required"}]}

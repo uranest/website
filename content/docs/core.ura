@@ -1,8 +1,7 @@
 use "@/core"
 
 fn main():
-    names Array<String>
-    names.push(String::new("ada"))
+    names Array<String> = ["ada", "grace"]
     ages Map<String, i32>
-    ages.put("ada", 36)
-    io::out($"{names[0]} {ages.size()} {max::i32Type}\n")
+    ages["ada"] = 36
+    io::out($"{names[0]} {names.size()} {ages.size()} {max::i32Type}\n")

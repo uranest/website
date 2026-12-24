@@ -39,16 +39,41 @@
   --pipe: #e0a15a;
   --focus: #6aa2f0;
   --nav-h: 3.5rem;
+  --rail-h: 0px;
+  --chrome-h: var(--nav-h);
+  --page-h: 100dvh;
+  --page-body-h: calc(100dvh - var(--chrome-h));
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --dur: 220ms;
   --dur-fast: 120ms;
   --reveal: 420ms;
   --space-section: 6.25rem;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
   --wrap: 1320px;
   --wrap-code: 1320px;
   --wrap-docs: 1320px;
   --radius: 10px;
   --radius-pill: 999px;
+  --type-kicker: 0.72rem;
+  --type-display: clamp(2.4rem, 6vw, 4.4rem);
+  --type-page: clamp(2.15rem, 4.2vw, 3.15rem);
+  --type-lede: 1.08rem;
+  --type-body: 1rem;
+  --type-ui: 0.92rem;
+  --type-nav: 0.9rem;
+  --type-rail: 0.84rem;
+  --type-small: 0.82rem;
+  --type-code: 0.86rem;
+  --type-code-sm: 0.74rem;
+  --type-orbit: 0.72rem;
+  --type-orbit-sm: 8px;
 }
 
 [data-mode="light"] {

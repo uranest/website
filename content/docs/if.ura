@@ -9,6 +9,7 @@ fn main():
     else:
         io::out("custom port\n")
 
-    // if as a value: pick a port without a temp dance
-    listen i32 = if port == 0: 8080 else: port
-    io::out($"{listen}\n")
+    // if as a value: keep the whole if/elif/else on one line
+    score i32 = 81
+    band String = if score >= 90: "high" elif score >= 60: "mid" else: "low"
+    io::out($"{band}\n")
