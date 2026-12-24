@@ -142,8 +142,8 @@ export const LIB_BENCHES: Record<string, LibBench> = {
     title: "http",
     parts: [
       ura("new", "new", `use "@/core"\nuse "@/http"\n\nfn main():\n    app Http = Http::new()\n    io::out("http ready\\n")\n`, "http ready"),
-      ura("get", "get", `use "@/core"\nuse "@/http"\n\nfn main():\n    app Http = Http::new()\n    app.get("/", req &Http::Request) Http::Response:\n        return Http::Response::ok().text("hi")\n    io::out("route ready\\n")\n`, "route ready"),
-      ura("listen", "listen", `use "@/core"\nuse "@/http"\n\nfn main():\n    app Http = Http::new()\n    app.get("/", req &Http::Request) Http::Response:\n        return Http::Response::ok().text("hi")\n    match app.listen(8080):\n        case fail(why):\n            io::err(why.chars())\n        case pending():\n            io::err("listen pending\\n")\n        case ok():\n            io::out("listening\\n")\n`, "", false),
+      ura("get", "get", `use "@/core"\nuse "@/http"\n\ntype Req = Http::Request\ntype Res = Http::Response\n\napp Http = Http::new()\napp.get("/", req &Req) Res:\n    return Res::ok().text("hi")\nio::out("route ready\\n")\n`, "route ready"),
+      ura("listen", "listen", `use "@/core"\nuse "@/http"\n\ntype Req = Http::Request\ntype Res = Http::Response\n\napp Http = Http::new()\napp.get("/", req &Req) Res:\n    return Res::ok().text("hi")\nmatch app.listen(8080):\n    case fail(why):\n        io::err(why.chars())\n    case pending():\n        io::err("listen pending\\n")\n`, "", false),
     ],
   },
 

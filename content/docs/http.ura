@@ -1,21 +1,23 @@
 use "@/core"
 use "@/http"
 
-fn main():
-    app Http = Http::new()
+type Req = Http::Request
+type Res = Http::Response
 
-    app.get("/", req &Http::Request) Http::Response:
-        return Http::Response::ok().text("hi")
+app Http = Http::new()
 
-    app.get("/health", req &Http::Request) Http::Response:
-        return Http::Response::ok().json()
+app.get("/", req &Req) Res:
+    return Res::ok().text("hi")
 
-    app.get("/notes/:id", req &Http::Request) Http::Response:
-        id String = req.param("id")
-        return Http::Response::ok().text(id)
+app.get("/health", req &Req) Res:
+    return Res::ok().json()
 
-    match app.listen(8080):
-        case fail(why):
-            io::err(why.chars())
-        case pending():
-            io::err("listen pending\n")
+app.get("/notes/:id", req &Req) Res:
+    id String = req.param("id")
+    return Res::ok().text(id)
+
+match app.listen(8080):
+    case fail(why):
+        io::err(why.chars())
+    case pending():
+        io::err("listen pending\n")

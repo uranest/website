@@ -237,7 +237,7 @@ const pages = [
   ),
   note(
     page("language/handlers", "functions", "Caller", "A call can take a trailing block. The block is the last argument.", "handlers"),
-    ["HTTP routes use the same shape: app.get(\"/\", req &Http::Request) Http::Response: then the handler body."],
+    ["HTTP routes use the same shape: app.get(\"/\", req &Req) Res: then the handler body."],
   ),
   note(
     page("language/pack", "functions", "Pack", "fn join(...args) packs mixed extras as Array<Any>. Read arg.type, then cast with arg as T. io::out and io::err print the line.", "pack"),
@@ -509,8 +509,9 @@ const pages = [
   note(
     repo(show("library/http", "library", "http", "ura install http. Http::new() builds a server. A route returns Http::Response.", "http"), "http"),
     [
+      "Write type Req = Http::Request and type Res = Http::Response in your file. Handlers can then use Req and Res.",
       "app.get and app.post register a route. app.listen(port) serves until the process stops.",
-      "Http::Response::ok().json() writes {\"ok\":true}. Http::Response::notFound().json(\"no route\") writes {\"error\":\"no route\"}.",
+      "Res::ok().json() writes {\"ok\":true}. Res::notFound().json(\"no route\") writes {\"error\":\"no route\"}.",
       "ok().text and ok().html write plain text and HTML. json(doc) writes a JSON value.",
       "Http::Client::tcp calls the server. client.get(path) returns the reply.",
       "req.param reads a path slot. req.query reads a query name. req.doc reads a JSON object body.",

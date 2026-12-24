@@ -2,6 +2,9 @@ use "@/core"
 use "@/db"
 use "@/http"
 
+type Req = Http::Request
+type Res = Http::Response
+
 fn open() Db:
     db Db = Db::new(Db::Driver::SQLITE)
 
@@ -31,7 +34,7 @@ fn boot():
 
     db.shutdown()
 
-fn list(req &Http::Request) Http::Response:
+fn list(req &Req) Res:
     db Db = open()
     body String
 
@@ -43,19 +46,19 @@ fn list(req &Http::Request) Http::Response:
     }):
         case fail(e):
             db.shutdown()
-            return Http::Response::internalError().text(e)
+            return Res::internalError().text(e)
         case pending():
             db.shutdown()
-            return Http::Response::internalError().text("pending\n")
+            return Res::internalError().text("pending\n")
         case ok(rows):
             body += $"notes {rows.size()}\n"
             for row in rows:
                 body += $"{row[0]}  {row[1]}  [{row[2]}]\n"
 
     db.shutdown()
-    return Http::Response::ok().text(body)
+    return Res::ok().text(body)
 
-fn add(req &Http::Request) Http::Response:
+fn add(req &Req) Res:
     db Db = open()
     cut i32 = req.body.find("|")
     title String = req.body
@@ -70,25 +73,25 @@ fn add(req &Http::Request) Http::Response:
     match db.exec(sql):
         case fail(e):
             db.shutdown()
-            return Http::Response::internalError().text(e)
+            return Res::internalError().text(e)
         case pending():
             db.shutdown()
-            return Http::Response::internalError().text("pending\n")
+            return Res::internalError().text("pending\n")
 
     db.shutdown()
-    return Http::Response::created().text($"saved {title}\n")
+    return Res::created().text($"saved {title}\n")
 
-fn health(req &Http::Request) Http::Response:
-    return Http::Response::ok().json()
+fn health(req &Req) Res:
+    return Res::ok().json()
 
-fn miss() Http::Response:
-    return Http::Response::notFound().json("no route")
+fn miss() Res:
+    return Res::notFound().json("no route")
 
 fn hit(app &Http, method String, path String, body String):
     sock Socket
     raw String = $"{method} {path} HTTP/1.1\r\nHost: notes\r\n\r\n{body}"
 
-    match Http::Request::parse(raw, sock):
+    match Req::parse(raw, sock):
         case fail(e):
             io::err(e.chars())
             return
@@ -96,7 +99,7 @@ fn hit(app &Http, method String, path String, body String):
             return
         case ok(req):
             at i32 = app.find(req.method, req.path)
-            res Http::Response = miss()
+            res Res = miss()
 
             if at >= 0:
                 h Handler = app.routes[at].h

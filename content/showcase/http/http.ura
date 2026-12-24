@@ -8,6 +8,9 @@ use "./write"
 // no fn main: top-level code is the program, like Python.
 // ura adds main for you.
 
+type Req = Http::Request
+type Res = Http::Response
+
 api.db = Db::new(Db::Driver::SQLITE)
 
 match api.db.connect(":memory:"):
@@ -21,14 +24,14 @@ query({
     body: "id integer primary key, title text, tag text"
 })
 
-api.docs.get("/", req &Http::Request) Http::Response:
-    return Http::Response::ok().html("<h1>notes api</h1>")
-api.docs.get("/docs", req &Http::Request) Http::Response:
+api.docs.get("/", req &Req) Res:
+    return Res::ok().html("<h1>notes api</h1>")
+api.docs.get("/docs", req &Req) Res:
     text String = "GET /notes\n"
                   "POST /notes\n"
                   "PUT /notes\n"
                   "DELETE /notes"
-    return Http::Response::ok().text(text)
+    return Res::ok().text(text)
 api.app.mount(api.docs)
 
 api.app.get("/health", health)

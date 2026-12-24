@@ -1,5 +1,8 @@
 use "@/http"
 
+type Req = Http::Request
+type Res = Http::Response
+
 type Call = Array<i8[]>
 
 struct Api:
@@ -7,14 +10,14 @@ struct Api:
     docs Http
     db   Db
 
-    fn miss() Http::Response:
-        return Http::Response::notFound().json("no route")
+    fn miss() Res:
+        return Res::notFound().json("no route")
 
     fn hit(method String, path String, body String):
         sock Socket
         raw String = $"{method} {path} HTTP/1.1\r\nHost: notes\r\n\r\n{body}"
 
-        match Http::Request::parse(raw, sock):
+        match Req::parse(raw, sock):
             case fail(e):
                 io::err(e.chars())
                 return
@@ -22,7 +25,7 @@ struct Api:
                 return
             case ok(req):
                 at i32 = self.app.find(req.method, req.path)
-                res Http::Response = self.miss()
+                res Res = self.miss()
 
                 if at >= 0:
                     h Handler = self.app.routes[at].h
