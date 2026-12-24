@@ -1,21 +1,15 @@
 use "@/core"
 use "@/http"
 
-type Req = Http::Request
 type Res = Http::Response
 
-app Http = Http::new()
-
-app.get("/", req &Req) Res:
-    return Res::ok().text("hi")
-
-app.get("/health", req &Req) Res:
-    return Res::ok().json()
-
-app.get("/notes/:id", req &Req) Res:
-    id String = req.param("id")
-    return Res::ok().text(id)
-
-match app.listen(8080):
-    case fail(why): io::fatal(why)
-    case ok():
+fn main():
+    miss Res = Res::notFound().json("no route")
+    bad Res = Res::badRequest().text("need title")
+    boom Res = Res::internalError().json("server")
+    keys Array<String> = ["title"]
+    missReq Res = Res::invalid(keys)
+    io::out($"{miss.status} {miss.data}\n")
+    io::out($"{bad.status} {bad.data}\n")
+    io::out($"{boom.status} {boom.data}\n")
+    io::out($"{missReq.data}\n")

@@ -1133,7 +1133,7 @@ export const PAGES = [
     "kicker": "library",
     "title": "http",
     "text": "ura install http. Http::new() builds a server. A route returns Http::Response. Status helpers return the reply. json(String) on status 400 or higher becomes {error}. A Json body can keep {detail}.",
-    "code": "use \"@/core\"\nuse \"@/http\"\n\ntype Req = Http::Request\ntype Res = Http::Response\n\napp Http = Http::new()\n\napp.get(\"/\", req &Req) Res:\n    return Res::ok().text(\"hi\")\n\napp.get(\"/health\", req &Req) Res:\n    return Res::ok().json()\n\napp.get(\"/notes/:id\", req &Req) Res:\n    id String = req.param(\"id\")\n    return Res::ok().text(id)\n\nmatch app.listen(8080):\n    case fail(why): io::fatal(why)\n    case ok():\n",
+    "code": "use \"@/core\"\nuse \"@/http\"\n\ntype Res = Http::Response\n\nfn main():\n    miss Res = Res::notFound().json(\"no route\")\n    bad Res = Res::badRequest().text(\"need title\")\n    boom Res = Res::internalError().json(\"server\")\n    keys Array<String> = [\"title\"]\n    missReq Res = Res::invalid(keys)\n    io::out($\"{miss.status} {miss.data}\\n\")\n    io::out($\"{bad.status} {bad.data}\\n\")\n    io::out($\"{boom.status} {boom.data}\\n\")\n    io::out($\"{missReq.data}\\n\")\n",
     "label": "http.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/http",

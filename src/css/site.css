@@ -529,8 +529,7 @@ img { max-width: 100%; height: auto; }
   position: sticky;
   top: 0;
   z-index: 40;
-  backdrop-filter: blur(12px);
-  background: color-mix(in srgb, var(--raised) 86%, var(--bg));
+  background: var(--raised);
   border-bottom: 1px solid var(--line);
 }
 .site-header .bar {
@@ -1148,8 +1147,7 @@ a.chip:hover {
   margin: 0;
   padding: 0.45rem max(0.7rem, calc((100% - min(var(--wrap-code), calc(100% - 1.5rem))) / 2));
   border-bottom: 1px solid var(--line);
-  background: color-mix(in srgb, var(--raised) 88%, var(--bg));
-  backdrop-filter: blur(10px);
+  background: var(--raised);
   font-family: "IBM Plex Sans", system-ui, sans-serif;
   font-size: 0.84rem;
 }
@@ -2618,8 +2616,13 @@ a.chip:hover {
   transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
 }
 @media (max-width: 720px) {
-  .lib-map { height: auto; min-height: 0; }
-  .lib-map-stage { display: none; }
+  .lib-map { height: auto; min-height: 0; overflow: visible; }
+  .lib-map-stage {
+    display: block;
+    flex: none;
+    height: min(28rem, 92vw);
+    min-height: 22rem;
+  }
   .lib-map-list { display: grid; }
   .lib-sheet { width: 100%; }
   .lib-deps { grid-template-columns: 1fr; }
