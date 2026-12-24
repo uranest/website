@@ -71,6 +71,7 @@ function Home() {
         <div className="wrap-code">
           <p className="kicker">Install</p>
           <h2 className="display section-title">Get the compiler</h2>
+          <p className="lede">Compiling a file walks these steps. ura install fetches packages into ~/.ura/deps.</p>
         </div>
         <div className="wrap-code">
           <PipeGraph />

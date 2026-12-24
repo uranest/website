@@ -1,12 +1,12 @@
 import Ura, { State } from "ura";
 
 const STEPS = [
-  { id: "deps", label: "ura install", note: "ura.lock is read, packages land in ~/.ura/deps, and ./deps is linked." },
-  { id: "lexer", label: "lexer", note: "main.ura is cut into tokens. use files are pasted in." },
-  { id: "tree", label: "tree", note: "Tokens become a tree. Names and types are resolved." },
+  { id: "lexer", label: "lexer", note: "The source is cut into tokens. use files are pasted in." },
+  { id: "tree", label: "tree", note: "Tokens become a tree." },
+  { id: "analyze", label: "analyze", note: "Names and types are checked." },
   { id: "normalize", label: "normalize", note: "The tree is rewritten into a simpler form." },
-  { id: "ucg", label: "ucg", note: "The tree becomes instructions. Unused functions are dropped." },
-  { id: "passes", label: "LLVM passes", note: "ucg lowers to LLVM 12. -O runs the optimization passes." },
+  { id: "ucg", label: "ucg", note: "The tree becomes Ura instructions." },
+  { id: "llvm", label: "LLVM", note: "ucg lowers to LLVM. -O runs the optimization passes." },
   { id: "bin", label: "machine code", note: "clang links the binary." },
 ];
 
@@ -83,6 +83,7 @@ export default function PipeGraph() {
           )}
         </ura-loop>
       </div>
+      <p className="pipe-note">{STEPS[at].note}</p>
     </div>
   );
 }
