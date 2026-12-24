@@ -2,13 +2,9 @@ use "@/core"
 use "@/postgres"
 
 fn main():
-    login Postgres::Login = {
-        host: "127.0.0.1",
-        port: 5432,
-        user: "ura",
-        password: "ura",
-        name: "ura"
-    }
+    login Postgres::Login = Postgres::Login::new("127.0.0.1", 5432)
+    login.account = Postgres::User::new("ura", "", "ura")
+    login.name = "ura"
     db Postgres = match Postgres::open(login):
                   case fail(why):
                       io::fatal(why)

@@ -173,14 +173,14 @@ export const LIB_BENCHES: Record<string, LibBench> = {
   "library/postgres": {
     title: "postgres",
     parts: [
-      ura("open", "open", `use "@/core"\nuse "@/postgres"\n\nfn main():\n    login Postgres::Login = {\n        host: "127.0.0.1",\n        port: 5432,\n        user: "ura",\n        password: "ura",\n        name: "ura"\n    }\n    match Postgres::open(login):\n        case fail(why):\n            io::err(why.chars())\n        case ok(db):\n            io::out("postgres open\\n")\n            db.close()\n`, `postgres open 127.0.0.1:5432/ura: connection to server at "127.0.0.1", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?`),
+      ura("open", "open", `use "@/core"\nuse "@/postgres"\n\nfn main():\n    login Postgres::Login = Postgres::Login::new("127.0.0.1", 5432)\n    login.account = Postgres::User::new("ura", "", "ura")\n    login.name = "ura"\n    match Postgres::open(login):\n        case fail(why):\n            io::err(why.chars())\n        case ok(db):\n            io::out("postgres open\\n")\n            db.close()\n`, `postgres open 127.0.0.1:5432/ura: connection to server at "127.0.0.1", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?`),
     ],
   },
 
   "library/clickhouse": {
     title: "clickhouse",
     parts: [
-      ura("open", "open", `use "@/core"\nuse "@/clickhouse"\n\nfn main():\n    login Clickhouse::Login = {\n        host: "127.0.0.1",\n        port: 8123,\n        user: "default",\n        password: "",\n        name: "default"\n    }\n    match Clickhouse::open(login):\n        case fail(why):\n            io::err(why.chars())\n        case ok(db):\n            io::out("clickhouse open\\n")\n            db.close()\n`, "clickhouse open 127.0.0.1:8123: connect: Connection refused"),
+      ura("open", "open", `use "@/core"\nuse "@/clickhouse"\n\nfn main():\n    login Clickhouse::Login = Clickhouse::Login::new("127.0.0.1", 8123)\n    login.account = Clickhouse::User::new("default", "", "")\n    login.name = "default"\n    match Clickhouse::open(login):\n        case fail(why):\n            io::err(why.chars())\n        case ok(db):\n            io::out("clickhouse open\\n")\n            db.close()\n`, "clickhouse open 127.0.0.1:8123: connect: Connection refused"),
     ],
   },
 

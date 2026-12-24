@@ -2,13 +2,9 @@ use "@/core"
 use "@/clickhouse"
 
 fn main():
-    login Clickhouse::Login = {
-        host: "127.0.0.1",
-        port: 8123,
-        user: "default",
-        password: "",
-        name: "default"
-    }
+    login Clickhouse::Login = Clickhouse::Login::new("127.0.0.1", 8123)
+    login.account = Clickhouse::User::new("default", "", "")
+    login.name = "default"
     db Clickhouse = match Clickhouse::open(login):
                     case fail(why):
                         io::fatal(why)
