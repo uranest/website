@@ -243,7 +243,7 @@ function Preview(props: { item: Lib }) {
 
 export default function LibGallery(props: { gallery?: string }) {
   const gallery = props.gallery === "projects" || props.gallery === "tools" ? props.gallery : "libraries";
-  const kind = gallery === "projects" ? "Project" : gallery === "tools" ? "Tool" : "Library";
+  const kind = gallery === "projects" ? "Project" : "Tool";
   const [filter, setFilter] = State("all");
   const [openId, setOpenId] = State("");
   const [copied, setCopied] = State("");

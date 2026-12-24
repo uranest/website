@@ -1,7 +1,7 @@
 import Ura, { State, getCurrentRoute } from "ura";
 import Link from "@/components/Link.js";
 
-const RAIL = ["hero", "libraries", "tools", "speed", "projects", "install"];
+const RAIL = ["hero", "tools", "speed", "projects", "install"];
 
 function NavIcon(props) {
   const name = props.name;
@@ -94,7 +94,6 @@ export default function Shell(props, children) {
       <ura-if cond={!!props.rail}>
         <nav className="idea-rail sticky top-[var(--nav-h)] z-[8] flex w-full flex-wrap items-center gap-0.5 border-b border-line bg-[color-mix(in_srgb,var(--raised)_88%,var(--bg))] px-[max(0.7rem,calc((100%-min(1320px,calc(100%-1.5rem)))/2))] py-1.5 text-[0.84rem] backdrop-blur-md" aria-label="On this page">
           {railLink("hero", "Language")}
-          {railLink("libraries", "Libraries")}
           {railLink("tools", "Tools")}
           {railLink("speed", "Benchmark")}
           {railLink("projects", "Projects")}
