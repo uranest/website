@@ -75,6 +75,8 @@ export default function Shell(props, children) {
           <ul className="nav-links m-0 ml-auto hidden list-none gap-0.5 p-0 min-[720px]:flex">
             <li><Link href="/" className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[0.9rem] text-muted no-underline hover:text-accent-hi" current={path === "/" || path === "/home" ? "page" : null}><NavIcon name="home" /><span className="nav-label min-[720px]:max-[979px]:hidden">Home</span></Link></li>
             <li><Link href="/docs" className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[0.9rem] text-muted no-underline hover:text-accent-hi" current={path.startsWith("/docs") ? "page" : null}><NavIcon name="docs" /><span className="nav-label min-[720px]:max-[979px]:hidden">Docs</span></Link></li>
+            <li><Link href="/versions" className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[0.9rem] text-muted no-underline hover:text-accent-hi" current={path === "/versions" ? "page" : null}><span className="nav-label">Versions</span></Link></li>
+            <li><Link href="/history" className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[0.9rem] text-muted no-underline hover:text-accent-hi" current={path === "/history" ? "page" : null}><span className="nav-label">History</span></Link></li>
             <li><a href="https://github.com/uranest/ura" className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[0.9rem] text-muted no-underline hover:text-accent-hi" aria-label="GitHub"><NavIcon name="github" /><span className="nav-label min-[720px]:max-[979px]:hidden">GitHub</span></a></li>
           </ul>
           <div className="nav-actions flex items-center gap-1.5">
@@ -88,6 +90,8 @@ export default function Shell(props, children) {
         <ul className="mobile-nav wrap-code m-0 list-none border-t border-line px-0 py-2 min-[720px]:hidden" hidden={!open()}>
           <li><Link href="/" className="flex items-center gap-2 py-2 text-ink no-underline"><NavIcon name="home" /><span>Home</span></Link></li>
           <li><Link href="/docs" className="flex items-center gap-2 py-2 text-ink no-underline"><NavIcon name="docs" /><span>Docs</span></Link></li>
+          <li><Link href="/versions" className="flex items-center gap-2 py-2 text-ink no-underline"><span>Versions</span></Link></li>
+          <li><Link href="/history" className="flex items-center gap-2 py-2 text-ink no-underline"><span>History</span></Link></li>
           <li><a href="https://github.com/uranest/ura" className="flex items-center gap-2 py-2 text-ink no-underline"><NavIcon name="github" /><span>GitHub</span></a></li>
         </ul>
       </header>
@@ -106,6 +110,8 @@ export default function Shell(props, children) {
           <nav className="flex flex-wrap gap-4" aria-label="Footer">
             <Link href="/" className="text-muted no-underline hover:text-accent-hi">Home</Link>
             <Link href="/docs" className="text-muted no-underline hover:text-accent-hi">Docs</Link>
+            <Link href="/versions" className="text-muted no-underline hover:text-accent-hi">Versions</Link>
+            <Link href="/history" className="text-muted no-underline hover:text-accent-hi">History</Link>
             <a href="https://github.com/uranest/ura" className="text-muted no-underline hover:text-accent-hi">GitHub</a>
             <Link href="/docs/start/install" className="text-muted no-underline hover:text-accent-hi">Install</Link>
           </nav>

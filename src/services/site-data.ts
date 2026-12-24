@@ -658,6 +658,7 @@ export const PAGES = [
     "notes": [
       "ura.lock is written by ura. Keep it in git. Each line is dep name version url.",
       "ura update takes the newest safe version of each package. ura list shows what you have. ura remove json forgets a package.",
+      "The versions page lists the tag and commit each repo publishes. The history page lists recent GitHub commits for the compiler and the libraries.",
       "ura init --dep writes a library. @/ is gitignored because it is a set of links into ~/.ura/deps.",
       "Load a library with use \"@/name\". A namespace is called as io::out or test::same. A local value starts with Type::new. A resource starts with Type::open and returns Promise. A facade starts with Type::new(backend), then open. Gpu::open picks the first backend that answers.",
       "Bind a failed open with match. The fail arm calls io::fatal(why) and returns. case ok(got): got keeps the value. A statement match can call io::fatal(why) on the same line as case fail. Work through methods, then drop the value or call close when the status matters."

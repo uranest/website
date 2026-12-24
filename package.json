@@ -9,7 +9,8 @@
     "start": "node scripts/sync-install.mjs && node scripts/vendor-cm.mjs && node scripts/gen-data.mjs && node ./scripts/commands/dev.ts",
     "dev": "node scripts/sync-install.mjs && node scripts/vendor-cm.mjs && node scripts/gen-data.mjs && node ./scripts/commands/dev.ts",
     "build": "node scripts/sync-install.mjs && node scripts/vendor-cm.mjs && node scripts/gen-data.mjs && node ./scripts/commands/build.ts",
-    "check:examples": "node scripts/check-examples.mjs"
+    "check:examples": "node scripts/check-examples.mjs",
+    "history": "node scripts/gen-history.mjs"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",

@@ -28,6 +28,20 @@ function pageInfo(path) {
   if (path === "/" || path === "/home") {
     return { title: "Ura", desc: HOME, robots: "index,follow" };
   }
+  if (path === "/versions") {
+    return {
+      title: "Versions",
+      desc: "Published tags and commits for the Ura compiler and libraries.",
+      robots: "index,follow",
+    };
+  }
+  if (path === "/history") {
+    return {
+      title: "History",
+      desc: "Recent GitHub commits for the Ura compiler and libraries.",
+      robots: "index,follow",
+    };
+  }
   if (path === "/packages") {
     const item = PAGES.find((page) => page.slug === "library/core");
     return {

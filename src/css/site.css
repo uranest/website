@@ -2234,6 +2234,17 @@ a.chip:hover {
 .bench-table tbody tr:last-child td {
   border-bottom: 0;
 }
+.hist-repo {
+  margin: 1.6rem 0 0;
+}
+.hist-table td,
+.hist-table th {
+  text-align: left;
+}
+.hist-table .hist-msg {
+  white-space: normal;
+  text-align: left;
+}
 .bench-table tbody tr.is-ura th,
 .bench-table tbody tr.is-ura td {
   color: var(--accent-hi);

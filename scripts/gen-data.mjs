@@ -336,6 +336,7 @@ const pages = [
       [
         "ura.lock is written by ura. Keep it in git. Each line is dep name version url.",
         "ura update takes the newest safe version of each package. ura list shows what you have. ura remove json forgets a package.",
+        "The versions page lists the tag and commit each repo publishes. The history page lists recent GitHub commits for the compiler and the libraries.",
         "ura init --dep writes a library. @/ is gitignored because it is a set of links into ~/.ura/deps.",
         "Load a library with use \"@/name\". A namespace is called as io::out or test::same. A local value starts with Type::new. A resource starts with Type::open and returns Promise. A facade starts with Type::new(backend), then open. Gpu::open picks the first backend that answers.",
         "Bind a failed open with match. The fail arm calls io::fatal(why) and returns. case ok(got): got keeps the value. A statement match can call io::fatal(why) on the same line as case fail. Work through methods, then drop the value or call close when the status matters.",
@@ -793,7 +794,7 @@ fs.writeFileSync(path.join(root, "src/services/site-data.ts"), out);
 console.log("wrote src/services/site-data.ts");
 
 const site = process.env.SITE_URL || "http://127.0.0.1:4321";
-const urls = ["/", "/docs", ...pages.map((item) => `/docs/${item.slug}`)];
+const urls = ["/", "/docs", "/versions", "/history", ...pages.map((item) => `/docs/${item.slug}`)];
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map((href) => `  <url><loc>${site}${href === "/" ? "/" : href}</loc></url>`).join("\n")}

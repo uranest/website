@@ -2,6 +2,8 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>http://127.0.0.1:4321/</loc></url>
   <url><loc>http://127.0.0.1:4321/docs</loc></url>
+  <url><loc>http://127.0.0.1:4321/versions</loc></url>
+  <url><loc>http://127.0.0.1:4321/history</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/start/intro</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/start/install</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/start/projects</loc></url>
