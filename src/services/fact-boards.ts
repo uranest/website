@@ -535,11 +535,11 @@ export const BOARDS: Record<string, Board> = {
     { k: "LEFT RIGHT", v: "paddle" },
   ]),
 
-  "library/http": one("http", "listen", [
+  "library/http": one("http", "json", [
     { k: "Http::new", v: "server" },
-    { k: "app.get", v: "handler" },
+    { k: "ok().json()", v: "{\"ok\":true}" },
     { k: "listen", v: "8080" },
-  ], ["Http::new", "app.get", "listen"]),
+  ], ["Http::new", "ok().json()", "listen"]),
 
   "library/json": one("json", "encode", [
     { k: "object", v: "{}" },

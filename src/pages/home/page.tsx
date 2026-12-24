@@ -15,7 +15,7 @@ function Home() {
             <h1 className="display">Ura</h1>
             <div className="hero-actions">
               <HeroCta primary label="Install" href="/docs/start/install" go={navigate} />
-              <HeroCta label="Open the workshop" href="/docs/start/intro" go={navigate} />
+              <HeroCta label="Introduction" href="/docs/start/intro" go={navigate} />
             </div>
           </div>
           <div className="hero-live">

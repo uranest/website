@@ -8,7 +8,7 @@ struct Api:
     db   Db
 
     fn miss() Http::Response:
-        return Http::Response::status(Http::Status::notFound).json("{\"error\":\"no route\"}")
+        return Http::Response::notFound().json("no route")
 
     fn hit(method String, path String, body String):
         sock Socket

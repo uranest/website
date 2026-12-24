@@ -22,13 +22,13 @@ query({
 })
 
 api.docs.get("/", req &Http::Request) Http::Response:
-    return Http::Response::status(Http::Status::ok).html("<h1>notes api</h1>")
+    return Http::Response::ok().html("<h1>notes api</h1>")
 api.docs.get("/docs", req &Http::Request) Http::Response:
     text String = "GET /notes\n"
                   "POST /notes\n"
                   "PUT /notes\n"
                   "DELETE /notes"
-    return Http::Response::status(Http::Status::ok).text(text)
+    return Http::Response::ok().text(text)
 api.app.mount(api.docs)
 
 api.app.get("/health", health)

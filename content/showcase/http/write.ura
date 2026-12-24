@@ -12,7 +12,7 @@ fn add(req &Http::Request) Http::Response:
         values: $"('{title}', '{tag}')"
     })
 
-    return Http::Response::status(Http::Status::created).text($"saved {title}\n")
+    return Http::Response::created().text($"saved {title}\n")
 
 fn edit(req &Http::Request) Http::Response:
     title String = title_of(req.body)
@@ -25,7 +25,7 @@ fn edit(req &Http::Request) Http::Response:
         where: $"title = '{title}'"
     })
 
-    return Http::Response::status(Http::Status::ok).text($"tagged {title} {tag}\n")
+    return Http::Response::ok().text($"tagged {title} {tag}\n")
 
 fn drop(req &Http::Request) Http::Response:
     title String = title_of(req.body)
@@ -36,4 +36,4 @@ fn drop(req &Http::Request) Http::Response:
         where: $"title = '{title}'"
     })
 
-    return Http::Response::status(Http::Status::ok).text($"dropped {title}\n")
+    return Http::Response::ok().text($"dropped {title}\n")

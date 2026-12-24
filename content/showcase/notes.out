@@ -1,6 +1,5 @@
 GET /health -> 200
 {"ok":true}
-
 POST /notes -> 201
 saved Dune
 
@@ -25,8 +24,6 @@ notes 5
 5  The Dispossessed  [sf]
 
 GET /missing -> 404
-no route
-
+{"error":"no route"}
 GET /health -> 200
 {"ok":true}
-
