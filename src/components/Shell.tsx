@@ -1,7 +1,7 @@
-import Ura, { State, getCurrentRoute } from "ura";
+import Ura, { State, getCurrentRoute, withBase } from "ura";
 import Link from "@/components/Link.js";
 
-const RAIL = ["hero", "tools", "speed", "projects", "install"];
+const RAIL = ["hero", "libraries", "tools", "speed", "projects", "install"];
 
 function NavIcon(props) {
   const name = props.name;
@@ -69,14 +69,17 @@ export default function Shell(props, children) {
   return (
     <div className={path.startsWith("/docs") ? "site-frame is-docs flex min-h-dvh flex-col" : "site-frame flex min-h-dvh flex-col"}>
       <a className="skip" href="#content">Skip to content</a>
-      <header className="site-header sticky top-0 z-40 border-b border-line bg-[color-mix(in_srgb,var(--raised)_86%,var(--bg))] backdrop-blur-md">
+      <header className="site-header sticky top-0 z-40 border-b border-line bg-[var(--raised)]">
         <div className="wrap-code bar flex h-[var(--nav-h)] items-center gap-4">
-          <Link className="brand inline-flex items-center gap-2 font-semibold text-ink no-underline" href="/">Ura</Link>
+          <Link className="brand inline-flex items-center gap-2 font-semibold text-ink no-underline" href="/">
+            <img className="brand-mark" src={withBase("/assets/logo.png")} width="28" height="28" alt="" />
+            Ura
+          </Link>
           <ul className="nav-links m-0 ml-auto hidden list-none gap-0.5 p-0 min-[720px]:flex">
             <li><Link href="/" className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[0.9rem] text-muted no-underline hover:text-accent-hi" current={path === "/" || path === "/home" ? "page" : null}><NavIcon name="home" /><span className="nav-label min-[720px]:max-[979px]:hidden">Home</span></Link></li>
-            <li><Link href="/docs" className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[0.9rem] text-muted no-underline hover:text-accent-hi" current={path.startsWith("/docs") ? "page" : null}><NavIcon name="docs" /><span className="nav-label min-[720px]:max-[979px]:hidden">Docs</span></Link></li>
-            <li><Link href="/versions" className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[0.9rem] text-muted no-underline hover:text-accent-hi" current={path === "/versions" ? "page" : null}><span className="nav-label">Versions</span></Link></li>
-            <li><Link href="/history" className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[0.9rem] text-muted no-underline hover:text-accent-hi" current={path === "/history" ? "page" : null}><span className="nav-label">History</span></Link></li>
+            <li><Link href="/docs" className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[0.9rem] text-muted no-underline hover:text-accent-hi" current={path.startsWith("/docs") && !path.startsWith("/docs/examples") ? "page" : null}><NavIcon name="docs" /><span className="nav-label min-[720px]:max-[979px]:hidden">Docs</span></Link></li>
+            <li><Link href="/docs/examples/hello" className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[0.9rem] text-muted no-underline hover:text-accent-hi" current={path.startsWith("/docs/examples") ? "page" : null}><span className="nav-label">Examples</span></Link></li>
+            <li><Link href="/docs/start/install" className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[0.9rem] text-muted no-underline hover:text-accent-hi" current={path === "/docs/start/install" ? "page" : null}><span className="nav-label">Install</span></Link></li>
             <li><a href="https://github.com/uranest/ura" className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[0.9rem] text-muted no-underline hover:text-accent-hi" aria-label="GitHub"><NavIcon name="github" /><span className="nav-label min-[720px]:max-[979px]:hidden">GitHub</span></a></li>
           </ul>
           <div className="nav-actions flex items-center gap-1.5">
@@ -90,14 +93,15 @@ export default function Shell(props, children) {
         <ul className="mobile-nav wrap-code m-0 list-none border-t border-line px-0 py-2 min-[720px]:hidden" hidden={!open()}>
           <li><Link href="/" className="flex items-center gap-2 py-2 text-ink no-underline"><NavIcon name="home" /><span>Home</span></Link></li>
           <li><Link href="/docs" className="flex items-center gap-2 py-2 text-ink no-underline"><NavIcon name="docs" /><span>Docs</span></Link></li>
-          <li><Link href="/versions" className="flex items-center gap-2 py-2 text-ink no-underline"><span>Versions</span></Link></li>
-          <li><Link href="/history" className="flex items-center gap-2 py-2 text-ink no-underline"><span>History</span></Link></li>
+          <li><Link href="/docs/examples/hello" className="flex items-center gap-2 py-2 text-ink no-underline"><span>Examples</span></Link></li>
+          <li><Link href="/docs/start/install" className="flex items-center gap-2 py-2 text-ink no-underline"><span>Install</span></Link></li>
           <li><a href="https://github.com/uranest/ura" className="flex items-center gap-2 py-2 text-ink no-underline"><NavIcon name="github" /><span>GitHub</span></a></li>
         </ul>
       </header>
       <ura-if cond={!!props.rail}>
-        <nav className="idea-rail sticky top-[var(--nav-h)] z-[8] flex w-full flex-wrap items-center gap-0.5 border-b border-line bg-[color-mix(in_srgb,var(--raised)_88%,var(--bg))] px-[max(0.7rem,calc((100%-min(1320px,calc(100%-1.5rem)))/2))] py-1.5 text-[0.84rem] backdrop-blur-md" aria-label="On this page">
+        <nav className="idea-rail sticky top-[var(--nav-h)] z-[8] flex w-full flex-wrap items-center gap-0.5 border-b border-line bg-[var(--raised)] px-[max(0.7rem,calc((100%-min(1320px,calc(100%-1.5rem)))/2))] py-1.5 text-[0.84rem]" aria-label="On this page">
           {railLink("hero", "Language")}
+          {railLink("libraries", "Libraries")}
           {railLink("tools", "Tools")}
           {railLink("speed", "Benchmark")}
           {railLink("projects", "Projects")}

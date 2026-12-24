@@ -108,7 +108,7 @@
     "slug": "maps",
     "title": "Maps",
     "file": "14-maps",
-    "idea": "Map<K, V> stores keys. put writes a key. get returns a Maybe.",
+    "idea": "Map<K, V> stores keys. ports[\"https\"] = 443 writes a key. ports[\"https\"] reads it.",
     "skipRun": false
   },
   {

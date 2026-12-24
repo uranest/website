@@ -13,6 +13,8 @@ function Home() {
           <div className="hero-copy">
             <p className="kicker">Language</p>
             <h1 className="display">Ura</h1>
+            <pre className="hero-marks" aria-label="Indent marks"><span>fn main():</span><span className="step">if True:</span><span className="step step2">io::out("hello, ura\\n")</span></pre>
+            <p className="hero-lede">Compiled and statically typed. Indentation replaces braces. Machine code through LLVM 12.</p>
             <div className="hero-actions">
               <HeroCta primary label="Install" href="/docs/start/install" go={navigate} />
               <HeroCta label="Introduction" href="/docs/start/intro" go={navigate} />
@@ -24,14 +26,25 @@ function Home() {
         </div>
       </section>
 
-      <section className="section" id="tools">
+      <section className="section" id="libraries">
         <div className="wrap-code">
-          <p className="kicker">Tools</p>
-          <h2 className="display section-title">Tools</h2>
+          <p className="kicker">Libraries</p>
+          <h2 className="display section-title">Libraries</h2>
           <p className="lede">Packages you add with ura install: graphics, http, llvm, cuda, docker, and the rest. All of them live in <a href="https://github.com/uranest" target="_blank" rel="noreferrer">github.com/uranest</a>.</p>
         </div>
         <div className="wrap-code">
           <LibGallery gallery="libraries" />
+        </div>
+      </section>
+
+      <section className="section" id="tools">
+        <div className="wrap-code">
+          <p className="kicker">Tools</p>
+          <h2 className="display section-title">Tools</h2>
+          <p className="lede">Compiling a file walks these steps. ura install fetches packages into ~/.ura/deps.</p>
+        </div>
+        <div className="wrap-code">
+          <PipeGraph />
         </div>
       </section>
 
@@ -60,10 +73,9 @@ function Home() {
         <div className="wrap-code">
           <p className="kicker">Install</p>
           <h2 className="display section-title">Get the compiler</h2>
-          <p className="lede">Compiling a file walks these steps. ura install fetches packages into ~/.ura/deps.</p>
+          <p className="lede">The curl line comes from this site. It downloads the release binary and adds ~/.local/bin to PATH.</p>
         </div>
         <div className="wrap-code">
-          <PipeGraph />
           <InstallBox />
         </div>
       </section>

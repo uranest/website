@@ -57,6 +57,23 @@ export default function LibMap(props: {
           }}
         </ura-loop>
       </div>
+      <div className="lib-map-list">
+        <ura-loop on={MAP_NODES}>
+          {(node) => {
+            const lib = libById(node.id);
+            const dim = filter !== "all" && node.group !== filter && node.id !== "ura";
+            return (
+              <button
+                type="button"
+                className={dim ? "lib-map-chip is-dim" : "lib-map-chip"}
+                onclick={() => props.onOpen(node.id)}
+              >
+                {lib ? lib.name : node.id}
+              </button>
+            );
+          }}
+        </ura-loop>
+      </div>
       <exec call={() => bootLibMap()} />
     </div>
   );

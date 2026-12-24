@@ -115,6 +115,9 @@ function DocPage(props) {
           </ura-if>
         </div>
         <h1>{page.title}</h1>
+        <ura-if cond={!!page.text}>
+          <p className="docs-lede">{page.text}</p>
+        </ura-if>
         <ura-if cond={!!group}>
           <ChapterBench title={page.title} parts={group ? group.parts : []} />
         </ura-if>

@@ -1,0 +1,11 @@
+use "@/core"
+use "@/csv"
+
+fn main():
+    text String = "Title,Copies\n"
+                  "Dune,3\n"
+    match csv::parse(text):
+        case fail(why): io::err(why.chars())
+        case pending(): io::err("csv pending\n")
+        case ok(table):
+            io::out($"{table.cell(0, "Title")} {table.cell(0, "Copies")}\n")

@@ -54,6 +54,26 @@ function note(item, notes, rows) {
   return item;
 }
 
+function examplePages() {
+  const list = JSON.parse(fs.readFileSync(path.join(root, "content/examples.json"), "utf8"));
+  return list.map((item) => {
+    const file = item.file;
+    const pageItem = {
+      slug: `examples/${item.slug}`,
+      kicker: "examples",
+      title: item.title,
+      text: item.idea,
+      code: read(path.join(root, "content/examples", `${file}.ura`)),
+      label: `${file}.ura`,
+      lang: "ura",
+      run: item.skipRun !== true,
+    };
+    const outFile = path.join(root, "content/examples", `${file}.out`);
+    if (fs.existsSync(outFile)) pageItem.output = read(outFile).replace(/\n$/, "");
+    return pageItem;
+  });
+}
+
 const pages = [
   note(
     page("start/intro", "start", "Introduction", "Ura is compiled and statically typed. Indentation replaces braces. The compiler is C and emits machine code through LLVM 12. Made by Mohammed Hrima. This website is built with UraJS.", "hello"),
@@ -247,10 +267,18 @@ const pages = [
     page("language/fields", "structs", "Fields", "A struct holds named fields. Nested fields use a second dot. An empty struct is an error.", "fields"),
     ["A declared struct starts at zero. Write u.name = \"ada\" or fill a literal."],
   ),
-  note(
-    page("language/literals", "structs", "Struct literal", "{ x: 3, y: 4 } builds a struct. Assign it to Point. Pass it to a fn. No C or C++ cast.", "literals"),
-    ["A missing field in a literal stays zero. The type on the left names the struct."],
-  ),
+  {
+    ...note(
+      page("language/literals", "structs", "Struct literal", "{ x: 3, y: 4 } builds a struct. Assign it to Point. Pass it to a fn. No C or C++ cast. {email: email} is the query; the call does not need a helper named after one field.", "literals"),
+      ["A missing field in a literal stays zero. The type on the left names the struct."],
+    ),
+    more: [
+      {
+        ...sample("lookup"),
+        lang: "ura",
+      },
+    ],
+  },
   note(
     page("language/unpack", "structs", "Unpack", "A function can return an unnamed struct {name String, age i32}. {name, age} = pair() unpacks it.", "unpack"),
     ["Unpack writes names that already exist, or declares them from the struct fields. A missing field is an error."],
@@ -313,10 +341,11 @@ const pages = [
     page("language/alias", "templates", "Type alias", "type Opt = Maybe<i32> names an existing type.", "alias"),
   ),
   note(
-    page("language/mod", "modules", "mod", "A mod groups names: constants, enums, structs, and functions. Call them with mod::name.", "mod"),
+    page("language/mod", "modules", "mod", "A static list lives as a global, a mod member, or a pub field. The program stores titles and reads titles[0].", "mod"),
     [
       "A nested module is ui::color::name(). A member called with . is an error.",
       "A module may be used before it is declared in the same file.",
+      "catalog::titles and Shelf::titles are the same stored list. A getter is not required.",
     ],
   ),
   note(
@@ -433,7 +462,7 @@ const pages = [
     ],
   ),
   note(
-    repo(page("library/string", "core", "String", "String is text with a size. upper, find, trim, to<T>(), and + live on it.", "string"), "core"),
+    repo(page("library/string", "core", "String", "String is text with a size. upper, find, trim, to<T>(), and + live on it. A later line that starts with a quote joins the string.", "string"), "core"),
     [
       "String::new(\"text\") and String::new(n) build a String. chars() returns i8[]. size is the length.",
       "trim, upper, lower, substr, replace, repeat, reverse, find, contains, startsWith, and endsWith are the usual edits.",
@@ -447,7 +476,7 @@ const pages = [
     ],
   ),
   note(
-    repo(page("library/array", "core", "Array", "Array<T> grows. resize makes room, then index writes a slot. A new slot stays 0. size() is the length.", "array"), "core"),
+    repo(page("library/array", "core", "Array", "Array<T> grows. cols Array<String> = [\"id\", \"title\", \"copies\"] builds the list in one line. resize makes room, then index writes a slot.", "array"), "core"),
     ["push, insert, pop, remove, reverse, clear, first, last, and isEmpty are on Array. for name in list walks items by value."],
     [
       { name: "push / pop", use: "Add at the end, or take the last item." },
@@ -457,10 +486,10 @@ const pages = [
     ],
   ),
   note(
-    repo(page("library/map", "core", "Map", "Map<K, V> stores keys. put writes a key. get returns Maybe<V>.", "map"), "core"),
+    repo(page("library/map", "core", "Map", "Map<K, V> stores keys. ages[\"ada\"] = 36 writes a key. ages[\"ada\"] reads it. get returns Maybe<V>.", "map"), "core"),
     ["Map::new() builds an empty map. contains, remove, keys, size, and clear are on Map. Keys need operator < and ==."],
     [
-      { name: "put / get", use: "Write a key. get returns Maybe<V>." },
+      { name: "[] / []=", use: "Read a key, or write a key. get returns Maybe<V>." },
       { name: "contains / remove", use: "Test a key, or drop it." },
       { name: "keys / size", use: "The key list, and how many entries." },
     ],
@@ -488,8 +517,8 @@ const pages = [
     ["os::cpuCount is the processor count. os::cwd is the current directory. os::args() rebuilds argv as Array<String>."],
   ),
   note(
-    repo(page("library/cstd", "library", "cstd", "ura install cstd. C calls live in mod cstd. dprintf writes to a file descriptor. 1 is stdout.", "cstd"), "cstd"),
-    ["malloc, free, memcpy, and the libm names such as sqrt and sin live in cstd. Keep the C names as they are."],
+    repo(page("library/cstd", "library", "cstd", "ura install cstd. C calls live in mod cstd. dprintf writes to a file descriptor. 1 is stdout. C d_name stays the first name byte. Ura builds a String from those name bytes. A Ura String cannot overlay Linux dirent.", "cstd"), "cstd"),
+    ["malloc, free, memcpy, and the libm names such as sqrt and sin live in cstd. Keep the C names as they are.", "direntName returns i8[]. String::new copies those bytes. The C field is not a String."],
   ),
   note(
     repo(page("library/fs", "core", "fs", "File opens paths. Directory work lives in mod fs: fs::mkdir, fs::exists, fs::remove.", "fs"), "core"),
@@ -510,11 +539,12 @@ const pages = [
     ["Window::open opens a window. poll reads Event. Color::new builds a pixel color. The sample draws a paddle and a ball.", "Event.key names every letter A to Z, the digits NUM_0 to NUM_9, the arrows, SPACE ENTER TAB BACKSPACE ESCAPE, and CTRL SHIFT ALT. SDL repeats KEY_DOWN while a key is held: keep your own held table when one press must act once."],
   ),
   note(
-    repo(show("library/http", "library", "http", "ura install http. Http::new() builds a server. A route returns Http::Response.", "http"), "http"),
+    repo(show("library/http", "library", "http", "ura install http. Http::new() builds a server. A route returns Http::Response. Status helpers return the reply. json(String) on status 400 or higher becomes {error}. A Json body can keep {detail}.", "http"), "http"),
     [
       "Write type Req = Http::Request and type Res = Http::Response in your file. Handlers can then use Req and Res.",
       "app.get and app.post register a route. app.listen(port) serves until the process stops.",
       "Res::ok().json() writes {\"ok\":true}. Res::notFound().json(\"no route\") writes {\"error\":\"no route\"}.",
+      "Res::invalid writes {detail} because the reader looks for detail.",
       "ok().text and ok().html write plain text and HTML. json(doc) writes a JSON value.",
       "Http::Client::tcp calls the server. client.get(path) returns the reply.",
       "req.param reads a path slot. req.query reads a query name. req.doc reads a JSON object body.",
@@ -554,7 +584,7 @@ const pages = [
     ],
   ),
   note(
-    repo(page("library/postgres", "library", "postgres", "ura install postgres. Postgres::open is the driver. App code should use db. This machine reports a refused connection on 127.0.0.1:5432.", "postgres"), "postgres"),
+    repo(page("library/postgres", "library", "postgres", "ura install postgres. Postgres::open is the driver. App code should use db. Login holds host, port, user, and name.", "postgres"), "postgres"),
     ["Login holds host, port, user, password, and name. Postgres::open returns Promise<Postgres>. exec, query, and close live on the connection."],
     [
       { name: "Postgres::open", use: "Connect with a Login value." },
@@ -563,7 +593,7 @@ const pages = [
     ],
   ),
   note(
-    repo(page("library/clickhouse", "library", "clickhouse", "ura install clickhouse. Clickhouse::open is the driver. It talks to ClickHouse over HTTP on port 8123. This machine reports a refused connection on 127.0.0.1:8123.", "clickhouse"), "clickhouse"),
+    repo(page("library/clickhouse", "library", "clickhouse", "ura install clickhouse. Clickhouse::open is the driver. It talks to ClickHouse over HTTP on port 8123. ORM does not open ClickHouse.", "clickhouse"), "clickhouse"),
     ["Login holds host, port, user, password, name, and timeout. port 0 means 8123. An empty name means default. Clickhouse::open returns Promise<Clickhouse>. exec, query, and close live on the connection."],
     [
       { name: "Clickhouse::open", use: "Connect with a Login value." },
@@ -572,12 +602,20 @@ const pages = [
     ],
   ),
   note(
-    repo(page("library/orm", "library", "orm", "ura install orm. Table models sit on db. Open, add a table, migrate, insert, then read the rows.", "orm"), "orm"),
-    ["Orm::new takes Driver::SQLITE or Driver::POSTGRES. Table::named starts a table. col adds a column. add registers a table. migrate creates it. insert writes a row. all reads rows. The sample uses a file path so SQLite reads see the table."],
+    repo(page("library/orm", "library", "orm", "ura install orm. App code calls ORM. books.insert writes a row. identOk wants a leading letter, then letters and digits. Underscore fails. Insert has no now() or interval. ORM does not open ClickHouse.", "orm"), "orm"),
+    ["Orm::new takes Driver::SQLITE or Driver::POSTGRES. Table::named starts a table. col adds a column. add registers a table. migrate creates it. insert writes a row. all reads rows. :memory: keeps migrate and insert on the same SQLite store."],
     [
       { name: "Orm::new", use: "Pick the driver." },
       { name: "open / migrate", use: "Open the database, then create tables." },
       { name: "insert / all", use: "Write a row, or read every row." },
+    ],
+  ),
+  note(
+    repo(page("library/csv", "library", "csv", "ura install csv. csv::parse reads a header and rows. cell finds a column by name.", "csv"), "csv"),
+    ["csv::parse returns Promise<Table>. cell(row, name) matches the header without case."],
+    [
+      { name: "csv::parse", use: "Read CSV text into a Table." },
+      { name: "table.cell", use: "Read a column by name." },
     ],
   ),
   note(
@@ -609,7 +647,7 @@ const pages = [
     ["Gpu::open walks Vulkan, then OpenCL, then CUDA. name() reads the device that answered."],
   ),
   note(
-    repo(page("library/mongo", "library", "mongo", "ura install mongo. Mongo::open needs MongoDB on 27017. Documents go in and out as JSON. This machine reports a refused connection on 127.0.0.1:27017.", "mongo"), "mongo"),
+    repo(page("library/mongo", "library", "mongo", "ura install mongo. Mongo::open takes a URI and a database name. Documents go in and out as JSON.", "mongo"), "mongo"),
     ["Mongo::open takes a URI and a database name. find and insert take a collection. Documents are JSON. close ends the client."],
     [
       { name: "Mongo::open", use: "Connect to a URI and a database name." },
@@ -762,6 +800,7 @@ const pages = [
   },
   bash("compiler/pipeline", "compiler", "Pipeline", "Source becomes tokens, then the tree, then ucg, then machine code.", "ura main.ura -ast\nura main.ura -ucg", "pipeline"),
   bash("compiler/llvm", "compiler", "LLVM", "Ura lowers through ucg, then LLVM 12 with clang.", "make dev\nlua config/main.lua build", "llvm"),
+  ...examplePages(),
 ];
 
 function showcase(name) {

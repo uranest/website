@@ -406,12 +406,14 @@ export const BOARDS: Record<string, Board> = {
     ],
   },
 
-  "language/mod": one("mod", "80 2,7 ui", [
-    { k: "ui::WIDTH", v: "80" },
-    { k: "ui::Point", v: "2,7" },
-    { k: "ui::color::name", v: "ui" },
-    { k: "ui::paint", v: "green", on: true },
-  ]),
+  "language/mod": {
+    title: "mod",
+    ops: [
+      { id: "global", label: "global", cells: [{ k: "titles[0]", v: "Dune", on: true }], out: "Dune" },
+      { id: "mod", label: "mod", cells: [{ k: "catalog::titles[0]", v: "Dune", on: true }], out: "Dune" },
+      { id: "pub", label: "pub", cells: [{ k: "Shelf::titles[0]", v: "Dune", on: true }], out: "Dune" },
+    ],
+  },
 
   "language/use": {
     title: "use",

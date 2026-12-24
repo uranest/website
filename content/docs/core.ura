@@ -4,5 +4,5 @@ fn main():
     names Array<String>
     names.push(String::new("ada"))
     ages Map<String, i32>
-    ages.put("ada", 36)
+    ages["ada"] = 36
     io::out($"{names[0]} {ages.size()} {max::i32Type}\n")

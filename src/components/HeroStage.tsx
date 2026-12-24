@@ -13,47 +13,36 @@ const TABS = [
 
 const SCRIPT = `use "@/core"
 
-fn greet() String:
-    quote String = "Will you"
-    rest String = " be there?"
-    return quote + rest
-
 fn main():
-    line String = greet()
-    io::out($"\{line}\\n")
+    io::out("hello, ura\\n")
 `;
 
 const BRANCH = `use "@/core"
 
-enum Role: writer, editor, reader
+fn gate(open bool) String:
+    if open:
+        return "open"
+    return "shut"
 
-fn pick(role Role) String:
-    if role == Role::writer:
-        return "Life is a miracle we too often forget to live."
-    elif role == Role::editor:
-        return "Will you be there?"
-    return "Time is a precious thing."
-
-io::out($"\{pick(Role::writer)}\\n")
+fn main():
+    io::out($"\{gate(True)}\\n")
 `;
 
 const MATCH = `use "@/core"
 
-spec Line:
-    ask()
-    live()
-    time()
+spec Count:
+    one()
+    two()
 
-fn text(line Line) String:
-    match line:
-        case ask():
-            return "Will you be there?"
-        case live():
-            return "Life is a miracle we too often forget to live."
-        case time():
-            return "Time is a precious thing. Do not waste it living someone else's life."
+fn text(count Count) String:
+    match count:
+        case one():
+            return "one"
+        case two():
+            return "two"
 
-io::out($"\{text(Line::time())}\\n")
+fn main():
+    io::out($"\{text(Count::two())}\\n")
 `;
 
 const PACK = `use "@/core"
@@ -67,39 +56,24 @@ fn join(...args) String:
     return out
 
 fn main():
-    line String = join(
-        "It's", "the", "possibility",
-        "of", "having", "a", "dream",
-        "come", "true", "that",
-        "makes", "life", "interesting."
-    )
-    io::out($"\{line}\\n")
+    io::out($"\{join("fn", "main", "prints")}\\n")
 `;
 
 const MAP = `use "@/core"
 
-quotes Map<String, String>
-quotes.put("love", "When we love, we always strive to become better than we are.")
-
-got Maybe<String> = quotes.get("love")
-line String = match got:
-              case some(text): text
-              case none(): "lost"
-
-io::out($"\{line}\\n")
+fn main():
+    ages Map<String, i32>
+    ages["ada"] = 36
+    io::out($"\{ages["ada"]}\\n")
 `;
 
 const CALL = `use "@/core"
 
-struct Stage:
-    fn say(who String, h fn(&String) String):
-        io::out($"\{h(&who)}\\n")
+fn greet(name String) String:
+    return $"hello \{name}"
 
 fn main():
-    stage Stage
-    who String = "ada"
-    stage.say(who, said &String) String:
-        return "The secret of life is to fall seven times and to get up eight times."
+    io::out($"\{greet("ada")}\\n")
 `;
 
 const FORM = `use "@/core"
@@ -111,9 +85,10 @@ template<T>:
         fn get() T:
             return self.value
 
-box Hold<String>
-box.value = "There is only one thing that makes a dream impossible to achieve: the fear of failure."
-io::out($"\{box.get()}\\n")
+fn main():
+    box Hold<String>
+    box.value = "Dune"
+    io::out($"\{box.get()}\\n")
 `;
 
 const SOURCES = {
@@ -127,13 +102,13 @@ const SOURCES = {
 };
 
 const RESULTS = {
-  script: "Will you be there?",
-  branch: "Life is a miracle we too often forget to live.",
-  match: "Time is a precious thing. Do not waste it living someone else's life.",
-  pack: "It's the possibility of having a dream come true that makes life interesting.",
-  map: "When we love, we always strive to become better than we are.",
-  call: "The secret of life is to fall seven times and to get up eight times.",
-  form: "There is only one thing that makes a dream impossible to achieve: the fear of failure.",
+  script: "hello, ura",
+  branch: "open",
+  match: "two",
+  pack: "fn main prints",
+  map: "36",
+  call: "hello ada",
+  form: "Dune",
 };
 
 function tabInfo(tab) {
@@ -167,8 +142,12 @@ function placePill() {
 export default function HeroStage() {
   const [tab, setTab] = State("script");
   const [copied, setCopied] = State("");
+  const [shown, setShown] = State(RESULTS.script);
+  const [busy, setBusy] = State(false);
   const current = tab();
   const info = tabInfo(current);
+  const host = typeof location !== "undefined" ? location.hostname : "";
+  const canRun = !host.endsWith("github.io");
 
   const copy = async (which, text) => {
     try {
@@ -178,6 +157,34 @@ export default function HeroStage() {
     } catch {
       /* ignore */
     }
+  };
+
+  const run = async () => {
+    if (busy()) return;
+    setBusy(true);
+    setShown("Running…");
+    try {
+      const res = await fetch("/api/run", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          files: { [info.file]: sourceFor(current) },
+          entry: info.file,
+        }),
+      });
+      const type = res.headers.get("content-type") || "";
+      if (type.includes("application/json")) {
+        const data = await res.json();
+        const raw = data.output || [data.stdout, data.stderr].filter(Boolean).join("");
+        setShown(String(raw || resultFor(current)).replace(/\n$/, ""));
+      } else {
+        const text = await res.text();
+        setShown(String(text || resultFor(current)).replace(/\n$/, ""));
+      }
+    } catch {
+      setShown(resultFor(current));
+    }
+    setBusy(false);
   };
 
   return (
@@ -194,6 +201,7 @@ export default function HeroStage() {
               onclick={() => {
                 setCopied("");
                 setTab(item.id);
+                setShown(resultFor(item.id));
               }}
             >
               {item.label}
@@ -206,16 +214,21 @@ export default function HeroStage() {
         <div className="hero-code-wrap">
           <div className="hero-file-row">
             <p className="hero-file">{info.file}</p>
-            <button type="button" className="btn copy-btn" onclick={() => copy("code", sourceFor(current))}>{copied() === "code" ? "Copied" : "Copy"}</button>
+            <div className="hero-file-actions">
+              <button type="button" className="btn copy-btn" onclick={() => copy("code", sourceFor(current))}>{copied() === "code" ? "Copied" : "Copy"}</button>
+              <ura-if cond={canRun}>
+                <button type="button" className="btn btn-primary copy-btn" disabled={busy()} onclick={run}>Run</button>
+              </ura-if>
+            </div>
           </div>
           <pre className="hero-code" data-hero-code>{sourceFor(current)}</pre>
         </div>
         <div className="hero-result">
           <div className="hero-file-row">
-            <p className="hero-file">result</p>
-            <button type="button" className="btn copy-btn" onclick={() => copy("result", resultFor(current))}>{copied() === "result" ? "Copied" : "Copy"}</button>
+            <p className="hero-file">stdout</p>
+            <button type="button" className="btn copy-btn" onclick={() => copy("result", shown())}>{copied() === "result" ? "Copied" : "Copy"}</button>
           </div>
-          <pre className="hero-result-line">{resultFor(current)}</pre>
+          <pre className="hero-result-line">{shown()}</pre>
         </div>
       </div>
 

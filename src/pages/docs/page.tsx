@@ -1,17 +1,7 @@
-import Ura, { refresh, withBase } from "ura";
-
-function Docs() {
-  return (
-    <exec
-      call={() => {
-        history.replaceState({}, "", withBase("/docs/start/intro"));
-        refresh();
-      }}
-    />
-  );
-}
+import Ura from "ura";
+import intro from "./[section]/[page]/page.js";
 
 export default {
-  page: Docs,
+  page: () => intro.page({ section: "start", page: "intro" }),
   title: "Introduction",
 };

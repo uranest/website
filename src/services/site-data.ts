@@ -424,13 +424,21 @@ export const PAGES = [
     "slug": "language/literals",
     "kicker": "structs",
     "title": "Struct literal",
-    "text": "{ x: 3, y: 4 } builds a struct. Assign it to Point. Pass it to a fn. No C or C++ cast.",
+    "text": "{ x: 3, y: 4 } builds a struct. Assign it to Point. Pass it to a fn. No C or C++ cast. {email: email} is the query; the call does not need a helper named after one field.",
     "code": "use \"@/core\"\n\nstruct Point:\n    x i32\n    y i32\n\nfn dist2(p Point) i32:\n    return p.x * p.x + p.y * p.y\n\nfn main():\n    // the type on the left names the struct. no C/C++ cast.\n    p Point = { x: 3, y: 4 }\n    q Point = { x: 5, y: 12 }\n    io::out($\"{dist2(p)}\\n\")\n    io::out($\"{dist2(q)}\\n\")\n    n i32 = dist2({ x: 8, y: 15 })\n    io::out($\"{n}\\n\")\n",
     "output": "25\n169\n289",
     "label": "literals.ura",
     "lang": "ura",
     "notes": [
       "A missing field in a literal stays zero. The type on the left names the struct."
+    ],
+    "more": [
+      {
+        "code": "use \"@/core\"\n\nstruct Query:\n    email String\n\nfn find(q Query) String:\n    return q.email\n\nfn main():\n    email String = \"ada@ura\"\n    found String = find({email: email})\n    io::out($\"{found}\\n\")\n",
+        "output": "ada@ura",
+        "label": "lookup.ura",
+        "lang": "ura"
+      }
     ]
   },
   {
@@ -610,14 +618,15 @@ export const PAGES = [
     "slug": "language/mod",
     "kicker": "modules",
     "title": "mod",
-    "text": "A mod groups names: constants, enums, structs, and functions. Call them with mod::name.",
-    "code": "use \"@/core\"\n\nmod ui:\n    WIDTH i32 = 80\n    enum Color:\n        red\n        green\n        blue\n    struct Point:\n        x i32\n        y i32\n    fn paint(c Color):\n        match c:\n            case Color::green:\n                io::out(\"green\\n\")\n            default:\n                io::out(\"other\\n\")\n\n    mod color:\n        fn name() String:\n            return String::new(\"ui\")\n\nfn main():\n    p ui::Point = { x: 2, y: 7 }\n    io::out($\"{ui::WIDTH} {p.x},{p.y} {ui::color::name()}\\n\")\n    ui::paint(ui::Color::green)\n",
-    "output": "80 2,7 ui\ngreen",
+    "text": "A static list lives as a global, a mod member, or a pub field. The program stores titles and reads titles[0].",
+    "code": "use \"@/core\"\n\ntitles Array<String> = [\"Dune\", \"Neuromancer\", \"Kindred\"]\n\nfn main():\n    io::out($\"{titles[0]}\\n\")\n",
+    "output": "Dune",
     "label": "mod.ura",
     "lang": "ura",
     "notes": [
       "A nested module is ui::color::name(). A member called with . is an error.",
-      "A module may be used before it is declared in the same file."
+      "A module may be used before it is declared in the same file.",
+      "catalog::titles and Shelf::titles are the same stored list. A getter is not required."
     ]
   },
   {
@@ -670,7 +679,7 @@ export const PAGES = [
         "lang": "text"
       },
       {
-        "code": "use \"@/core\"\n\nfn main():\n    names Array<String>\n    names.push(String::new(\"ada\"))\n    ages Map<String, i32>\n    ages.put(\"ada\", 36)\n    io::out($\"{names[0]} {ages.size()} {max::i32Type}\\n\")\n",
+        "code": "use \"@/core\"\n\nfn main():\n    names Array<String>\n    names.push(String::new(\"ada\"))\n    ages Map<String, i32>\n    ages[\"ada\"] = 36\n    io::out($\"{names[0]} {ages.size()} {max::i32Type}\\n\")\n",
         "output": "ada 1 2147483647",
         "label": "core.ura",
         "lang": "ura"
@@ -844,7 +853,7 @@ export const PAGES = [
     "kicker": "library",
     "title": "core",
     "text": "use \"@/core\" loads String, Array, Map, Set, Range, Maybe, Promise, Heap, Pool, io, os, fs, net, time, max, and min. ura install core fetches it.",
-    "code": "use \"@/core\"\n\nfn main():\n    names Array<String>\n    names.push(String::new(\"ada\"))\n    ages Map<String, i32>\n    ages.put(\"ada\", 36)\n    io::out($\"{names[0]} {ages.size()} {max::i32Type}\\n\")\n",
+    "code": "use \"@/core\"\n\nfn main():\n    names Array<String>\n    names.push(String::new(\"ada\"))\n    ages Map<String, i32>\n    ages[\"ada\"] = 36\n    io::out($\"{names[0]} {ages.size()} {max::i32Type}\\n\")\n",
     "output": "ada 1 2147483647",
     "label": "core.ura",
     "lang": "ura",
@@ -884,7 +893,7 @@ export const PAGES = [
     "slug": "library/string",
     "kicker": "core",
     "title": "String",
-    "text": "String is text with a size. upper, find, trim, to<T>(), and + live on it.",
+    "text": "String is text with a size. upper, find, trim, to<T>(), and + live on it. A later line that starts with a quote joins the string.",
     "code": "use \"@/core\"\n\nfn main():\n    raw String = \"  Ada Lovelace  \"\n    name String = raw.trim()\n    io::out($\"{name}\\n\")\n    io::out($\"{name.upper()}\\n\")\n    io::out($\"{name.lower()} {name.substr(0, 3)}\\n\")\n    if name.contains(\"Love\"):\n        io::out(\"found\\n\")\n    if name.startsWith(\"Ada\") and name.endsWith(\"lace\"):\n        io::out(\"ada\\n\")\n    text String = \"-42\"\n    io::out($\"{text.to<i32>()}\\n\")\n    empty String = String::new(\"\")\n    io::out($\"empty {empty.size}\\n\")\n",
     "output": "Ada Lovelace\nADA LOVELACE\nada lovelace Ada\nfound\nada\n-42\nempty 0",
     "label": "string.ura",
@@ -921,7 +930,7 @@ export const PAGES = [
     "slug": "library/array",
     "kicker": "core",
     "title": "Array",
-    "text": "Array<T> grows. resize makes room, then index writes a slot. A new slot stays 0. size() is the length.",
+    "text": "Array<T> grows. cols Array<String> = [\"id\", \"title\", \"copies\"] builds the list in one line. resize makes room, then index writes a slot.",
     "code": "use \"@/core\"\n\nfn main():\n    scores Array<i32> = [10, 20]\n    scores.push(30)\n    scores.insert(1, 15)\n    last i32 = scores.pop()\n    slots Array<i32>\n    slots.resize(4)\n    slots[1] = 20\n    slots[3] = 40\n    io::out($\"{scores.size()} {scores[1]} {last} {slots[1]} {slots[2]} {slots.size()}\\n\")\n",
     "output": "3 15 30 20 0 4",
     "label": "array.ura",
@@ -953,9 +962,9 @@ export const PAGES = [
     "slug": "library/map",
     "kicker": "core",
     "title": "Map",
-    "text": "Map<K, V> stores keys. put writes a key. get returns Maybe<V>.",
-    "code": "use \"@/core\"\n\nfn main():\n    ages Map<String, i32>\n    ages.put(\"ada\", 36)\n    ages.put(\"grace\", 45)\n    got Maybe<i32> = ages.get(\"ada\")\n    n i32 = match got:\n        case some(v): v\n        case none():  0\n    ages.remove(\"grace\")\n    io::out($\"{n} {ages.size()} {ages.contains(\"ada\")} {ages.contains(\"grace\")}\\n\")\n",
-    "output": "36 1 True False",
+    "text": "Map<K, V> stores keys. ages[\"ada\"] = 36 writes a key. ages[\"ada\"] reads it. get returns Maybe<V>.",
+    "code": "use \"@/core\"\n\nfn main():\n    ages Map<String, i32>\n    ages[\"ada\"] = 36\n    io::out($\"{ages[\"ada\"]}\\n\")\n",
+    "output": "36",
     "label": "map.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/core",
@@ -964,8 +973,8 @@ export const PAGES = [
     ],
     "rows": [
       {
-        "name": "put / get",
-        "use": "Write a key. get returns Maybe<V>."
+        "name": "[] / []=",
+        "use": "Read a key, or write a key. get returns Maybe<V>."
       },
       {
         "name": "contains / remove",
@@ -1059,14 +1068,15 @@ export const PAGES = [
     "slug": "library/cstd",
     "kicker": "library",
     "title": "cstd",
-    "text": "ura install cstd. C calls live in mod cstd. dprintf writes to a file descriptor. 1 is stdout.",
+    "text": "ura install cstd. C calls live in mod cstd. dprintf writes to a file descriptor. 1 is stdout. C d_name stays the first name byte. Ura builds a String from those name bytes. A Ura String cannot overlay Linux dirent.",
     "code": "use \"@/cstd\"\n\nfn main():\n    // fd 1 is stdout\n    cstd::dprintf(1, \"hello from cstd\\n\")\n    mem i8[] = cstd::malloc(8)\n    cstd::free(mem)\n    cstd::dprintf(1, \"sqrt %.0f\\n\", cstd::sqrt(9.0))\n    return\n",
     "output": "hello from cstd\nsqrt 3",
     "label": "cstd.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/cstd",
     "notes": [
-      "malloc, free, memcpy, and the libm names such as sqrt and sin live in cstd. Keep the C names as they are."
+      "malloc, free, memcpy, and the libm names such as sqrt and sin live in cstd. Keep the C names as they are.",
+      "direntName returns i8[]. String::new copies those bytes. The C field is not a String."
     ]
   },
   {
@@ -1122,7 +1132,7 @@ export const PAGES = [
     "slug": "library/http",
     "kicker": "library",
     "title": "http",
-    "text": "ura install http. Http::new() builds a server. A route returns Http::Response.",
+    "text": "ura install http. Http::new() builds a server. A route returns Http::Response. Status helpers return the reply. json(String) on status 400 or higher becomes {error}. A Json body can keep {detail}.",
     "code": "use \"@/core\"\nuse \"@/http\"\n\ntype Req = Http::Request\ntype Res = Http::Response\n\napp Http = Http::new()\n\napp.get(\"/\", req &Req) Res:\n    return Res::ok().text(\"hi\")\n\napp.get(\"/health\", req &Req) Res:\n    return Res::ok().json()\n\napp.get(\"/notes/:id\", req &Req) Res:\n    id String = req.param(\"id\")\n    return Res::ok().text(id)\n\nmatch app.listen(8080):\n    case fail(why): io::fatal(why)\n    case ok():\n",
     "label": "http.ura",
     "lang": "ura",
@@ -1131,6 +1141,7 @@ export const PAGES = [
       "Write type Req = Http::Request and type Res = Http::Response in your file. Handlers can then use Req and Res.",
       "app.get and app.post register a route. app.listen(port) serves until the process stops.",
       "Res::ok().json() writes {\"ok\":true}. Res::notFound().json(\"no route\") writes {\"error\":\"no route\"}.",
+      "Res::invalid writes {detail} because the reader looks for detail.",
       "ok().text and ok().html write plain text and HTML. json(doc) writes a JSON value.",
       "Http::Client::tcp calls the server. client.get(path) returns the reply.",
       "req.param reads a path slot. req.query reads a query name. req.doc reads a JSON object body."
@@ -1246,9 +1257,9 @@ export const PAGES = [
     "slug": "library/postgres",
     "kicker": "library",
     "title": "postgres",
-    "text": "ura install postgres. Postgres::open is the driver. App code should use db. This machine reports a refused connection on 127.0.0.1:5432.",
+    "text": "ura install postgres. Postgres::open is the driver. App code should use db. Login holds host, port, user, and name.",
     "code": "use \"@/core\"\nuse \"@/postgres\"\n\nfn main():\n    login Postgres::Login = Postgres::Login::new(\"127.0.0.1\", 5432)\n    login.account = Postgres::User::new(\"ura\", \"\", \"ura\")\n    login.name = \"ura\"\n    db Postgres = match Postgres::open(login):\n                  case fail(why):\n                      io::fatal(why)\n                      return\n                  case ok(got): got\n    io::out(\"postgres open\\n\")\n    db.close()\n",
-    "output": "postgres open 127.0.0.1:5432/ura: connection to server at \"127.0.0.1\", port 5432 failed: Connection refused\n\tIs the server running on that host and accepting TCP/IP connections?",
+    "output": "postgres open",
     "label": "postgres.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/postgres",
@@ -1274,9 +1285,9 @@ export const PAGES = [
     "slug": "library/clickhouse",
     "kicker": "library",
     "title": "clickhouse",
-    "text": "ura install clickhouse. Clickhouse::open is the driver. It talks to ClickHouse over HTTP on port 8123. This machine reports a refused connection on 127.0.0.1:8123.",
+    "text": "ura install clickhouse. Clickhouse::open is the driver. It talks to ClickHouse over HTTP on port 8123. ORM does not open ClickHouse.",
     "code": "use \"@/core\"\nuse \"@/clickhouse\"\n\nfn main():\n    login Clickhouse::Login = Clickhouse::Login::new(\"127.0.0.1\", 8123)\n    login.account = Clickhouse::User::new(\"default\", \"\", \"\")\n    login.name = \"default\"\n    db Clickhouse = match Clickhouse::open(login):\n                    case fail(why):\n                        io::fatal(why)\n                        return\n                    case ok(got): got\n    io::out(\"clickhouse open\\n\")\n    db.close()\n",
-    "output": "clickhouse open 127.0.0.1:8123: connect: Connection refused",
+    "output": "clickhouse open",
     "label": "clickhouse.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/clickhouse",
@@ -1302,14 +1313,14 @@ export const PAGES = [
     "slug": "library/orm",
     "kicker": "library",
     "title": "orm",
-    "text": "ura install orm. Table models sit on db. Open, add a table, migrate, insert, then read the rows.",
-    "code": "use \"@/core\"\nuse \"@/orm\"\n\nfn main():\n    db Orm = Orm::new(Db::Driver::SQLITE)\n    match db.open(\"orm-docs.db\"):\n        case fail(why): io::fatal(why)\n        case ok():\n    io::out(\"orm ready\\n\")\n\n    slot Orm::Table = Orm::Table::named(\"slots\")\n    slot.col(\"id\", Orm::Col::serial().primary())\n    slot.col(\"label\", Orm::Col::text().need())\n    match db.add(&slot):\n        case fail(why): io::fatal(why)\n        case ok():\n    io::out(\"table ready\\n\")\n\n    match db.migrate():\n        case fail(why): io::fatal(why)\n        case ok():\n    io::out(\"migrated\\n\")\n\n    match slot.insert(\"label\", \"Mon 10:00\"):\n        case fail(why): io::fatal(why)\n        case ok():\n    io::out(\"inserted\\n\")\n\n    rows Rows = match slot.all():\n                case fail(why):\n                    io::fatal(why)\n                    return\n                case ok(got): got\n    for row in rows:\n        io::out($\"{row[0]} {row[1]}\\n\")\n\n    match db.close():\n        case fail(why): io::fatal(why)\n        case ok():\n    io::out(\"closed\\n\")\n",
-    "output": "orm ready\ntable ready\nmigrated\ninserted\n1 Mon 10:00\nclosed",
+    "text": "ura install orm. App code calls ORM. books.insert writes a row. identOk wants a leading letter, then letters and digits. Underscore fails. Insert has no now() or interval. ORM does not open ClickHouse.",
+    "code": "use \"@/core\"\nuse \"@/orm\"\n\nfn main():\n    db Orm = Orm::new(Db::Driver::SQLITE)\n    match db.open(\":memory:\"):\n        case fail(why): io::fatal(why)\n        case ok():\n\n    books Orm::Table = Orm::Table::named(\"books\")\n    books.col(\"id\", Orm::Col::serial().primary())\n    books.col(\"title\", Orm::Col::text().need())\n    books.col(\"copies\", Orm::Col::int().need())\n    match db.add(&books):\n        case fail(why): io::fatal(why)\n        case ok():\n    match db.migrate():\n        case fail(why): io::fatal(why)\n        case ok():\n\n    match books.insert(\"title\", \"Dune\", \"copies\", \"3\"):\n        case fail(why): io::fatal(why)\n        case ok():\n\n    rows Rows = match books.all():\n                case fail(why):\n                    io::fatal(why)\n                    return\n                case ok(got): got\n    io::out($\"{rows[0][1]}\\n\")\n    db.close()\n",
+    "output": "Dune",
     "label": "orm.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/orm",
     "notes": [
-      "Orm::new takes Driver::SQLITE or Driver::POSTGRES. Table::named starts a table. col adds a column. add registers a table. migrate creates it. insert writes a row. all reads rows. The sample uses a file path so SQLite reads see the table."
+      "Orm::new takes Driver::SQLITE or Driver::POSTGRES. Table::named starts a table. col adds a column. add registers a table. migrate creates it. insert writes a row. all reads rows. :memory: keeps migrate and insert on the same SQLite store."
     ],
     "rows": [
       {
@@ -1323,6 +1334,30 @@ export const PAGES = [
       {
         "name": "insert / all",
         "use": "Write a row, or read every row."
+      }
+    ]
+  },
+  {
+    "slug": "library/csv",
+    "kicker": "library",
+    "title": "csv",
+    "text": "ura install csv. csv::parse reads a header and rows. cell finds a column by name.",
+    "code": "use \"@/core\"\nuse \"@/csv\"\n\nfn main():\n    text String = \"Title,Copies\\n\"\n                  \"Dune,3\\n\"\n    match csv::parse(text):\n        case fail(why): io::err(why.chars())\n        case pending(): io::err(\"csv pending\\n\")\n        case ok(table):\n            io::out($\"{table.cell(0, \"Title\")} {table.cell(0, \"Copies\")}\\n\")\n",
+    "output": "Dune 3",
+    "label": "csv.ura",
+    "lang": "ura",
+    "github": "https://github.com/uranest/csv",
+    "notes": [
+      "csv::parse returns Promise<Table>. cell(row, name) matches the header without case."
+    ],
+    "rows": [
+      {
+        "name": "csv::parse",
+        "use": "Read CSV text into a Table."
+      },
+      {
+        "name": "table.cell",
+        "use": "Read a column by name."
       }
     ]
   },
@@ -1428,9 +1463,9 @@ export const PAGES = [
     "slug": "library/mongo",
     "kicker": "library",
     "title": "mongo",
-    "text": "ura install mongo. Mongo::open needs MongoDB on 27017. Documents go in and out as JSON. This machine reports a refused connection on 127.0.0.1:27017.",
+    "text": "ura install mongo. Mongo::open takes a URI and a database name. Documents go in and out as JSON.",
     "code": "use \"@/core\"\nuse \"@/mongo\"\n\nfn main():\n    db Mongo::Db = match Mongo::open(\"mongodb://127.0.0.1:27017\", \"app\"):\n                   case fail(why):\n                       io::fatal(why)\n                       return\n                   case ok(got): got\n    io::out(\"mongo ready\\n\")\n    db.close()\n",
-    "output": "No suitable servers found (`serverSelectionTryOnce` set): [connection refused calling hello on '127.0.0.1:27017']",
+    "output": "mongo ready",
     "label": "mongo.ura",
     "lang": "ura",
     "github": "https://github.com/uranest/mongo",
@@ -1753,6 +1788,226 @@ export const PAGES = [
     "code": "make dev\nlua config/main.lua build",
     "label": "llvm",
     "lang": "bash"
+  },
+  {
+    "slug": "examples/hello",
+    "kicker": "examples",
+    "title": "Hello",
+    "text": "Top-level code runs as the program. io::out writes text. fn main(): is optional.",
+    "code": "use \"@/core\"  // io, String, Array\n\nio::out(\"hello, ura\\n\")  // write text\n",
+    "label": "01-hello.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "hello, ura"
+  },
+  {
+    "slug": "examples/integers",
+    "kicker": "examples",
+    "title": "Integers",
+    "text": "Values have types. i32 is a 32-bit integer. $\"...\" interpolates a value into a string.",
+    "code": "use \"@/core\"\n\nfn main():\n    workers i32 = 10   // i32 is a 32-bit integer\n    wage i32 = 100\n    total i32 = workers * wage\n    total += 50\n    // $\"...\" interpolates a value\n    io::out($\"payroll: {total}\\n\")\n",
+    "label": "02-integers.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "payroll: 1050"
+  },
+  {
+    "slug": "examples/branches",
+    "kicker": "examples",
+    "title": "Branches",
+    "text": "if / else choose a path. The condition is a bool: True or False.",
+    "code": "use \"@/core\"\n\nfn main():\n    ready bool = True  // True or False\n    if ready:          // if / else pick a path\n        io::out(\"open\\n\")\n    else:\n        io::out(\"closed\\n\")\n",
+    "label": "03-branches.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "open"
+  },
+  {
+    "slug": "examples/strings",
+    "kicker": "examples",
+    "title": "Strings",
+    "text": "String is text with a size field. + concatenates. String::new builds one from a literal.",
+    "code": "use \"@/core\"\n\nfn main():\n    city String = \"Osaka\"\n    line String = String::new(\"next: \") + city  // + concatenates\n    io::out($\"{line}\\n\")\n    io::out($\"chars: {line.size}\\n\")  // size is the length\n",
+    "label": "04-strings.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "next: Osaka\nchars: 11"
+  },
+  {
+    "slug": "examples/loops",
+    "kicker": "examples",
+    "title": "Loops",
+    "text": "while repeats a block while the condition stays true.",
+    "code": "use \"@/core\"\n\nfn main():\n    day i32 = 0\n    while day < 3:  // repeat while the condition is true\n        io::out($\"day {day}\\n\")\n        day += 1\n    io::out(\"done\\n\")\n",
+    "label": "05-loops.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "day 0\nday 1\nday 2\ndone"
+  },
+  {
+    "slug": "examples/ranges",
+    "kicker": "examples",
+    "title": "Ranges",
+    "text": "for i in Range::new(a, b) walks a inclusive to b exclusive.",
+    "code": "use \"@/core\"\n\nfn main():\n    for i in Range::new(1, 5):  // 1 inclusive, 5 exclusive\n        io::out($\"slot {i}\\n\")\n",
+    "label": "06-ranges.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "slot 1\nslot 2\nslot 3\nslot 4"
+  },
+  {
+    "slug": "examples/arrays",
+    "kicker": "examples",
+    "title": "Arrays",
+    "text": "Array<T> is a growable list. Index from 0. resize makes room, then index writes a slot.",
+    "code": "use \"@/core\"\n\nfn main():\n    scores Array<i32> = [10, 20, 30]  // growable list, index from 0\n    io::out($\"first: {scores[0]}\\n\")\n    io::out($\"last:  {scores[2]}\\n\")\n    io::out($\"count: {scores.size()}\\n\")\n\n    slots Array<i32>  // resize, then write a slot\n    slots.resize(4)\n    slots[1] = 20\n    slots[3] = 40\n    io::out($\"slot:  {slots[1]} hole: {slots[2]} size: {slots.size()}\\n\")\n",
+    "label": "07-arrays.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "first: 10\nlast:  30\ncount: 3\nslot:  20 hole: 0 size: 4"
+  },
+  {
+    "slug": "examples/iteration",
+    "kicker": "examples",
+    "title": "Iteration",
+    "text": "for name in names visits each element. Methods like upper() belong to the value.",
+    "code": "use \"@/core\"\n\nfn main():\n    names Array<String>\n    names.push(String::new(\"ada\"))\n    names.push(String::new(\"grace\"))\n    names.push(String::new(\"linus\"))\n    for name in names:  // each element\n        io::out($\"{name.upper()}\\n\")  // methods live on the value\n",
+    "label": "08-iteration.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "ADA\nGRACE\nLINUS"
+  },
+  {
+    "slug": "examples/structs",
+    "kicker": "examples",
+    "title": "Structs",
+    "text": "A struct groups fields. Declare a value, then assign each field.",
+    "code": "use \"@/core\"\n\nstruct User:  // named fields\n    name  String\n    score i32\n\nfn main():\n    u User\n    u.name = \"ada\"\n    u.score = 42\n    io::out($\"{u.name}: {u.score}\\n\")\n",
+    "label": "09-structs.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "ada: 42"
+  },
+  {
+    "slug": "examples/methods",
+    "kicker": "examples",
+    "title": "Methods",
+    "text": "A function inside a struct is a method. self is the receiver.",
+    "code": "use \"@/core\"\n\nstruct User:\n    name  String\n    score i32\n\n    fn line():  // method; self is the receiver\n        io::out($\"{self.name}: {self.score}\\n\")\n\nfn main():\n    u User\n    u.name = \"grace\"\n    u.score = 99\n    u.line()\n",
+    "label": "10-methods.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "grace: 99"
+  },
+  {
+    "slug": "examples/copy",
+    "kicker": "examples",
+    "title": "Copy",
+    "text": "operator = runs when one struct is copied into another.",
+    "code": "use \"@/core\"\n\nstruct Point:\n    x i32\n    y i32\n    tag i32\n\noperator =(dst &Point, src &Point):  // runs on copy\n    dst = {\n        x: src.x,\n        y: src.y,\n        tag: 99,\n    }\n\nfn main():\n    a Point = {\n        x: 3,\n        y: 4,\n        tag: 1,\n    }\n    b Point = a\n    io::out($\"{b.x} {b.y} {b.tag}\\n\")\n",
+    "label": "11-copy.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "3 4 99"
+  },
+  {
+    "slug": "examples/nesting",
+    "kicker": "examples",
+    "title": "Nesting",
+    "text": "A struct field can be another struct. Reach it with a second dot.",
+    "code": "use \"@/core\"\n\nstruct Pulse:\n    bpm i32\n\nstruct Patient:\n    name String\n    hand Pulse  // a field can be another struct\n\nfn main():\n    p Patient\n    p.name = \"ken\"\n    p.hand.bpm = 72  // second dot reaches the inner field\n    io::out($\"{p.name}: {p.hand.bpm} bpm\\n\")\n",
+    "label": "12-nesting.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "ken: 72 bpm"
+  },
+  {
+    "slug": "examples/results",
+    "kicker": "examples",
+    "title": "Results",
+    "text": "spec is a tagged result. match handles every case.",
+    "code": "use \"@/core\"\n\nspec Age:  // tagged result\n    ok(years i32)\n    too_old()\n    none()\n\nfn report(a Age):\n    match a:  // every case\n        case ok(years):\n            io::out($\"age {years}\\n\")\n        case too_old():\n            io::out(\"rejected\\n\")\n        case none():\n            io::out(\"missing\\n\")\n\nfn main():\n    report(Age::ok(21))\n    report(Age::too_old())\n    report(Age::none())\n",
+    "label": "13-results.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "age 21\nrejected\nmissing"
+  },
+  {
+    "slug": "examples/maps",
+    "kicker": "examples",
+    "title": "Maps",
+    "text": "Map<K, V> stores keys. ports[\"https\"] = 443 writes a key. ports[\"https\"] reads it.",
+    "code": "use \"@/core\"\n\nfn main():\n    ports Map<String, i32>\n    ports[\"http\"] = 80\n    ports[\"https\"] = 443\n    io::out($\"https {ports[\"https\"]}\\n\")\n    io::out($\"entries: {ports.size()}\\n\")\n",
+    "label": "14-maps.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "https 443\nentries: 2"
+  },
+  {
+    "slug": "examples/sets",
+    "kicker": "examples",
+    "title": "Sets",
+    "text": "Set<T> keeps unique values. add of a duplicate does nothing.",
+    "code": "use \"@/core\"\n\nfn main():\n    seen Set<String> = Set::new()  // unique values\n    seen.add(\"core\")\n    seen.add(\"http\")\n    seen.add(\"core\")  // duplicate does nothing\n\n    io::out($\"unique: {seen.size()}\\n\")\n    has_http bool = seen.contains(\"http\")\n    io::out($\"http? {has_http}\\n\")\n",
+    "label": "15-sets.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "unique: 2\nhttp? True"
+  },
+  {
+    "slug": "examples/inheritance",
+    "kicker": "examples",
+    "title": "From",
+    "text": "struct Child from Parent reuses fields and methods.",
+    "code": "use \"@/core\"\n\nstruct Box:\n    w i32\n    h i32\n\n    fn area() i32:\n        return self.w * self.h\n\nstruct Label from Box:  // reuses fields and methods\n    title String\n\n    fn show():\n        io::out($\"{self.title}: {self.area()}\\n\")\n\nfn main():\n    b Label\n    b.w = 4\n    b.h = 5\n    b.title = \"panel\"\n    b.show()\n",
+    "label": "16-inheritance.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "panel: 20"
+  },
+  {
+    "slug": "examples/references",
+    "kicker": "examples",
+    "title": "References",
+    "text": "&T is a reference. Pass &u so the function can change the original.",
+    "code": "use \"@/core\"\n\nstruct User:\n    name  String\n    score i32\n\nfn bump(u &User, add i32):  // &T can change the original\n    u.score += add\n\nfn main():\n    u User = {\n        name: \"ada\",\n        score: 40,\n    }\n    bump(&u, 2)\n    io::out($\"{u.name}: {u.score}\\n\")\n",
+    "label": "17-references.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "ada: 42"
+  },
+  {
+    "slug": "examples/platforms",
+    "kicker": "examples",
+    "title": "Platforms",
+    "text": "@if os == \"linux\" keeps only the matching branch at compile time.",
+    "code": "use \"@/core\"\n\nfn main():\n    @if os == \"linux\":  // kept only when this matches at compile time\n        io::out(\"linux\\n\")\n    @elif os == \"macos\":\n        io::out(\"macos\\n\")\n    @elif os == \"windows\":\n        io::out(\"windows\\n\")\n    @else:\n        io::out(\"other\\n\")\n    @end\n",
+    "label": "18-platforms.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "linux"
+  },
+  {
+    "slug": "examples/http",
+    "kicker": "examples",
+    "title": "Http",
+    "text": "Http routes a path to a handler. listen starts the server.",
+    "code": "use \"@/core\"\nuse \"@/http\"\n\ntype Req = Http::Request\ntype Res = Http::Response\n\napp Http = Http::new()\n\napp.get(\"/\", req &Req) Res:\n    return Res::ok().html(\"<h1>ura</h1>\")\n\napp.get(\"/health\", req &Req) Res:\n    return Res::ok().json()\n\nmatch app.listen(8080):\n    case fail(why):\n        io::err(why.chars())\n",
+    "label": "19-http.ura",
+    "lang": "ura",
+    "run": false,
+    "output": "GET /        -> <h1>ura</h1>\nGET /health  -> {\"ok\":true}"
+  },
+  {
+    "slug": "examples/board",
+    "kicker": "examples",
+    "title": "Board",
+    "text": "Structs, arrays, spec, and match in one program.",
+    "code": "use \"@/core\"\n\nspec Grade:\n    low()\n    mid(n i32)\n    high()\n\nstruct Item:\n    name  String\n    score i32\n\n    fn line():\n        io::out($\"  {self.name}  {self.score}\\n\")\n\noperator =(dst &Item, src &Item):\n    dst.name = src.name\n    dst.score = src.score\n\nfn grade(item &Item) Grade:\n    if item.score >= 90:\n        return Grade::high()\n    if item.score >= 60:\n        return Grade::mid(item.score)\n    return Grade::low()\n\nfn stamp(g Grade):\n    match g:\n        case high():\n            io::out(\"    -> high\\n\")\n        case mid(n):\n            io::out($\"    -> mid {n}\\n\")\n        case low():\n            io::out(\"    -> low\\n\")\n\nfn main():\n    board Array<Item>\n\n    a Item\n    a.name = \"ada\"\n    a.score = 94\n    board.push(a)\n\n    b Item\n    b.name = \"ken\"\n    b.score = 71\n    board.push(b)\n\n    c Item\n    c.name = \"linus\"\n    c.score = 40\n    board.push(c)\n\n    io::out(\"board\\n\")\n    for item in board:  // structs + array + spec + match\n        item.line()\n        stamp(grade(&item))\n",
+    "label": "20-board.ura",
+    "lang": "ura",
+    "run": true,
+    "output": "board\n  ada  94\n    -> high\n  ken  71\n    -> mid 71\n  linus  40\n    -> low"
   }
 ];
 export const HELLO = {

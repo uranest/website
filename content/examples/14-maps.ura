@@ -2,13 +2,7 @@ use "@/core"
 
 fn main():
     ports Map<String, i32>
-    ports.put("http", 80)
-    ports.put("https", 443)
-
-    match ports.get("https"):  // get is some or none
-        case some(n):
-            io::out($"https {n}\n")
-        case none():
-            io::out("unknown\n")
-
+    ports["http"] = 80
+    ports["https"] = 443
+    io::out($"https {ports["https"]}\n")
     io::out($"entries: {ports.size()}\n")

@@ -1,0 +1,12 @@
+use "@/core"
+
+struct Query:
+    email String
+
+fn find(q Query) String:
+    return q.email
+
+fn main():
+    email String = "ada@ura"
+    found String = find({email: email})
+    io::out($"{found}\n")

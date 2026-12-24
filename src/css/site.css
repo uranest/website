@@ -607,10 +607,6 @@ img { max-width: 100%; height: auto; }
   .nav-burger { display: none; }
   .mobile-nav { display: none !important; }
 }
-@media (max-width: 719px) {
-  .is-docs .nav-burger,
-  .is-docs .mobile-nav { display: none !important; }
-}
 @media (min-width: 720px) and (max-width: 979px) {
   .nav-label { display: none; }
   .nav-links a { padding: 0.4rem 0.5rem; }
@@ -680,6 +676,28 @@ a.chip:hover {
 .hero-board {
   display: grid;
   gap: 1.55rem;
+}
+.hero-marks {
+  margin: 0.15rem 0 0.85rem;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+.hero-marks span { display: block; }
+.hero-marks .step { padding-left: 1.15rem; color: var(--ink); }
+.hero-marks .step2 { padding-left: 2.3rem; }
+.brand-mark {
+  width: 1.7rem;
+  height: 1.7rem;
+  object-fit: contain;
+}
+.hero-file-actions {
+  display: inline-flex;
+  gap: 0.35rem;
 }
 .hero-live { min-width: 0; }
 .hero-lede {
@@ -1739,6 +1757,23 @@ a.chip:hover {
   border-radius: var(--radius);
   background: var(--raised);
 }
+.lib-map-list {
+  display: none;
+  grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr));
+  gap: 0.45rem;
+  padding: 0.75rem;
+}
+.lib-map-chip {
+  min-height: 2.4rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.86rem;
+}
+.lib-map-chip.is-dim { opacity: 0.35; }
 .lib-map-stage {
   position: relative;
   flex: 1;
@@ -1842,7 +1877,6 @@ a.chip:hover {
 }
 .lib-card:hover {
   border-color: var(--accent);
-  transform: translateY(-2px);
 }
 .lib-card p { margin: 0; color: var(--muted); }
 .lib-preview {
@@ -2508,6 +2542,10 @@ a.chip:hover {
   to { transform: none; opacity: 1; }
 }
 @media (min-width: 860px) {
+  .hero-board {
+    grid-template-columns: minmax(16rem, 0.82fr) minmax(0, 1.45fr);
+    align-items: start;
+  }
   .lib-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @keyframes lib-card-in {
@@ -2580,10 +2618,9 @@ a.chip:hover {
   transition: border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
 }
 @media (max-width: 720px) {
-  .lib-map { height: min(34rem, 96vw); min-height: 30rem; }
-  .lib-map-node { width: 3.15rem; height: 3.15rem; font-size: 0.6rem; }
-  .lib-map-node span { max-width: 2.7rem; }
-  .lib-map-node.is-core { width: 4rem; height: 4rem; }
+  .lib-map { height: auto; min-height: 0; }
+  .lib-map-stage { display: none; }
+  .lib-map-list { display: grid; }
   .lib-sheet { width: 100%; }
   .lib-deps { grid-template-columns: 1fr; }
 }
