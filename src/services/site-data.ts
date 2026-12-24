@@ -1173,6 +1173,34 @@ export const PAGES = [
     ]
   },
   {
+    "slug": "library/term",
+    "kicker": "library",
+    "title": "term",
+    "text": "ura install term. term::banner draws a short boot mark. term::ok, info, warn, and fail print a timestamped [ok], [info], [warn], or [error] line. term::hit prints an HTTP request.",
+    "code": "use \"@/core\"\nuse \"@/term\"\n\nfn main():\n    term::banner(\"backend\", \"HTTP API\")\n    term::ok(\"listen  http://127.0.0.1:8080\")\n    term::kv(\"store\", \"127.0.0.1:5432\")\n    term::info(\"watching .ura files\")\n    term::hit(200, \"GET\", \"/health\", 0)\n",
+    "output": "     u r a\n     ───────────\n     backend  ·  HTTP API\n\n15:55:12.484  [ok]     listen  http://127.0.0.1:8080\n15:55:12.484  [info]   store     127.0.0.1:5432\n15:55:12.484  [info]   watching .ura files\n15:55:12.484  [ok]     200       GET    /health  0ms",
+    "label": "term.ura",
+    "lang": "ura",
+    "github": "https://github.com/uranest/term",
+    "notes": [
+      "term::banner draws the boot mark. term::ok, info, warn, and fail write one timestamped status line. term::kv writes a name and a value. term::hit writes an HTTP line. Colour comes from io."
+    ],
+    "rows": [
+      {
+        "name": "term::banner",
+        "use": "Short boot mark, then the title."
+      },
+      {
+        "name": "term::ok",
+        "use": "Timestamped [ok] line. info, warn, and fail match."
+      },
+      {
+        "name": "term::hit",
+        "use": "HTTP code, method, path, and time."
+      }
+    ]
+  },
+  {
     "slug": "library/db",
     "kicker": "library",
     "title": "db",

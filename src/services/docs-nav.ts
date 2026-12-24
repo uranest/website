@@ -199,6 +199,7 @@ export const DOC_TREE: DocNode[] = [
         children: [
           { slug: "library/llvm", title: "llvm" },
           { slug: "library/test", title: "test" },
+          { slug: "library/term", title: "term" },
         ],
       },
     ],

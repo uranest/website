@@ -11,6 +11,7 @@ const REPOS = [
   { name: "cstd", kind: "library" },
   { name: "json", kind: "library" },
   { name: "http", kind: "library" },
+  { name: "term", kind: "library" },
   { name: "db", kind: "library" },
   { name: "sqlite", kind: "library" },
   { name: "postgres", kind: "library" },

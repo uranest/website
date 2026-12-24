@@ -541,6 +541,13 @@ export const BOARDS: Record<string, Board> = {
     { k: "listen", v: "8080" },
   ], ["Http::new", "ok().json()", "listen"]),
 
+  "library/term": one("term", "banner", [
+    { k: "banner", v: "mark" },
+    { k: "[ok]", v: "time" },
+    { k: "[warn]", v: "time" },
+    { k: "hit", v: "HTTP" },
+  ], ["banner", "[ok]", "[warn]", "hit"]),
+
   "library/json": one("json", "encode", [
     { k: "object", v: "{}" },
     { k: "put", v: "key" },

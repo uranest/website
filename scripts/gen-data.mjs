@@ -532,6 +532,15 @@ const pages = [
     ["Json::array, Json::text, Json::num, Json::flag, and Json::nil build values. put writes a key. add appends to an array. field, textAt, numAt, has, asText, asNum, and asFlag read a value."],
   ),
   note(
+    repo(page("library/term", "library", "term", "ura install term. term::banner draws a short boot mark. term::ok, info, warn, and fail print a timestamped [ok], [info], [warn], or [error] line. term::hit prints an HTTP request.", "term"), "term"),
+    ["term::banner draws the boot mark. term::ok, info, warn, and fail write one timestamped status line. term::kv writes a name and a value. term::hit writes an HTTP line. Colour comes from io."],
+    [
+      { name: "term::banner", use: "Short boot mark, then the title." },
+      { name: "term::ok", use: "Timestamped [ok] line. info, warn, and fail match." },
+      { name: "term::hit", use: "HTTP code, method, path, and time." },
+    ],
+  ),
+  note(
     repo(page("library/db", "library", "db", "ura install db. Db::new picks SQLite or Postgres. open starts it. close ends it.", "db"), "db"),
     ["Query builds select, insert, and the other commands. App code should use db rather than a driver directly."],
   ),

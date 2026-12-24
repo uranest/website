@@ -147,6 +147,13 @@ export const LIB_BENCHES: Record<string, LibBench> = {
     ],
   },
 
+  "library/term": {
+    title: "term",
+    parts: [
+      ura("banner", "banner", `use "@/core"\nuse "@/term"\n\nfn main():\n    term::banner("backend", "HTTP API")\n    term::ok("listen  http://127.0.0.1:8080")\n    term::kv("store", "127.0.0.1:5432")\n    term::info("watching .ura files")\n    term::hit(200, "GET", "/health", 0)\n`, `     u r a\n     ───────────\n     backend  ·  HTTP API\n\n15:55:12.484  [ok]     listen  http://127.0.0.1:8080\n15:55:12.484  [info]   store     127.0.0.1:5432\n15:55:12.484  [info]   watching .ura files\n15:55:12.484  [ok]     200       GET    /health  0ms`),
+    ],
+  },
+
   "library/json": {
     title: "json",
     parts: [

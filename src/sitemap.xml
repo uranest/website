@@ -77,6 +77,7 @@
   <url><loc>http://127.0.0.1:4321/docs/library/graphics</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/http</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/json</loc></url>
+  <url><loc>http://127.0.0.1:4321/docs/library/term</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/db</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/sqlite</loc></url>
   <url><loc>http://127.0.0.1:4321/docs/library/postgres</loc></url>

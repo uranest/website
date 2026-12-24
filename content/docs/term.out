@@ -1,0 +1,8 @@
+     u r a
+     ───────────
+     backend  ·  HTTP API
+
+15:55:12.484  [ok]     listen  http://127.0.0.1:8080
+15:55:12.484  [info]   store     127.0.0.1:5432
+15:55:12.484  [info]   watching .ura files
+15:55:12.484  [ok]     200       GET    /health  0ms

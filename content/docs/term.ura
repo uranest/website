@@ -1,0 +1,9 @@
+use "@/core"
+use "@/term"
+
+fn main():
+    term::banner("backend", "HTTP API")
+    term::ok("listen  http://127.0.0.1:8080")
+    term::kv("store", "127.0.0.1:5432")
+    term::info("watching .ura files")
+    term::hit(200, "GET", "/health", 0)
