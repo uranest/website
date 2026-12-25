@@ -298,14 +298,14 @@ export const PAGES = [
     "kicker": "control",
     "title": "match",
     "text": "match picks a case. default runs when nothing else matches. Mid-line, match gives a value.",
-    "code": "use \"@/core\"\n\nfn main():\n    n i32 = 2\n    match n:  // pick one case\n        case 1:\n            io::out(\"one\\n\")\n        case 2:\n            io::out(\"two\\n\")\n        default:  // when no case matches\n            io::out(\"other\\n\")\n\n    port Maybe<i32> = Maybe<i32>::some(8080)\n    listen i32 = match port:  // a match in this place gives a value\n        case some(v): v\n        case none():  0\n    io::out($\"{listen}\\n\")\n",
+    "code": "use \"@/core\"\n\nfn main():\n    n i32 = 2\n    match n:  // pick one case\n        case 1:\n            io::out(\"one\\n\")\n        case 2:\n            io::out(\"two\\n\")\n        default:  // when no case matches\n            io::out(\"other\\n\")\n\n    port Maybe<i32> = Maybe<i32>::some(8080)\n    listen i32 = port ? 0  // none() is the first case, so this falls back\n    io::out($\"{listen}\\n\")\n",
     "output": "two\n8080",
     "label": "match.ura",
     "lang": "ura",
     "notes": [
       "Keep every match at the same level as its caller. Bind the value, then match the next call. A match inside a case of another match is the nested form to avoid.",
       "When match is the right-hand side of =, put every value on the same line as its case, align those values in one column, and align every case with match.",
-      "Maybe matches with case some(x) and case none(). Promise matches with case pending(), case ok(value), and case fail(text)."
+      "Maybe matches with case some(x) and case none(). ? falls back when the first case matches. Promise matches with case pending(), case ok(value), and case fail(text)."
     ]
   },
   {
@@ -569,13 +569,13 @@ export const PAGES = [
     "slug": "language/maybe",
     "kicker": "specs",
     "title": "Maybe",
-    "text": "Maybe<T> is some(value) or none(). match as a value unwraps it.",
-    "code": "use \"@/core\"\n\nfn main():\n    raw String = \"9090\"\n    given Maybe<String> = Maybe<String>::some(raw)\n    port i32 = match given:\n        case some(text): text.to<i32>()\n        case none():     8080\n    io::out($\"{port}\\n\")\n\n    missing Maybe<String> = Maybe<String>::none()\n    fallback i32 = match missing:\n        case some(text): text.to<i32>()\n        case none():     8080\n    io::out($\"{fallback}\\n\")\n",
+    "text": "Maybe<T> is some(value) or none(). ? keeps some and falls back on none.",
+    "code": "use \"@/core\"\n\nfn main():\n    raw String = \"9090\"\n    given Maybe<String> = Maybe<String>::some(raw)\n    text String = given ? \"8080\"\n    port i32 = text.to<i32>()\n    io::out($\"{port}\\n\")\n\n    missing Maybe<String> = Maybe<String>::none()\n    fallback String = missing ? \"8080\"\n    other i32 = fallback.to<i32>()\n    io::out($\"{other}\\n\")\n",
     "output": "9090\n8080",
     "label": "maybe.ura",
     "lang": "ura",
     "notes": [
-      "Match Maybe with case some(x) and case none(). Map.get returns Maybe<V>."
+      "none() is the first case, so ? uses the fallback. some(value) stays. Map.get returns Maybe<V>."
     ]
   },
   {
@@ -610,7 +610,7 @@ export const PAGES = [
     "kicker": "templates",
     "title": "Type alias",
     "text": "type Opt = Maybe<i32> names an existing type.",
-    "code": "use \"@/core\"\n\ntype Opt = Maybe<i32>  // a new name for a type\n\nfn main():\n    a Opt = Opt::some(5)\n    match a:\n        case some(n):\n            io::out($\"{n}\\n\")\n        case none():\n",
+    "code": "use \"@/core\"\n\ntype Opt = Maybe<i32>  // a new name for a type\n\nfn main():\n    a Opt = Opt::some(5)\n    n i32 = a ? 0\n    io::out($\"{n}\\n\")\n",
     "output": "5",
     "label": "alias.ura",
     "lang": "ura"

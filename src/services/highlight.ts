@@ -231,7 +231,7 @@ export function highlightUra(src) {
       afterColons = true;
       continue;
     }
-    if ("=+-*/<>!&|^%~".includes(c)) {
+    if ("=+-*/<>!&|^%~?".includes(c)) {
       let j = i + 1;
       if ((c === "<" || c === ">") && src[j] === c) j++;
       if (src[j] === "=" && "=!<>+-*/%&|^".includes(c)) j++;
