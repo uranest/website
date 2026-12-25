@@ -227,7 +227,7 @@ const pages = [
     [
       "Keep every match at the same level as its caller. Bind the value, then match the next call. A match inside a case of another match is the nested form to avoid.",
       "When match is the right-hand side of =, put every value on the same line as its case, align those values in one column, and align every case with match.",
-      "Maybe matches with case some(x) and case none(). Promise matches with case pending(), case ok(value), and case fail(text).",
+      "Maybe matches with case some(x) and case none(). ? falls back when the first case matches. Promise matches with case pending(), case ok(value), and case fail(text).",
     ],
   ),
   note(
@@ -326,8 +326,8 @@ const pages = [
     ],
   ),
   note(
-    page("language/maybe", "specs", "Maybe", "Maybe<T> is some(value) or none(). match as a value unwraps it.", "maybe"),
-    ["Match Maybe with case some(x) and case none(). Map.get returns Maybe<V>."],
+    page("language/maybe", "specs", "Maybe", "Maybe<T> is some(value) or none(). ? keeps some and falls back on none.", "maybe"),
+    ["none() is the first case, so ? uses the fallback. some(value) stays. Map.get returns Maybe<V>."],
   ),
   note(
     page("language/promise", "specs", "Promise", "Promise<T> is pending, ok(value), or fail(text).", "promise"),

@@ -3,13 +3,11 @@ use "@/core"
 fn main():
     raw String = "9090"
     given Maybe<String> = Maybe<String>::some(raw)
-    port i32 = match given:
-        case some(text): text.to<i32>()
-        case none():     8080
+    text String = given ? "8080"
+    port i32 = text.to<i32>()
     io::out($"{port}\n")
 
     missing Maybe<String> = Maybe<String>::none()
-    fallback i32 = match missing:
-        case some(text): text.to<i32>()
-        case none():     8080
-    io::out($"{fallback}\n")
+    fallback String = missing ? "8080"
+    other i32 = fallback.to<i32>()
+    io::out($"{other}\n")
