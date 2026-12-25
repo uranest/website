@@ -4,7 +4,7 @@ import { highlightUra, tokensToHtml } from "@/services/highlight.js";
 const TABS = [
   { id: "script", label: "Script", file: "script.ura" },
   { id: "branch", label: "If", file: "if.ura" },
-  { id: "match", label: "Match", file: "match.ura" },
+  { id: "fallback", label: "?", file: "maybe.ura" },
   { id: "pack", label: "Pack", file: "pack.ura" },
   { id: "map", label: "Map", file: "map.ura" },
   { id: "call", label: "Call", file: "call.ura" },
@@ -60,29 +60,28 @@ fn main():
     report("margaret", 73)
 `;
 
-const MATCH = `use "@/core"
+const FALLBACK = `use "@/core"
 
-spec Grade:
-    high()
-    mid(n i32)
-    low()
-
-fn stamp(name String, score i32):
-    g Grade =
-        if score >= 90: Grade::high() elif score >= 60: Grade::mid(score) else: Grade::low()
-    match g:
-        case high():
-            io::out($"\${name}  high\\n")
-        case mid(n):
-            io::out($"\${name}  mid {n}\\n")
-        case low():
-            io::out($"\${name}  low\\n")
+fn show(found Maybe<i32>):
+    port i32 = found ? 0
+    io::out($"  {port}\\n")
 
 fn main():
-    stamp("ada", 94)
-    stamp("grace", 81)
-    stamp("ken", 71)
-    stamp("linus", 40)
+    ports Map<String, i32>
+    ports.put("http", 80)
+    ports.put("https", 443)
+    ports.put("ssh", 22)
+    io::out("https")
+    show(ports.get("https"))
+    io::out("ssh")
+    show(ports.get("ssh"))
+    io::out("ftp")
+    show(ports.get("ftp"))
+
+    given Maybe<String> = Maybe<String>::some("9090")
+    missing Maybe<String> = Maybe<String>::none()
+    io::out($"given  {given ? "8080"}\\n")
+    io::out($"missing  {missing ? "8080"}\\n")
 `;
 
 const PACK = `use "@/core"
@@ -186,7 +185,7 @@ fn main():
 const SOURCES = {
   script: SCRIPT,
   branch: BRANCH,
-  match: MATCH,
+  fallback: FALLBACK,
   pack: PACK,
   map: MAP,
   call: CALL,
@@ -196,7 +195,7 @@ const SOURCES = {
 const RESULTS = {
   script: "shelf 3\n  Dune  1965\n  Neuromancer  1984\n  Hyperion  1989",
   branch: "scores\nada  94  high\ngrace  81  mid\nken  66  low\nlinus  48  fail\nmargaret  73  mid",
-  match: "ada  high\ngrace  mid 81\nken  mid 71\nlinus  low",
+  fallback: "https  443\nssh  22\nftp  0\ngiven  9090\nmissing  8080",
   pack: "login ada 200\ncache miss\nshelf Dune 1965",
   map: "entries 5\nhttp  80\nhttps  443\nssh  22\nura  4321\ndns  53\nftp  missing\nhttp now 8080",
   call: "roll\nhello ada  94\n  pass\nhello grace  81\n  pass\nhello ken  66\n  retry\nhello linus  48\n  retry",

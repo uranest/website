@@ -4,7 +4,5 @@ type Opt = Maybe<i32>  // a new name for a type
 
 fn main():
     a Opt = Opt::some(5)
-    match a:
-        case some(n):
-            io::out($"{n}\n")
-        case none():
+    n i32 = a ? 0
+    io::out($"{n}\n")
