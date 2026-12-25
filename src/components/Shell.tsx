@@ -1,4 +1,4 @@
-import Ura, { State, getCurrentRoute, withBase } from "ura";
+import Ura, { State, getCurrentRoute } from "ura";
 import Link from "@/components/Link.js";
 import SpaceBg from "@/components/SpaceBg.js";
 
@@ -91,8 +91,7 @@ export default function Shell(props, children) {
       <a className="skip" href="#content">Skip to content</a>
       <header className="site-header sticky top-0 z-40 border-b border-line bg-[var(--raised)]">
         <div className="wrap-code bar flex h-[var(--nav-h)] items-center gap-4">
-          <Link className="brand inline-flex items-center gap-2 font-semibold text-ink no-underline" href="/">
-            <img className="brand-mark" src={withBase("/assets/logo.png")} width="28" height="28" alt="" />
+          <Link className="brand inline-flex items-center font-semibold text-ink no-underline" href="/">
             Ura
           </Link>
           <ul className="nav-links m-0 ml-auto hidden list-none gap-0.5 p-0 min-[720px]:flex">

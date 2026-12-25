@@ -51,6 +51,15 @@ html, body {
   position: relative;
   z-index: 1;
 }
+html:has(.lib-drawer) #content {
+  z-index: 70;
+}
+/* home-enter keeps an identity transform via fill-mode, which traps the fixed drawer under the header */
+html:has(.lib-drawer) .home-page-body,
+html:has(.lib-drawer) .home-walk.is-moving .home-page .home-page-body {
+  animation: none;
+  transform: none;
+}
 
 .space-bg {
   position: fixed;
@@ -726,11 +735,6 @@ a.chip:hover {
   display: grid;
   gap: 1.55rem;
 }
-.brand-mark {
-  width: 1.7rem;
-  height: 1.7rem;
-  object-fit: contain;
-}
 .hero-file-actions {
   display: inline-flex;
   gap: 0.35rem;
@@ -1033,6 +1037,7 @@ a.chip:hover {
     flex-direction: column;
     background: var(--bg);
     border-right: 1px solid var(--line);
+    overflow: hidden;
     pointer-events: none;
     transform: translateX(-105%);
     transition: transform 280ms var(--ease);
@@ -1056,6 +1061,7 @@ a.chip:hover {
   }
   .docs-drawer-site {
     display: flex;
+    flex-wrap: wrap;
     gap: 0.35rem;
     flex: none;
     padding: 0.55rem 0.75rem 0.15rem;
@@ -1070,7 +1076,9 @@ a.chip:hover {
   .docs-side {
     position: static;
     flex: 1 1 auto;
+    min-height: 0;
     max-height: none;
+    overflow-y: auto;
     padding: 0.7rem 0.75rem 2rem;
   }
   .docs-backdrop {
@@ -1216,20 +1224,8 @@ html:has(.idea-rail) #content {
   padding-left: 9rem;
 }
 @media (max-width: 719px) {
-  .idea-rail {
-    left: 0.45rem;
-    top: calc(var(--nav-h) + 0.7rem);
-    width: 6.6rem;
-    padding: 0.1rem 0 0.1rem 0.55rem;
-    transform: none;
-  }
-  .idea-rail a {
-    padding: 0.28rem 0.1rem 0.28rem 0;
-    font-size: 0.78rem;
-  }
-  html:has(.idea-rail) #content {
-    padding-left: 7.4rem;
-  }
+  .idea-rail { display: none; }
+  html:has(.idea-rail) #content { padding-left: 0; }
 }
 [data-view][hidden],
 .idea-rail[hidden] { display: none; }
@@ -1758,6 +1754,12 @@ html:has(.idea-rail) #content {
   font-size: 0.84rem;
   line-height: 1.5;
   color: var(--code-fg, var(--ink));
+}
+@media (max-width: 719px) {
+  .docs-article .cmd pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
 }
 .cmd .copy-btn {
   min-width: 3.7rem;
